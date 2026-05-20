@@ -1,8 +1,8 @@
 # agentic-kit
 
-Portable **Cursor agent workflow** for infeedo-style apps: `.cursor` (agents, commands, skills, rules), `docs/workflow`, `tools/intake`, `tools/agent-guardrails`.
+Portable **Cursor agent workflow** for infeedo-style apps: `.cursor` (agents, commands, skills, rules), `docs/workflow`, **`tools/graphify`** + committed **`docs/graph/`** (schemas, `index.json`, `graphInfo.md`), `tools/intake`, `tools/agent-guardrails`.
 
-**Not included:** `tools/graphify` — each app keeps graph tooling locally; add `yarn graphify*` via your own install step later.
+Install copies `tools/graphify` and `docs/graph/` into the **consumer repo root** (same layout as a first-party app), so `lib.js` resolves `ROOT` to that app. After install, run **`yarn graphify`** once to regenerate `docs/graph/` for that repo’s `src/` (JSONL bodies stay gitignored per your consumer `.gitignore`).
 
 ## Const + AGENTS (A3)
 
@@ -22,7 +22,7 @@ node ./agentic-kit/scripts/install.mjs .
 AGENTIC_KIT_ROOT=/path/to/agentic-kit node /path/to/agentic-kit/scripts/install.mjs /path/to/consumer
 ```
 
-This copies kit trees into the consumer (`.cursor`, `docs/workflow`, `tools/intake`, `tools/agent-guardrails`), merges **`scripts/package-merge.json`** into `package.json`, ensures `docs/workflow/handoffs/.gitkeep`, and refreshes the **AGENTS.md** Kit block.
+This copies kit trees into the consumer (`.cursor`, `docs/workflow`, `docs/graph`, `tools/intake`, `tools/agent-guardrails`, `tools/graphify`), merges **`scripts/package-merge.json`** into `package.json` (including **`yarn graphify`** scripts), ensures `docs/workflow/handoffs/.gitkeep`, and refreshes the **AGENTS.md** Kit block.
 
 ## Publish (Bitbucket)
 
@@ -40,4 +40,7 @@ Then in **actionable-dashboard** (example):
 ```bash
 git submodule add git@bitbucket.org:YOUR_ORG/agentic-kit.git agentic-kit
 yarn agentic-kit:install
+yarn graphify
 ```
+
+The last line rebuilds `docs/graph/` for that repo’s `src/` (schemas ship with the kit; JSONL bodies are generated locally).

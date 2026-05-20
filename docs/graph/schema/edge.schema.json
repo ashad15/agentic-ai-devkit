@@ -1,0 +1,42 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "graphify/edge",
+  "title": "Graphify Edge",
+  "type": "object",
+  "required": ["id", "kind", "from", "to"],
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "Deterministic ID. Format: <kind>|<from>|<to>[#disambiguator]."
+    },
+    "kind": {
+      "type": "string",
+      "enum": [
+        "imports",
+        "calls",
+        "renders",
+        "dispatches",
+        "subscribes_to",
+        "reads_from",
+        "writes_to",
+        "defined_in",
+        "routes_to",
+        "calls_endpoint",
+        "contains",
+        "references_design",
+        "tracked_by",
+        "monitored_by",
+        "documented_by",
+        "proposed_by",
+        "links_to"
+      ]
+    },
+    "from": { "type": "string" },
+    "to": { "type": "string" },
+    "attrs": {
+      "type": "object",
+      "description": "Edge-specific attributes (e.g. line number, http method)."
+    }
+  }
+}

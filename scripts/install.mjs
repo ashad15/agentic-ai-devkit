@@ -2,6 +2,7 @@
 /**
  * Install agentic-kit into a consumer repo: copy trees, merge package.json scripts,
  * render AGENTS.md Kit block from const/kit-const.json.
+ * Also syncs tools/graphify and committed docs/graph/ (schema, index.json, graphInfo.md).
  *
  * Usage: node ./agentic-kit/scripts/install.mjs <consumerRoot>
  * Env: AGENTIC_KIT_ROOT — path to kit root (default: <consumerRoot>/agentic-kit)
@@ -16,8 +17,10 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const KIT_DIRS = [
   [".cursor", ".cursor"],
   ["docs/workflow", "docs/workflow"],
+  ["docs/graph", "docs/graph"],
   ["tools/intake", "tools/intake"],
   ["tools/agent-guardrails", "tools/agent-guardrails"],
+  ["tools/graphify", "tools/graphify"],
 ];
 
 const AGENTS_MARKERS = {

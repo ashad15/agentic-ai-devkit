@@ -1,0 +1,472 @@
+{
+  "schema_version": "1.0.0",
+  "generated_at": "2026-05-20T07:26:22.743Z",
+  "stats": {
+    "sourceFiles": 1922,
+    "parsedFiles": 1922,
+    "nodes": 16716,
+    "edges": 15733,
+    "droppedDanglingEdges": 7,
+    "nodesByKind": {
+      "action_creator": 1048,
+      "action_type": 488,
+      "api_endpoint": 466,
+      "component": 1439,
+      "feature": 80,
+      "file": 1922,
+      "function": 10933,
+      "hook": 90,
+      "reducer": 47,
+      "route": 50,
+      "selector": 153
+    },
+    "edgesByKind": {
+      "calls_endpoint": 540,
+      "contains": 1922,
+      "defined_in": 47,
+      "dispatches": 1244,
+      "imports": 9211,
+      "reads_from": 672,
+      "renders": 1891,
+      "routes_to": 53,
+      "subscribes_to": 153
+    }
+  },
+  "features": {
+    "_actions": {
+      "nodeCount": 2776,
+      "edgeCount": 2512,
+      "hash": "96a8f2953e6e"
+    },
+    "_rs-actions": {
+      "nodeCount": 324,
+      "edgeCount": 408,
+      "hash": "c597b80eecd2"
+    },
+    "rs-emailsenderconfigure": {
+      "nodeCount": 52,
+      "edgeCount": 71,
+      "hash": "17355ed8c46c"
+    },
+    "anonymousBat": {
+      "nodeCount": 160,
+      "edgeCount": 158,
+      "hash": "08f0fc7d5095"
+    },
+    "queryanswerbot": {
+      "nodeCount": 2584,
+      "edgeCount": 2677,
+      "hash": "ac2248c11b16"
+    },
+    "rs-accessControl": {
+      "nodeCount": 512,
+      "edgeCount": 615,
+      "hash": "a8aa2c3fa3ab"
+    },
+    "reuseable": {
+      "nodeCount": 377,
+      "edgeCount": 816,
+      "hash": "dcd8ba421f5c"
+    },
+    "rs-reusable": {
+      "nodeCount": 173,
+      "edgeCount": 630,
+      "hash": "3b2a7cf7cc85"
+    },
+    "_other": {
+      "nodeCount": 384,
+      "edgeCount": 952,
+      "hash": "8e1629ea60ad"
+    },
+    "_rs-reducers": {
+      "nodeCount": 13,
+      "edgeCount": 31,
+      "hash": "78754b1f01b6"
+    },
+    "actionplanningv2": {
+      "nodeCount": 266,
+      "edgeCount": 347,
+      "hash": "a186511db0f1"
+    },
+    "rs-campaigns": {
+      "nodeCount": 237,
+      "edgeCount": 421,
+      "hash": "73ce3be7d668"
+    },
+    "pulsev2": {
+      "nodeCount": 1110,
+      "edgeCount": 1007,
+      "hash": "1c4757e8e1b9"
+    },
+    "_reducers": {
+      "nodeCount": 147,
+      "edgeCount": 337,
+      "hash": "b7094495765a"
+    },
+    "onboarding": {
+      "nodeCount": 139,
+      "edgeCount": 321,
+      "hash": "7368edf5be9d"
+    },
+    "configv3": {
+      "nodeCount": 1005,
+      "edgeCount": 1182,
+      "hash": "b92e1c76aa6e"
+    },
+    "exit": {
+      "nodeCount": 131,
+      "edgeCount": 203,
+      "hash": "ea38755d1319"
+    },
+    "modals": {
+      "nodeCount": 273,
+      "edgeCount": 233,
+      "hash": "45147e729b99"
+    },
+    "settingsV2": {
+      "nodeCount": 229,
+      "edgeCount": 231,
+      "hash": "0aa76ed97090"
+    },
+    "lensv2": {
+      "nodeCount": 626,
+      "edgeCount": 839,
+      "hash": "79370a569655"
+    },
+    "ai-assist": {
+      "nodeCount": 156,
+      "edgeCount": 499,
+      "hash": "6cb89b6d64fa"
+    },
+    "ptmv5": {
+      "nodeCount": 360,
+      "edgeCount": 543,
+      "hash": "fa8591f015d9"
+    },
+    "campaignsAnalytics": {
+      "nodeCount": 160,
+      "edgeCount": 224,
+      "hash": "87cb55635ed6"
+    },
+    "_helpers": {
+      "nodeCount": 325,
+      "edgeCount": 959,
+      "hash": "72b4e8f2d60a"
+    },
+    "sharedComponents": {
+      "nodeCount": 356,
+      "edgeCount": 592,
+      "hash": "d9de996503f2"
+    },
+    "initialisation": {
+      "nodeCount": 40,
+      "edgeCount": 164,
+      "hash": "c681b5c71763"
+    },
+    "sharedapiwrappers": {
+      "nodeCount": 577,
+      "edgeCount": 810,
+      "hash": "ea489684ea98"
+    },
+    "highlightsv2": {
+      "nodeCount": 100,
+      "edgeCount": 149,
+      "hash": "6daddadf8f62"
+    },
+    "rs-employeeUpload": {
+      "nodeCount": 118,
+      "edgeCount": 135,
+      "hash": "9fcee4d16e21"
+    },
+    "login": {
+      "nodeCount": 9,
+      "edgeCount": 38,
+      "hash": "8d8af1c436be"
+    },
+    "rs-communicationTemplates": {
+      "nodeCount": 87,
+      "edgeCount": 67,
+      "hash": "a12cfb08dc7b"
+    },
+    "breadcrumbs-bar": {
+      "nodeCount": 18,
+      "edgeCount": 28,
+      "hash": "b7e6dc56dc5c"
+    },
+    "breadcrumbs": {
+      "nodeCount": 7,
+      "edgeCount": 9,
+      "hash": "a7cc1b29eab6"
+    },
+    "chartsv2": {
+      "nodeCount": 189,
+      "edgeCount": 242,
+      "hash": "4bf0f1580e86"
+    },
+    "exitv2": {
+      "nodeCount": 150,
+      "edgeCount": 197,
+      "hash": "252f799338bb"
+    },
+    "ejp": {
+      "nodeCount": 205,
+      "edgeCount": 287,
+      "hash": "da29a04ef5b7"
+    },
+    "browsercheck": {
+      "nodeCount": 5,
+      "edgeCount": 9,
+      "hash": "1871b7e3cbc1"
+    },
+    "CampaignAnalytics": {
+      "nodeCount": 5,
+      "edgeCount": 9,
+      "hash": "a1819f263682"
+    },
+    "rs-plugAndPlay": {
+      "nodeCount": 112,
+      "edgeCount": 148,
+      "hash": "f977c33bc100"
+    },
+    "pulse": {
+      "nodeCount": 13,
+      "edgeCount": 18,
+      "hash": "cf8334283d04"
+    },
+    "changePerception": {
+      "nodeCount": 72,
+      "edgeCount": 107,
+      "hash": "e93ab68038cc"
+    },
+    "anonymousChats": {
+      "nodeCount": 16,
+      "edgeCount": 9,
+      "hash": "206bd91d6421"
+    },
+    "lens": {
+      "nodeCount": 358,
+      "edgeCount": 472,
+      "hash": "c4a3f80532c5"
+    },
+    "rs-pulse": {
+      "nodeCount": 38,
+      "edgeCount": 48,
+      "hash": "55caa63171af"
+    },
+    "savedviews": {
+      "nodeCount": 15,
+      "edgeCount": 46,
+      "hash": "ab47c51e19a3"
+    },
+    "peopletablev2": {
+      "nodeCount": 134,
+      "edgeCount": 203,
+      "hash": "395d9052c6b3"
+    },
+    "daterange": {
+      "nodeCount": 19,
+      "edgeCount": 52,
+      "hash": "a9b4d398f4e2"
+    },
+    "rs-richTextEditor": {
+      "nodeCount": 72,
+      "edgeCount": 35,
+      "hash": "e251a2c55e26"
+    },
+    "_rs-helpers": {
+      "nodeCount": 285,
+      "edgeCount": 1289,
+      "hash": "a1fc92d86bc9"
+    },
+    "graphcontainer": {
+      "nodeCount": 4,
+      "edgeCount": 6,
+      "hash": "5b81d573d35b"
+    },
+    "settings": {
+      "nodeCount": 18,
+      "edgeCount": 95,
+      "hash": "33460a047f77"
+    },
+    "landingpagewrapper": {
+      "nodeCount": 100,
+      "edgeCount": 198,
+      "hash": "304bee387ca8"
+    },
+    "silentPeople": {
+      "nodeCount": 77,
+      "edgeCount": 141,
+      "hash": "345fe9aae3c8"
+    },
+    "rs-RichTextEditorContainer": {
+      "nodeCount": 21,
+      "edgeCount": 14,
+      "hash": "32d49a719e29"
+    },
+    "securelogin": {
+      "nodeCount": 7,
+      "edgeCount": 40,
+      "hash": "9307080f6c9b"
+    },
+    "iframeEmbed": {
+      "nodeCount": 5,
+      "edgeCount": 14,
+      "hash": "87c799a3fdf0"
+    },
+    "rs-imageLibrary": {
+      "nodeCount": 45,
+      "edgeCount": 33,
+      "hash": "3b28d52108ae"
+    },
+    "navbar": {
+      "nodeCount": 96,
+      "edgeCount": 193,
+      "hash": "1f57aa7a9629"
+    },
+    "rs-settingsV2": {
+      "nodeCount": 96,
+      "edgeCount": 91,
+      "hash": "2b69d82db81f"
+    },
+    "rs-listingtable": {
+      "nodeCount": 20,
+      "edgeCount": 43,
+      "hash": "856a37037dec"
+    },
+    "mobileView": {
+      "nodeCount": 141,
+      "edgeCount": 197,
+      "hash": "04c13899e7ba"
+    },
+    "mtm": {
+      "nodeCount": 47,
+      "edgeCount": 77,
+      "hash": "c1819b111d6d"
+    },
+    "filters": {
+      "nodeCount": 40,
+      "edgeCount": 172,
+      "hash": "7df1c1e9be7b"
+    },
+    "static": {
+      "nodeCount": 5,
+      "edgeCount": 6,
+      "hash": "db7f2b742fbd"
+    },
+    "rs-questionSidebar": {
+      "nodeCount": 95,
+      "edgeCount": 71,
+      "hash": "341646e6a79a"
+    },
+    "rs-pageHeader": {
+      "nodeCount": 3,
+      "edgeCount": 17,
+      "hash": "67ac9608bdb9"
+    },
+    "productboard": {
+      "nodeCount": 16,
+      "edgeCount": 11,
+      "hash": "2750d2cb3045"
+    },
+    "reportStudioScheduler": {
+      "nodeCount": 67,
+      "edgeCount": 101,
+      "hash": "692cdc129bec"
+    },
+    "responsive-ui": {
+      "nodeCount": 9,
+      "edgeCount": 17,
+      "hash": "af3c2456a318"
+    },
+    "selectlogin": {
+      "nodeCount": 3,
+      "edgeCount": 8,
+      "hash": "d0dc9f753eda"
+    },
+    "rs-setingsPageHeader": {
+      "nodeCount": 3,
+      "edgeCount": 52,
+      "hash": "1f8694dfc8a8"
+    },
+    "tenurev2": {
+      "nodeCount": 15,
+      "edgeCount": 47,
+      "hash": "e6c1e226cbce"
+    },
+    "rs-touchpointSelector": {
+      "nodeCount": 35,
+      "edgeCount": 10,
+      "hash": "bdbdc28a6d6e"
+    },
+    "welcome": {
+      "nodeCount": 5,
+      "edgeCount": 5,
+      "hash": "9371e494ca93"
+    },
+    "rs-onboarding": {
+      "nodeCount": 3,
+      "edgeCount": 11,
+      "hash": "1f17acc95430"
+    },
+    "zendesk": {
+      "nodeCount": 12,
+      "edgeCount": 10,
+      "hash": "c111ec0b1b11"
+    },
+    "_constants": {
+      "nodeCount": 30,
+      "edgeCount": 579,
+      "hash": "22b734bcf0ba"
+    },
+    "_hooks": {
+      "nodeCount": 111,
+      "edgeCount": 220,
+      "hash": "82da108bf260"
+    },
+    "notes": {
+      "nodeCount": 20,
+      "edgeCount": 6,
+      "hash": "9246dc121dba"
+    },
+    "scheduleOneOnOne": {
+      "nodeCount": 2,
+      "edgeCount": 3,
+      "hash": "03f11243c322"
+    },
+    "change_perception": {
+      "nodeCount": 1,
+      "edgeCount": 1,
+      "hash": "00de7d89fc2a"
+    },
+    "anonymous_bat": {
+      "nodeCount": 1,
+      "edgeCount": 1,
+      "hash": "bc28d2941ae8"
+    },
+    "campaigns-analytics": {
+      "nodeCount": 1,
+      "edgeCount": 1,
+      "hash": "2b51ef54116f"
+    },
+    "candidate_experience": {
+      "nodeCount": 1,
+      "edgeCount": 1,
+      "hash": "8c58e948ce21"
+    },
+    "highlights": {
+      "nodeCount": 1,
+      "edgeCount": 1,
+      "hash": "975420943df6"
+    },
+    "ptm": {
+      "nodeCount": 1,
+      "edgeCount": 1,
+      "hash": "71b8d2357209"
+    },
+    "silent_people": {
+      "nodeCount": 1,
+      "edgeCount": 1,
+      "hash": "e6672554e9f7"
+    }
+  }
+}

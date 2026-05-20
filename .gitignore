@@ -1,2 +1,6 @@
 .DS_Store
 *.log
+
+# graphify JSONL outputs (committed in consumer: schema + index.json; not the heavy bodies)
+docs/graph/nodes.jsonl
+docs/graph/edges.jsonl

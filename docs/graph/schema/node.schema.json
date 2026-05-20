@@ -1,0 +1,56 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "graphify/node",
+  "title": "Graphify Node",
+  "type": "object",
+  "required": ["id", "kind", "label"],
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "Deterministic, URL-safe ID. Format: <kind>:<stable-identifier>."
+    },
+    "kind": {
+      "type": "string",
+      "enum": [
+        "file",
+        "feature",
+        "component",
+        "hook",
+        "function",
+        "reducer",
+        "action_type",
+        "action_creator",
+        "selector",
+        "route",
+        "api_endpoint",
+        "jira_issue",
+        "notion_page",
+        "figma_frame",
+        "sentry_issue",
+        "datadog_monitor",
+        "bitbucket_pr"
+      ]
+    },
+    "label": {
+      "type": "string",
+      "description": "Human-readable name."
+    },
+    "feature": {
+      "type": ["string", "null"],
+      "description": "Feature bucket the node belongs to (resolveFeatureKey)."
+    },
+    "file": {
+      "type": ["string", "null"],
+      "description": "Repo-relative file path where the node is defined (when applicable)."
+    },
+    "attrs": {
+      "type": "object",
+      "description": "Kind-specific attributes (free-form)."
+    },
+    "fetched_at": {
+      "type": ["string", "null"],
+      "description": "ISO timestamp; required on external-artifact nodes, optional for code nodes."
+    }
+  }
+}
