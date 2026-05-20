@@ -36,7 +36,7 @@ Implement exactly what was approved:
 - Modify only files listed in plan.
 - Keep behavior-compatible changes outside requested scope to zero.
 - Avoid adding dependencies unless absolutely required and justified.
-- Follow conventions in **`AGENTS.md`** (Kit section + graphify notes) and `.cursor/rules/dashboard-conventions.mdc` (HTTP client, errors, action types, routing).
+- Follow conventions in **`AGENTS.md`** (Kit section + graphify notes) and `.cursor/rules/general-conventions.mdc` (HTTP client, errors, action types, routing).
 
 ### 4) Self-check after edits
 - Re-read changed files for consistency.

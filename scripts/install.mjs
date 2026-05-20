@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Install agentic-kit into a consumer repo: copy trees, merge package.json scripts,
- * render AGENTS.md Kit block from const/kit-const.json.
+ * render AGENTS.md Kit block from const/kit-const.json, then run graph build on the consumer.
  * Also syncs tools/graphify and committed docs/graph/ (schema, index.json, graphInfo.md).
  *
  * Usage: node ./agentic-kit/scripts/install.mjs <consumerRoot>
@@ -10,6 +10,7 @@
 
 import fs from "fs";
 import path from "path";
+import { spawnSync } from "child_process";
 import { fileURLToPath } from "url";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -125,6 +126,48 @@ function ensureHandoffs(consumerRoot) {
   if (!fs.existsSync(keep)) fs.writeFileSync(keep, "", "utf8");
 }
 
+/** Rebuild docs/graph for the consumer repo after sync (nodes.jsonl + edges.jsonl + index.json). */
+function runGraphBuild(consumerRoot) {
+  const graphifyIndex = path.join(consumerRoot, "tools", "graphify", "index.js");
+  if (!fs.existsSync(graphifyIndex)) {
+    console.warn("[agentic-kit:install] tools/graphify missing; skip graph build");
+    return;
+  }
+
+  const pkgPath = path.join(consumerRoot, "package.json");
+  let cmd;
+  let args;
+
+  if (fs.existsSync(pkgPath)) {
+    try {
+      const pkg = JSON.parse(fs.readFileSync(pkgPath, "utf8"));
+      if (pkg.scripts && pkg.scripts.graphify) {
+        cmd = process.platform === "win32" ? "yarn.cmd" : "yarn";
+        args = ["graphify"];
+      }
+    } catch {
+      /* fall through to node */
+    }
+  }
+
+  if (!cmd) {
+    cmd = process.execPath;
+    args = [graphifyIndex];
+  }
+
+  console.log("[agentic-kit:install] running graph build...");
+  const result = spawnSync(cmd, args, {
+    cwd: consumerRoot,
+    stdio: "inherit",
+    env: process.env,
+  });
+
+  if (result.status !== 0) {
+    die(`graph build failed (exit ${result.status ?? 1})`);
+  }
+  console.log("[agentic-kit:install] graph build completed");
+}
+
 function main() {
   const consumerRoot = path.resolve(process.argv[2] || ".");
   const kitRoot = resolveKitRoot(consumerRoot);
@@ -151,6 +194,8 @@ function main() {
 
   const kitBlock = renderKitBlock(constData);
   patchAgentsMd(consumerRoot, kitBlock);
+
+  runGraphBuild(consumerRoot);
 
   console.log("[agentic-kit:install] done");
 }

@@ -108,7 +108,7 @@ Step 13 — .cursor/rules/graph-first.mdc
 
 Always-on rule (alwaysApply: true) scoped to src/**/*.{js,jsx,ts,tsx}. Tells the agent that for every structural question the first action is yarn graphify:query …, not Grep or Read. Includes the question-to-query mapping table, the freshness gate (24h), the evidence requirement, and the drift policy ("if the graph disagrees with the source, the bug is in tools/graphify/extract.js — fix it, don't paper over with grep").
 
-Step 14 — .cursor/rules/dashboard-conventions.mdc
+Step 14 — .cursor/rules/general-conventions.mdc
 
 Replaced the "Meta Reference" paragraph at the top with a "Graphify Reference" paragraph pointing at docs/graph/, the graphify and graphify:query scripts, the graph-query skill, the graph-first rule, and the evidence requirement. Today (after the deletion you just asked for) this paragraph is clean — no historical "legacy meta is deprecated" baggage.
 

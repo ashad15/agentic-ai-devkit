@@ -59,7 +59,7 @@ The graph is context, code is truth.
 - Verify data flow, UI flow, and key contracts:
   - components
   - Redux selectors/actions/state
-  - APIs/endpoints and HTTP client usage (see **`AGENTS.md`** Kit paths + `.cursor/rules/dashboard-conventions.mdc`)
+  - APIs/endpoints and HTTP client usage (see **`AGENTS.md`** Kit paths + `.cursor/rules/general-conventions.mdc`)
   - routes and query params (see **`AGENTS.md`** Kit path keys such as `routesEntry`)
   - shared utilities/constants/styles
 

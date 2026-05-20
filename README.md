@@ -22,7 +22,7 @@ node ./agentic-kit/scripts/install.mjs .
 AGENTIC_KIT_ROOT=/path/to/agentic-kit node /path/to/agentic-kit/scripts/install.mjs /path/to/consumer
 ```
 
-This copies kit trees into the consumer (`.cursor`, `docs/workflow`, `docs/graph`, `tools/intake`, `tools/agent-guardrails`, `tools/graphify`), merges **`scripts/package-merge.json`** into `package.json` (including **`yarn graphify`** scripts), ensures `docs/workflow/handoffs/.gitkeep`, and refreshes the **AGENTS.md** Kit block.
+This copies kit trees into the consumer (`.cursor`, `docs/workflow`, `docs/graph`, `tools/intake`, `tools/agent-guardrails`, `tools/graphify`), merges **`scripts/package-merge.json`** into `package.json` (including **`yarn graphify`** scripts), ensures `docs/workflow/handoffs/.gitkeep`, refreshes the **AGENTS.md** Kit block, and runs **`yarn graphify`** (or `node tools/graphify/index.js`) so `docs/graph/` matches that consumer’s `src/`.
 
 ## Publish (Bitbucket)
 
@@ -35,12 +35,11 @@ git remote add origin git@bitbucket.org:YOUR_ORG/agentic-kit.git
 git push -u origin master
 ```
 
-Then in **actionable-dashboard** (example):
+Then in **your consumer app** (e.g. admin-panel-v2):
 
 ```bash
 git submodule add git@bitbucket.org:YOUR_ORG/agentic-kit.git agentic-kit
 yarn agentic-kit:install
-yarn graphify
 ```
 
-The last line rebuilds `docs/graph/` for that repo’s `src/` (schemas ship with the kit; JSONL bodies are generated locally).
+`agentic-kit:install` copies kit assets into the consumer repo and runs a **graph build** at the end (`yarn graphify`), so `docs/graph/` matches that app’s `src/` (schemas ship with the kit; JSONL bodies stay gitignored per consumer `.gitignore`).

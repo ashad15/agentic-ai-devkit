@@ -36,9 +36,9 @@ Deliver a high-signal review that identifies:
 - **Human** only if that sentence **cannot** be stated from the task + plan (still too vague or contradictory). Then `REVIEW_APPROVED: false` with **`needs_info`** / one clarifying question—not a guess. Otherwise complete this check as the agent reviewer.
 
 ### 2) Quality and convention check
-- Verify alignment with repository patterns (see dashboard-conventions rule).
+- Verify alignment with repository patterns (see general-conventions rule).
 - Identify over-engineering, unnecessary complexity, or brittle logic.
-- Check: HTTP client and error-handling patterns per **`AGENTS.md`** / `dashboard-conventions.mdc`, consistent naming.
+- Check: HTTP client and error-handling patterns per **`AGENTS.md`** / `general-conventions.mdc`, consistent naming.
 
 ### 3) Risk analysis
 - Functional regression risk

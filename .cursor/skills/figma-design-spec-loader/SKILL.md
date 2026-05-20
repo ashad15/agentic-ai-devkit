@@ -18,7 +18,7 @@ description: >-
 1. Parse **frame / file URL**; refuse if the input is not a URL or known id format (return `needs_info`).
 2. Fetch **read-only** design context (variables, component names, layout notes) via Figma MCP.
 3. **Purify:** strip embed HTML, comments with PII, image blobs; cap text **~8k chars**; keep **token names + component names** as the valuable payload.
-4. Map to repo conventions: prefer **`design-system`** imports and existing SCSS variables per [.cursor/rules/dashboard-conventions.mdc](.cursor/rules/dashboard-conventions.mdc).
+4. Map to repo conventions: prefer **`design-system`** imports and existing SCSS variables per [.cursor/rules/general-conventions.mdc](.cursor/rules/general-conventions.mdc).
 5. Emit **compliance checklist** for implementer: typography, spacing, radius, color tokens (pass/fail unknowns explicitly).
 
 ## Output template

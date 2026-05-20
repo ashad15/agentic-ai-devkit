@@ -12,7 +12,7 @@ This repo has a generated, typed graph at `docs/graph/` produced by `yarn graphi
 Use whenever you need to answer a *structural* question:
 
 - "If I change `<file>`, what else breaks?" -> `impact`
-- "Who dispatches `STORE_DASHBOARD_HEALTH` or `getConfigUfFilter`?" -> `trace-dispatch`
+- "Who dispatches `STORE_CLIENT_DETAILS` or `getClientDetails`?" -> `trace-dispatch`
 - "What does the `reports` reducer slice feed?" -> `redux-flow`
 - "Who calls `_axios.get('/some/endpoint')`?" -> `api-callers`
 - "What routes point at `SomeWrapper`?" -> `route` or `show`
@@ -27,11 +27,11 @@ yarn graphify:query list-kinds                 # node + edge kind counts (sanity
 yarn graphify:query find ExampleScreen         # case-insensitive substring search over nodes
 yarn graphify:query show file:src/App.js       # node + its outgoing + incoming edges
 yarn graphify:query impact file:src/components/reports/ReportsWrapper.jsx 3
-yarn graphify:query trace-dispatch STORE_DASHBOARD_HEALTH
-yarn graphify:query redux-flow reports
-yarn graphify:query api-callers GET /dashboard/health
-yarn graphify:query route /dashboard/reports
-yarn graphify:query subgraph mtm
+yarn graphify:query trace-dispatch STORE_CLIENT_DETAILS
+yarn graphify:query redux-flow client
+yarn graphify:query api-callers GET /v1/clients
+yarn graphify:query route /admin-panel
+yarn graphify:query subgraph clients
 ```
 
 Add `--pretty` to any command for newline-friendly output (better for scanning).
@@ -101,7 +101,7 @@ Read-only intake slash commands live under `.cursor/commands/` (`intake`, `from-
 
 ```bash
 yarn graphify:query find api_endpoint --pretty | head        # discover endpoints
-yarn graphify:query api-callers GET /dashboard/health        # then drill into each
+yarn graphify:query api-callers GET /v1/clients              # then drill into each
 ```
 
 **"Find every file that touches the `mtm` reducer."**

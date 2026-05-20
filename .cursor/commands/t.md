@@ -59,7 +59,7 @@ Apply **before** the graph checks below. **Read-only**; follow [docs/workflow/in
    - `yarn graphify:query route <pathPrefix>`
 
 ### Context MUST include:
-- Project architecture understanding (from `AGENTS.md` + `.cursor/rules/dashboard-conventions.mdc`)
+- Project architecture understanding (from `AGENTS.md` + `.cursor/rules/general-conventions.mdc`)
 - **`docs/workflow/agent-instructions.md`** — Workflow contract: instruction precedence, scope contracts, fresh-conversation policy, and `yarn agent:guardrails*` handoff validation (read before planning so pipeline rules are explicit)
 - Relevant feature module locations and impact set (from graphify subgraph + impact queries)
 - **Read-only intake** — STEP **0a** auto-intake when TASK embeds Jira/Notion/Figma URLs; if the user also ran **`/intake <url>`** in this thread and it matches the root URL, **reuse** that brief (see 0a). Otherwise, if the task clearly started from a **single** Jira/Figma/Notion key without a URL in TASK, read the matching slash command under `.cursor/commands/` (`from-jira`, `from-notion`, `from-figma`, etc.) and apply [docs/workflow/intake-readonly-contract.md](../../docs/workflow/intake-readonly-contract.md); do not pull raw MCP blobs into context.

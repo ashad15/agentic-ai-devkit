@@ -1,9 +1,9 @@
 ---
-description: Dashboard React + Redux conventions and patterns
+description: General React + Redux conventions and patterns
 globs: src/**/*.{js,jsx}
 alwaysApply: true
 ---
-# Dashboard Conventions
+# General Conventions
 
 ## Graphify Reference
 Planning starts in the typed code graph at `docs/graph/`, built by `yarn graphify` and queried via `yarn graphify:query` (skill: `graph-query`, rule: `graph-first`). Use it for structural questions: impact, redux-flow, trace-dispatch, api-callers, route, subgraph. Free-form `Grep`/`Read` only after the graph has identified the targets. Cite the printed `query_id` in stage evidence.
@@ -41,11 +41,11 @@ Do **not** duplicate stack or canonical path keys here. Read **`AGENTS.md`** bet
 - Reusable snippets: `src/reusable-snippets/` (shared across repos)
 - Feature-specific: `src/components/<feature>/`
 - Helpers: `src/helper/`, `src/reusable-snippets/src/helpers/`
-- Constants: `src/constants/` (app-wide) + `constants.js` co-located with each feature
+- Constants: app-wide under `src/constants/` when present, else `constants.js` co-located with each feature
 - Layout wrapper: `WrapperLayoutContainer` HOC from `reusable-snippets/.../wrapperLayoutContainer/`
 
 ## Naming
-- Action types: `UPPER_SNAKE_CASE` (e.g. `STORE_DASHBOARD_HEALTH`)
+- Action types: `UPPER_SNAKE_CASE` (e.g. `STORE_CLIENT_DETAILS`)
 - Components: `PascalCase` filenames and exports
 - Reducers: `PascalCase` filenames suffixed with `Reducer` (e.g. `DateRangeReducer.js`)
 - Helpers/utils: `camelCase` filenames

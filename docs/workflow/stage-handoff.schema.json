@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://local/actionable-dashboard/stage-handoff.schema.json",
+  "$id": "https://local/repo/stage-handoff.schema.json",
   "title": "StageHandoff",
   "type": "object",
   "additionalProperties": false,

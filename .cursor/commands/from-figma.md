@@ -16,6 +16,6 @@ Expect a **Figma frame URL** (or file + node reference). If missing, ask once.
 ## Actions
 
 1. Fetch design tokens / component names via Figma MCP (read); purify.
-2. Map to `design-system` / SCSS conventions per `.cursor/rules/dashboard-conventions.mdc`.
+2. Map to `design-system` / SCSS conventions per `.cursor/rules/general-conventions.mdc`.
 3. Suggest `yarn graphify:query find <Name>` for likely components.
 4. Emit figma-design-spec-loader **output template** with `intake_command: from-figma`.
