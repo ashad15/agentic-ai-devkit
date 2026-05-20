@@ -1,0 +1,91 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://local/actionable-dashboard/stage-handoff.schema.json",
+  "title": "StageHandoff",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "task_id",
+    "stage_id",
+    "task_scope",
+    "inputs",
+    "assumptions",
+    "files_read",
+    "files_to_modify",
+    "forbidden_actions",
+    "decision",
+    "risks",
+    "next_action",
+    "evidence_refs",
+    "reflection_check"
+  ],
+  "properties": {
+    "task_id": { "type": "string", "minLength": 1 },
+    "stage_id": { "type": "string", "minLength": 1 },
+    "task_scope": { "type": "string", "minLength": 1 },
+    "graphify_skip_reason": {
+      "type": "string",
+      "description": "When graphify was intentionally skipped (SIMPLE / local-only). Required by validator unless graph evidence is present — see AGENTS.md triage."
+    },
+    "scope_contract": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Optional machine-checkable scope for the orchestrator / validate-handoff.",
+      "properties": {
+        "stage": { "type": "string" },
+        "allowed_write_roots": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "forbidden_prefixes": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "inputs": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "assumptions": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "files_read": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "files_to_modify": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "forbidden_actions": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "decision": { "type": "string", "minLength": 1 },
+    "risks": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "next_action": { "type": "string", "minLength": 1 },
+    "evidence_refs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["kind", "ref", "captured_at"],
+        "properties": {
+          "kind": { "type": "string", "minLength": 1 },
+          "ref": { "type": "string", "minLength": 1 },
+          "captured_at": { "type": "string", "minLength": 1 },
+          "graph_query_id": {
+            "type": "string",
+            "description": "Optional duplicate of ref when ref is the graph query id; either ref or graph_query_id may carry q:...@"
+          }
+        }
+      }
+    },
+    "reflection_check": { "type": "string", "minLength": 1 }
+  }
+}

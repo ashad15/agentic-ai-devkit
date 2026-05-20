@@ -1,0 +1,37 @@
+# MCP allowlist and version pinning
+
+This document is the **policy source** for which MCP servers agents may use on this repo, and how they must be run (**read-only by default**).
+
+## Allowed servers (inventory)
+
+| Server / capability | Purpose | Default mode | Notes |
+|---------------------|---------|---------------|--------|
+| Cursor native Browser | Visual debug, console, network | Read + interact (app only) | No writes to Jira/Notion/Figma. |
+| `@playwright/mcp` | E2E / a11y snapshots, automation | Read + interact (app only) | Prefer for repeatable flows. |
+| `chrome-devtools-mcp` | Deep perf / network / console | Read + interact (app only) | Use selectively (heavier). |
+| Sentry MCP | Prod issue triage | **Read-only** | OAuth: `https://mcp.sentry.dev/mcp` |
+| Datadog MCP | Logs / APM / metrics | **Read-only** | Optional by org. |
+| Atlassian Rovo MCP | Jira + Confluence context | **Read-only** | No transitions, comments, or edits from agents. |
+| **Framelink Figma MCP** (`figma-developer-mcp`, URL → REST) | File/frame URLs from Jira etc.; tokens & layout context | **Read-only** | **`FIGMA_API_KEY`** (PAT) in `~/.cursor/mcp.json` `env`; pin package version. See [AGENTS.md](../../AGENTS.md). |
+| Notion MCP | Scope, RFCs, API contracts | **Read-only** | Page writes **disabled**. |
+
+## Not used (team policy)
+
+- **Bitbucket Cloud MCP** — not configured for agent intake; do **not** fetch PRs, diffs, or pipeline logs via Bitbucket MCP. If a Jira ticket links to a Bitbucket PR URL, list it under `links` / `unfollowed_links` only.
+
+## Denylist (agents must not)
+
+- Any MCP tool whose primary effect is **create / update / delete** on Jira, Notion, Figma, or production systems without an explicit human step.
+- Pasting **raw** MCP payloads into long-lived chat context. Always run through **purification** (see `tools/intake/intakePurify.js` and loader skills under `.cursor/skills/*-loader/`).
+
+## Version pinning
+
+1. After the first stable team run, **pin** MCP server versions in team docs or lockfile (record npm package version or Cursor MCP server label — whatever your org uses).
+2. Record the pinned version in the **intake handoff** or planner brief under `mcp_versions_observed` when debugging regressions.
+3. Prefer **named tags** over floating `@latest` for `@playwright/mcp` and similar.
+
+## Related repo files
+
+- Intake slash commands: `.cursor/commands/intake.md`, `from-jira.md`, etc.
+- Loader skills: `.cursor/skills/intake-loader/SKILL.md`, `jira-context-loader/SKILL.md`, etc.
+- Purification helpers: `tools/intake/intakePurify.js`

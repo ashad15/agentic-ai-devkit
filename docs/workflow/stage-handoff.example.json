@@ -1,0 +1,33 @@
+{
+  "task_id": "FE-12345",
+  "stage_id": "planner",
+  "task_scope": "Example: add loading state to a list row (scoped to the reports feature).",
+  "scope_contract": {
+    "stage": "planner",
+    "allowed_write_roots": ["src/components/reports/", "src/actions/ReportsActions.js"],
+    "forbidden_prefixes": ["src/reusable-snippets/"]
+  },
+  "inputs": ["Jira FE-12345", "Figma link (read-only)"],
+  "assumptions": ["No API contract change"],
+  "files_read": [
+    "docs/workflow/stage-handoff.schema.json",
+    "docs/graph/index.json"
+  ],
+  "files_to_modify": [],
+  "forbidden_actions": [
+    "Edits under src/reusable-snippets/",
+    "Raw axios/fetch for dashboard API in touched action files"
+  ],
+  "decision": "proceed",
+  "risks": ["Low — UI-only"],
+  "next_action": "Hand to implementer",
+  "evidence_refs": [
+    {
+      "kind": "graph_query",
+      "ref": "q:subgraph(reports)@00000000",
+      "captured_at": "2026-05-11T18:00:00.000Z",
+      "graph_query_id": "q:subgraph(reports)@00000000"
+    }
+  ],
+  "reflection_check": "none — plan stays inside reports + listed ReportsActions only"
+}

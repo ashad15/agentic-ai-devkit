@@ -1,0 +1,241 @@
+Run FULL autonomous workflow for the task below.
+
+---
+
+## TASK
+{{input}}
+
+---
+
+## STRICT COMMAND INTERPRETATION (NON-NEGOTIABLE)
+
+When this command is invoked (e.g. `/t ...`), treat it as a **workflow contract**, not as a plain-language task.
+
+### Mandatory behavior:
+- Do NOT jump directly to implementation
+- Do NOT skip agent stages (unless planner explicitly recommends it)
+- Do NOT reorder stages
+- Do NOT return normal feature output format
+- Follow this command file exactly
+
+### Immediate preflight requirement:
+Before doing any planning or coding, explicitly confirm:
+- `/t` command detected
+- this workflow file loaded
+- execution mode set to orchestrated pipeline
+
+If preflight cannot be confirmed, **abort** and return a non-compliance error.
+
+---
+
+# STEP 0: CONTEXT LOADING (INTAKE + GRAPHIFY)
+
+Load **product context** (STEP 0a when TASK embeds Jira/Notion/Figma URLs) **before** graph queries, then load **structural context** from `docs/graph/`. See `graph-query` skill, `graph-first` rule, co-located [`intake.md`](intake.md), and [`../skills/intake-loader/SKILL.md`](../skills/intake-loader/SKILL.md).
+
+### STEP 0a — Auto-intake from TASK URL (Jira / Notion / Figma only)
+
+Apply **before** the graph checks below. **Read-only**; follow [docs/workflow/intake-readonly-contract.md](../../docs/workflow/intake-readonly-contract.md) and [docs/workflow/mcp-allowlist.md](../../docs/workflow/mcp-allowlist.md).
+
+1. **Scan** the TASK body (`{{input}}` above) for `http://` / `https://` URLs.
+2. **In-scope URL** — host matches **Jira/Atlassian** (e.g. `*.atlassian.net` and typical Jira/Confluence browse paths), **Notion** (`notion.so`, `*.notion.site`), or **Figma** (`figma.com`, `*.figma.com`) per `intake-loader` allowlist. Ignore Bitbucket/Sentry/Datadog/generic URLs for this step (do not fetch them here).
+3. **Deduplicate** in-scope URLs (normalize: strip trailing punctuation/query noise only when clearly not part of the path).
+4. **If this thread already has an intake brief** (e.g. user ran `/intake <url>` earlier) **and** its `intake_subject` / `sources_read` root matches the **first** in-scope TASK URL **→** reuse that brief as intake context; **skip** re-fetch for that URL.
+5. **Else if there is at least one in-scope URL** — pick the **first** in TASK document order as the **intake root**. Run **depth-1 intake** exactly as [`intake.md`](intake.md) + [`../skills/intake-loader/SKILL.md`](../skills/intake-loader/SKILL.md): fetch root, extract links **only from root**, fetch each linked Jira/Notion/Figma child once (cap 15, dedupe, no recursion inside children), **purify** all text. Emit the intake-loader **output template** (`intake_command: intake`, `root`, `children`, `sources_read`, `fetched_at`, `purification_applied`, etc.) into the workflow context so later stages can use it.
+6. **If multiple in-scope URLs** appear in TASK — only the **first** is the intake root; list the rest under `other_in_scope_urls_seen` (bounded, no extra fetch unless they appear as children of the root).
+7. **If MCP/read is unavailable** — do not block the pipeline: set `intake_status: needs_info` with short human-action bullets (paste sanitized exports per system), then continue to STEP 0b graph loading.
+8. **If no in-scope URL** — set `intake_status: skipped_no_in_scope_url` (one line) and continue to STEP 0b.
+
+### STEP 0b — Required graph checks (run before planning)
+
+1. Confirm freshness — read `docs/graph/index.json` and check `generated_at`. If older than 24h, run `yarn graphify` first.
+2. Orient on the feature(s) in scope:
+   - `yarn graphify:query subgraph <feature>` for each candidate feature
+   - `yarn graphify:query find <keyword>` when the feature key is not obvious
+3. Pre-discover blast radius for any files you expect to modify:
+   - `yarn graphify:query impact <node_id> [depth=3]`
+4. For redux / API / route touches:
+   - `yarn graphify:query redux-flow <reducerKey>`
+   - `yarn graphify:query api-callers <METHOD> <path>`
+   - `yarn graphify:query route <pathPrefix>`
+
+### Context MUST include:
+- Project architecture understanding (from `AGENTS.md` + `.cursor/rules/dashboard-conventions.mdc`)
+- **`docs/workflow/agent-instructions.md`** — Workflow contract: instruction precedence, scope contracts, fresh-conversation policy, and `yarn agent:guardrails*` handoff validation (read before planning so pipeline rules are explicit)
+- Relevant feature module locations and impact set (from graphify subgraph + impact queries)
+- **Read-only intake** — STEP **0a** auto-intake when TASK embeds Jira/Notion/Figma URLs; if the user also ran **`/intake <url>`** in this thread and it matches the root URL, **reuse** that brief (see 0a). Otherwise, if the task clearly started from a **single** Jira/Figma/Notion key without a URL in TASK, read the matching slash command under `.cursor/commands/` (`from-jira`, `from-notion`, `from-figma`, etc.) and apply [docs/workflow/intake-readonly-contract.md](../../docs/workflow/intake-readonly-contract.md); do not pull raw MCP blobs into context.
+- Design system and coding conventions
+
+### Evidence rule (non-negotiable):
+- Every graph query prints a `query_id` on stderr (e.g. `q:impact(file:src/components/<feature>/SomeFile.jsx,3)@c962f1d0`).
+- Record every `query_id` you actually used in this stage's `evidence_refs` (typically in `ref` and/or `graph_query_id`, often with `kind: "graph_query"`).
+- **Planner / Implementer / Reviewer** handoffs must satisfy the **graph-or-skip** bar enforced by `yarn agent:guardrails:validate-handoff`: either a non-empty **`graphify_skip_reason`** when graphify was intentionally skipped (per `AGENTS.md` / `graph-first.mdc`), **or** graph evidence in **`evidence_refs`** (`kind: "graph_query"` and/or **`ref` / `graph_query_id`** matching the printed `q:...(…)@<hex>` query id pattern). If neither is present, reject as **`needs_info`** / non-compliant.
+
+### Gate:
+- If `docs/graph/` is missing -> `STOP (NON-COMPLIANT)`; run `yarn graphify` first.
+- If validator (`yarn graphify:validate`) fails -> `STOP (NON-COMPLIANT)`; the graph build is broken and must be fixed before context loading.
+- If a graph query returns `[]` and the assumption is critical, narrow-scope `Grep` is allowed as a fallback but BOTH the empty query_id and the grep evidence must be cited.
+
+---
+
+## Workflow Progress
+
+Track this table throughout execution:
+
+| Stage | Status | Agent | Notes |
+|-------|--------|-------|-------|
+| Context (intake + graphify) | Pending | - | STEP 0a brief + STEP 0b query_ids |
+| Planner | Pending | planner | - |
+| Implementer | Pending | implementer | - |
+| Test Cases | Pending | testCaseWriter | - |
+| Validator | Pending | validator | - |
+| Reviewer | Pending | reviewer | - |
+
+Update the Status column as each stage completes (Completed / Skipped / Failed).
+
+---
+
+# STEP 1: PLANNER
+
+Before starting this stage:
+- Read `.cursor/agents/planner.md` and apply its instructions.
+- If `.cursor/agents/planner.md` is not read first, **STOP (NON-COMPLIANT)**.
+
+Execute the planner stage for the given task using the **intake + graphify** context loaded in STEP 0 (0a brief when present, 0b graph queries). The planner handoff must satisfy **graph-or-skip** evidence (same as `yarn agent:guardrails:validate-handoff`: non-empty `graphify_skip_reason` **or** graph citation in `evidence_refs` as above); if it does not, **STOP (NON-COMPLIANT)**.
+
+The planner will output:
+- A plan with `PLAN_APPROVED: true`
+- A complexity classification: `SIMPLE`, `MEDIUM`, or `COMPLEX`
+- A **Recommended Pipeline** section listing which stages to run
+
+### Stage-skip logic (driven by planner):
+- If planner recommends `IMPLEMENT -> REVIEW` (for SIMPLE tasks): skip testCaseWriter + validator stages entirely
+- If planner recommends full pipeline: execute all stages
+- The planner's recommendation is authoritative for stage selection
+
+---
+
+# STEP 2: PARALLEL EXECUTION (IMPLEMENTER + TESTCASEWRITER)
+
+Before starting this stage:
+- Read `.cursor/agents/implementer.md` and apply its instructions.
+- If `.cursor/agents/implementer.md` is not read first, **STOP (NON-COMPLIANT)**.
+
+**If planner recommended full pipeline:**
+- Also read `.cursor/agents/testCaseWriter.md` and apply its instructions.
+- Run implementer and testCaseWriter concurrently.
+- testCaseWriter must create/update `docs/workflow/test-cases.json`.
+- testCaseWriter must explicitly output `TEST_CASES_READY: true`.
+- Wait for BOTH to complete before moving to validator.
+
+**If planner recommended skipping test cases (SIMPLE):**
+- Run implementer only.
+- Skip testCaseWriter entirely.
+- Proceed directly to reviewer (STEP 4).
+
+---
+
+# STEP 3: VALIDATOR (STATIC CODE VALIDATION)
+
+**Skip this step if planner recommended SIMPLE pipeline.**
+
+Before starting this stage:
+- Read `.cursor/agents/validator.md` and apply its instructions.
+- If `.cursor/agents/validator.md` is not read first, **STOP (NON-COMPLIANT)**.
+
+Execute the validator stage:
+- Validator MUST validate using `docs/workflow/test-cases.json`
+- Validator MUST update the same test-case JSON entries with results
+- Validator MUST NOT run build/test commands
+- If validator does not update `docs/workflow/test-cases.json`, **STOP (NON-COMPLIANT)**
+
+---
+
+# STEP 4: REVIEWER
+
+Before starting this stage:
+- Read `.cursor/agents/reviewer.md` and apply its instructions.
+- If `.cursor/agents/reviewer.md` is not read first, **STOP (NON-COMPLIANT)**.
+
+Execute the reviewer stage.
+
+---
+
+## FEEDBACK LOOP
+
+- If Validator fails -> go back to STEP 2 (implementer fixes + testCaseWriter updates)
+- If Reviewer rejects -> go back to STEP 2
+- **Maximum retries: 2**
+- If still failing after 2 retries -> STOP and report to human with:
+  - Summary of all attempts
+  - Remaining failures
+  - Suggested manual resolution
+
+---
+
+## EXECUTION RULES
+
+- ALWAYS load stage profile before each agent stage
+- DO NOT skip steps unless planner explicitly recommends it
+- DO NOT reorder steps
+- DO NOT implement before plan is approved
+- Pipeline flow: `CONTEXT -> PLAN -> PARALLEL(IMPLEMENT + TEST-CASES) -> VALIDATE -> REVIEW`
+- Or for SIMPLE: `CONTEXT -> PLAN -> IMPLEMENT -> REVIEW`
+- After each stage, the agent MUST generate a `docs/workflow/handoffs/<task_id>-<stage_id>.json` file matching `docs/workflow/stage-handoff.schema.json`.
+- After generating the handoff JSON, the agent MUST run `yarn agent:guardrails:validate-handoff docs/workflow/handoffs/<task_id>-<stage_id>.json` and verify it passes (Exit 0).
+- Any violation of the above means command execution is invalid
+- On violation, return only a non-compliance report
+
+### Hard stop conditions:
+- Attempt to code before planner approval
+- Attempt to run any stage without loading its `.cursor/agents/<role>.md` profile
+- Proceeding to the next stage without a passing `yarn agent:guardrails:validate-handoff` run for the current stage's handoff JSON.
+- Attempt to validate before BOTH implementer and testCaseWriter complete (full pipeline)
+- Attempt to run build/test commands in validator phase
+- Missing or not-updated `docs/workflow/test-cases.json` during validator phase (full pipeline)
+- Attempt to review before successful validation (full pipeline)
+- Missing required verdict flags from any stage
+- Exceeding 2 retry loops without human escalation
+
+---
+
+## NON-COMPLIANCE RESPONSE FORMAT
+
+If any mandatory rule is violated, return ONLY:
+
+### Workflow Non-Compliance
+- Failed step: <step name>
+- Reason: <exact violation>
+- Required fix: <what must be done before continuing>
+- Next allowed action: <resume point in pipeline>
+
+---
+
+## FINAL RESPONSE FORMAT
+
+Return ONLY:
+
+### Workflow Summary
+
+| Stage | Status | Notes |
+|-------|--------|-------|
+| Context | ... | ... |
+| Planner | ... | ... |
+| Implementer | ... | ... |
+| Test Cases | ... | ... |
+| Validator | ... | ... |
+| Reviewer | ... | ... |
+
+### Plan Summary
+<concise plan summary>
+
+### Implementation Summary
+<what was implemented>
+
+### Test Case Summary
+<where test cases were stored and what was generated, or "Skipped (SIMPLE)" if applicable>
+
+### Validation Summary
+<static validation results, or "Skipped (SIMPLE)" if applicable>
+
+### Risk Summary
+<risks, trade-offs, assumptions>

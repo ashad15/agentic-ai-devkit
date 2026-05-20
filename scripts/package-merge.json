@@ -1,0 +1,6 @@
+{
+  "$comment": "Merged into consumer package.json on install (graphify scripts stay in the app repo, not listed here).",
+  "agent:guardrails": "node ./tools/agent-guardrails/validate-handoff.js docs/workflow/stage-handoff.example.json",
+  "agent:guardrails:validate-handoff": "node ./tools/agent-guardrails/validate-handoff.js",
+  "agentic-kit:install": "node ./agentic-kit/scripts/install.mjs ."
+}

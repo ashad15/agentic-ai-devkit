@@ -1,0 +1,115 @@
+{
+  "task_id": "local-tenure-all-people-tab",
+  "k": {
+    "id": "case id",
+    "ps": "plan step numbers covered",
+    "sc": "scenario",
+    "pre": "preconditions",
+    "act": "action",
+    "exp": "expected result",
+    "st": "status (Pending|Pass|Fail|Skipped)",
+    "ev": "evidence notes"
+  },
+  "cases": [
+    {
+      "id": "TC-01",
+      "ps": [1],
+      "sc": "TENURE_TAB_KEYS contains the new All People tab",
+      "pre": "User is on /dashboard/tenure",
+      "act": "Read src/components/tenurev2/constants.js and inspect TENURE_TAB_KEYS array",
+      "exp": "Array contains an entry { key: 'all-people', label: 'All People' } appended after 'people-list', preserving existing entries unchanged",
+      "st": "Pending",
+      "ev": ""
+    },
+    {
+      "id": "TC-02",
+      "ps": [1],
+      "sc": "TENURE_PAGES_TYPES exposes the new 'all-people' page type",
+      "pre": "Plan implemented",
+      "act": "Read src/components/tenurev2/constants.js and inspect TENURE_PAGES_TYPES object",
+      "exp": "Object has key 'all-people' with value 'all-people'; all pre-existing keys (response-rate, nps, engagement-analytics, people-list, npsanswer, mood, moodanswer, de-listing, driveranalysis, elementanalysis, sentimental-phrase, de-sent-answer, de-info-answer, rr) remain present and unchanged",
+      "st": "Pending",
+      "ev": ""
+    },
+    {
+      "id": "TC-03",
+      "ps": [2],
+      "sc": "Switch case routes 'all-people' to PeopleListWrapperComponent with discriminator flag",
+      "pre": "Plan implemented",
+      "act": "Read src/components/tenurev2/TenureWrapper.jsx and inspect the getComponentBasedOnType switch",
+      "exp": "Switch contains case TENURE_PAGES_TYPES['all-people'] returning <PeopleListWrapperComponent parent={parent} isAllPeople={true} />; existing case TENURE_PAGES_TYPES['people-list'] still returns the unmodified <PeopleListWrapperComponent parent={parent}/>",
+      "st": "Pending",
+      "ev": ""
+    },
+    {
+      "id": "TC-04",
+      "ps": [2],
+      "sc": "Tab renders via existing renderTabList iteration without code change there",
+      "pre": "Plan implemented",
+      "act": "Inspect renderTabList in TenureWrapper.jsx",
+      "exp": "renderTabList still maps over TENURE_TAB_KEYS without hardcoded tab keys, so 'all-people' tab appears automatically; no changes inside renderTabList",
+      "st": "Pending",
+      "ev": ""
+    },
+    {
+      "id": "TC-05",
+      "ps": [2],
+      "sc": "Navigation to /dashboard/tenure/all-people resolves correctly through getPageKey",
+      "pre": "src/helper/GeneralHelper.js#getPageKey is unchanged and returns the type param when no subType is provided",
+      "act": "Trace: match.params.type='all-people' -> getPageKey -> 'all-people' -> pageType -> switch case 'all-people'",
+      "exp": "PeopleListWrapperComponent renders with isAllPeople={true}; no fallthrough to default LandingPageWrapperComponent",
+      "st": "Pending",
+      "ev": ""
+    },
+    {
+      "id": "TC-06",
+      "ps": [2],
+      "sc": "Anonymity tooltip remains scoped to 'people-list' tab only",
+      "pre": "scoreCardAnonomityInfo indicates anonymity gate condition is true",
+      "act": "Inspect getExtraTabInfo in TenureWrapper.jsx",
+      "exp": "Gate condition still checks tab.key === 'people-list' only; the new 'all-people' tab is not disabled and shows no anonymity tooltip",
+      "st": "Pending",
+      "ev": ""
+    },
+    {
+      "id": "TC-07",
+      "ps": [1, 2],
+      "sc": "Regression: existing Tenure routes unaffected",
+      "pre": "Plan implemented",
+      "act": "Diff existing cases for engagement-analytics, people-list, nps, response-rate, mood, moodanswer, npsanswer, de-listing, sentimental-phrase, driveranalysis, elementanalysis, de-sent-answer, de-info-answer",
+      "exp": "All existing switch branches and their JSX are byte-identical to pre-change state; only the new 'all-people' case is added",
+      "st": "Pending",
+      "ev": ""
+    },
+    {
+      "id": "TC-08",
+      "ps": [1, 2],
+      "sc": "Scope discipline: no files outside files_to_modify edited",
+      "pre": "git diff against base",
+      "act": "Inspect changed files",
+      "exp": "Only src/components/tenurev2/constants.js and src/components/tenurev2/TenureWrapper.jsx are modified; no edits under src/reusable-snippets/; no changes to src/App.js, PeopleList.jsx, or any reducer/action",
+      "st": "Pending",
+      "ev": ""
+    },
+    {
+      "id": "TC-09",
+      "ps": [2],
+      "sc": "Edge: unknown tenure page type falls back to LandingPageWrapper (regression check)",
+      "pre": "Plan implemented",
+      "act": "Verify the default branch of getComponentBasedOnType",
+      "exp": "default branch unchanged: returns <LandingPageWrapperComponent parent={parent} />; not broken by new case",
+      "st": "Pending",
+      "ev": ""
+    },
+    {
+      "id": "TC-10",
+      "ps": [1, 2],
+      "sc": "Forbidden-action contract honored",
+      "pre": "Plan implemented",
+      "act": "Inspect diff for forbidden patterns: raw axios/fetch, src/reusable-snippets/ edits, App.js edits, PeopleList edits",
+      "exp": "No forbidden actions performed; no new axios/fetch calls introduced",
+      "st": "Pending",
+      "ev": ""
+    }
+  ]
+}

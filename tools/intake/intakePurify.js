@@ -1,0 +1,47 @@
+"use strict";
+
+/**
+ * Shared text/object purification for MCP / intake outputs (`intakePurify.js`).
+ * See docs/workflow/intake-tooling-appendix.md for the human-readable spec.
+ */
+
+const DEFAULT_MAX_CHARS = 8000;
+
+const EMAIL_RE = /\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/gi;
+const BEARER_RE = /\bBearer\s+[A-Za-z0-9._-]{10,}\b/gi;
+const STRIPE_RE = /\bsk_live_[0-9a-zA-Z]{10,}\b/g;
+const AWS_RE = /\bAKIA[0-9A-Z]{16}\b/g;
+const GH_PAT_RE = /\bghp_[0-9a-zA-Z]{20,}\b/g;
+
+function clampString(s, maxChars) {
+  if (s.length <= maxChars) return s;
+  return `${s.slice(0, maxChars)}\n\n… [truncated at ${maxChars} chars]`;
+}
+
+function purifyText(text, opts = {}) {
+  const maxChars = opts.maxChars ?? DEFAULT_MAX_CHARS;
+  if (typeof text !== "string") return "";
+  let out = text;
+  out = out.replace(EMAIL_RE, "[redacted-email]");
+  out = out.replace(BEARER_RE, "[redacted-bearer]");
+  out = out.replace(STRIPE_RE, "[redacted-stripe]");
+  out = out.replace(AWS_RE, "[redacted-aws]");
+  out = out.replace(GH_PAT_RE, "[redacted-ghp]");
+  out = out.replace(/\s+/g, " ").trim();
+  return clampString(out, maxChars);
+}
+
+function purifyDeep(value, opts = {}) {
+  const maxChars = opts.maxChars ?? DEFAULT_MAX_CHARS;
+  if (value === null || value === undefined) return value;
+  if (typeof value === "string") return purifyText(value, { maxChars });
+  if (typeof value !== "object") return value;
+  if (Array.isArray(value)) return value.map((v) => purifyDeep(v, opts));
+  const out = {};
+  for (const [k, v] of Object.entries(value)) {
+    out[k] = purifyDeep(v, opts);
+  }
+  return out;
+}
+
+module.exports = { purifyText, purifyDeep, DEFAULT_MAX_CHARS };

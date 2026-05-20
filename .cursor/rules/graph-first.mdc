@@ -1,0 +1,47 @@
+---
+description: Resolve structural questions against docs/graph/ (graphify) before grep or file reads.
+globs: src/**/*.{js,jsx,ts,tsx}
+alwaysApply: true
+---
+# Graph-first retrieval
+
+Before any free-form search or large file read, answer structural questions against the typed code graph at `docs/graph/`. Use the `graph-query` skill.
+
+## Why
+
+`docs/graph/` (built by `yarn graphify`) contains every file, component, hook, function, reducer, action_type, action_creator, selector, route, and api_endpoint in this repo, plus typed edges between them (`imports`, `renders`, `calls`, `dispatches`, `subscribes_to`, `reads_from`, `defined_in`, `routes_to`, `calls_endpoint`, `contains`). Querying it is faster, deterministic, and gives you a citable `query_id` for evidence.
+
+## When this rule fires
+
+Whenever the next step is a *structural* question, do NOT begin with `Grep` / `Read`. Begin with `yarn graphify:query ...`:
+
+| Question type                                | First query                                                |
+| -------------------------------------------- | ---------------------------------------------------------- |
+| "What depends on file X?"                    | `graphify:query impact <node_id>`                          |
+| "Who dispatches ACTION_TYPE / creator?"      | `graphify:query trace-dispatch <name>`                     |
+| "Which selectors feed reducer slice K?"      | `graphify:query redux-flow <reducerKey>`                   |
+| "Who calls the app's `_axios.<method>(<path>)`?" (see **`AGENTS.md`** Kit `axiosHelper`) | `graphify:query api-callers <METHOD> <path>`               |
+| "What component does route X resolve to?"    | `graphify:query route <pathPrefix>`                        |
+| "Show me everything in feature F."           | `graphify:query subgraph <feature>`                        |
+| "What is node N and what touches it?"        | `graphify:query show <node_id>`                            |
+| "Find nodes matching name."                  | `graphify:query find <substring>`                          |
+
+If the graph returns `[]` and you have a strong reason to suspect the relationship exists at runtime (dynamic dispatch, string-keyed selector, HOC wiring), only then fall back to `Grep` over a narrowly scoped path, and cite both the empty graph query and the grep in evidence.
+
+## Freshness
+
+If `docs/graph/index.json -> generated_at` is older than 24 hours, run `yarn graphify` before querying. CI rebuilds it on every PR.
+
+## Evidence requirement
+
+Any planner/implementer/reviewer stage that used the graph must include the `query_id` (printed on stderr after every successful `graphify:query` call) in its handoff's `evidence_refs`:
+
+```json
+{ "kind": "graph_query", "ref": "q:impact(file:src/components/<feature>/Example.jsx,3)@c962f1d0" }
+```
+
+This rule is enforced by the validator gate: planner handoffs with no `graph_query_id` in `evidence_refs` are rejected as `needs_info`.
+
+## Drift
+
+The graph is generated, not hand-edited. If you find code the graph does not know about, regenerate (`yarn graphify`). If a query returns wrong answers, the bug is in `tools/graphify/extract.js` — fix it and re-run, don't paper over with grep.
