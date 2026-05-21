@@ -36,14 +36,23 @@ Load **product context** (STEP 0a when TASK embeds Jira/Notion/Figma URLs) **bef
 
 Apply **before** the graph checks below. **Read-only**; follow [docs/workflow/intake-readonly-contract.md](../../docs/workflow/intake-readonly-contract.md) and [docs/workflow/mcp-allowlist.md](../../docs/workflow/mcp-allowlist.md).
 
+#### STEP 0a-F — Figma Priority 1 (run before other intake when Figma exists)
+
+1. **Scan** the TASK body for **all** `figma.com` / `*.figma.com` URLs (including links that will appear only after a Jira fetch — if TASK is Jira-only, fetch Jira **read-only** first **only** to extract Figma links, then continue here).
+2. For **each distinct** Figma URL → run [figma-design-spec-loader](../skills/figma-design-spec-loader/SKILL.md) **deep fetch** (every in-scope section/frame). Set `figma_priority: 1`, `figma_authoritative: true`, `figma_deep_fetch_complete: true` in context.
+3. **UI source of truth:** `acceptance_criteria_from_figma`, `flows_inventory`, `figma_frames_fetched` — **not** Jira/Notion prose alone. On conflict, **Figma wins**.
+4. Shallow root-only Figma fetch is **non-compliant** for `/t`.
+
+#### STEP 0a — General intake
+
 1. **Scan** the TASK body (`{{input}}` above) for `http://` / `https://` URLs.
-2. **In-scope URL** — host matches **Jira/Atlassian** (e.g. `*.atlassian.net` and typical Jira/Confluence browse paths), **Notion** (`notion.so`, `*.notion.site`), or **Figma** (`figma.com`, `*.figma.com`) per `intake-loader` allowlist. Ignore Bitbucket/Sentry/Datadog/generic URLs for this step (do not fetch them here).
+2. **In-scope URL** — host matches **Jira/Atlassian**, **Notion**, or **Figma** per `intake-loader` allowlist. Ignore Bitbucket/Sentry/Datadog/generic URLs for this step.
 3. **Deduplicate** in-scope URLs (normalize: strip trailing punctuation/query noise only when clearly not part of the path).
-4. **If this thread already has an intake brief** (e.g. user ran `/intake <url>` earlier) **and** its `intake_subject` / `sources_read` root matches the **first** in-scope TASK URL **→** reuse that brief as intake context; **skip** re-fetch for that URL.
-5. **Else if there is at least one in-scope URL** — pick the **first** in TASK document order as the **intake root**. Run **depth-1 intake** exactly as [`intake.md`](intake.md) + [`../skills/intake-loader/SKILL.md`](../skills/intake-loader/SKILL.md): fetch root, extract links **only from root**, fetch each linked Jira/Notion/Figma child once (cap 15, dedupe, no recursion inside children), **purify** all text. Emit the intake-loader **output template** (`intake_command: intake`, `root`, `children`, `sources_read`, `fetched_at`, `purification_applied`, etc.) into the workflow context so later stages can use it.
-6. **If multiple in-scope URLs** appear in TASK — only the **first** is the intake root; list the rest under `other_in_scope_urls_seen` (bounded, no extra fetch unless they appear as children of the root).
-7. **If MCP/read is unavailable** — do not block the pipeline: set `intake_status: needs_info` with short human-action bullets (paste sanitized exports per system), then continue to STEP 0b graph loading.
-8. **If no in-scope URL** — set `intake_status: skipped_no_in_scope_url` (one line) and continue to STEP 0b.
+4. **If this thread already has an intake brief** with completed `figma_deep_fetch_complete: true` (or matching root) **→** reuse; **skip** re-fetch.
+5. **Else if there is at least one in-scope URL** — if **0a-F** already ran, merge Figma brief into intake; else pick the **first** in-scope URL as **intake root** and run [`intake.md`](intake.md) + [`intake-loader`](../skills/intake-loader/SKILL.md) (Figma URLs in root/children still trigger **0a-F** deep fetch, not shallow).
+6. **If multiple in-scope URLs** — list extras under `other_in_scope_urls_seen`; Figma URLs always get **0a-F** regardless of root order.
+7. **If MCP/read is unavailable** — `intake_status: needs_info`; continue to 0b only if policy allows; Figma UI tasks must not plan without design frames.
+8. **If no in-scope URL** — `intake_status: skipped_no_in_scope_url`; continue to STEP 0b.
 
 ### STEP 0b — Required graph checks (run before planning)
 

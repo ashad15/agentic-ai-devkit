@@ -23,11 +23,12 @@ Scripts:
 
 ## READ-ONLY INTAKE (COMMANDS + SKILLS)
 
-- **When using `/t`:** if the TASK line embeds a **Jira / Notion / Figma** `https://` URL, STEP **0a** of [`.cursor/commands/t.md`](.cursor/commands/t.md) runs **auto-intake** (same depth-1 rules as [`intake.md`](.cursor/commands/intake.md) + [`intake-loader`](.cursor/skills/intake-loader/SKILL.md)) **before** graph queries; optional explicit **`/intake`** in the same thread still **reuses** the brief when the root URL matches.
+- **Figma Priority 1:** When any **Figma** URL is present (TASK, Jira, Notion), run [figma-design-spec-loader](.cursor/skills/figma-design-spec-loader/SKILL.md) **deep fetch first** — every in-scope section/frame. Figma is **authoritative** for UI; Jira/Notion are secondary. Shallow root-only Figma fetch is non-compliant.
+- **When using `/t`:** STEP **0a-F** (Figma) then **0a** intake when TASK embeds Jira/Notion/Figma URLs (see [`t.md`](.cursor/commands/t.md)) **before** graph queries; **`/intake`** in the same thread is **reused** when the root URL matches and `figma_deep_fetch_complete: true`.
 
 Slash commands (orchestration, **no external writes**): `.cursor/commands/intake.md` (depth-1 URL crawl, Jira/Notion/Figma only), `from-jira.md`, `refine-ticket.md`, `from-figma.md`, `from-notion.md`.
 
-Loader skills: `.cursor/skills/intake-loader/`, `jira-context-loader/`, `notion-contract-loader/`, `figma-design-spec-loader/` (each `SKILL.md`).
+Loader skills: `.cursor/skills/figma-design-spec-loader/` (**Priority 1** UI → `docs/workflow/figma-intake.json`), `intake-loader/`, `jira-context-loader/`, `notion-contract-loader/` (each `SKILL.md`). Figma JSON schema: `docs/workflow/schemas/figma-intake.schema.json`.
 
 Policy and contracts: [docs/workflow/mcp-allowlist.md](docs/workflow/mcp-allowlist.md), [docs/workflow/intake-readonly-contract.md](docs/workflow/intake-readonly-contract.md), [docs/workflow/intake-cross-platform-resolver.md](docs/workflow/intake-cross-platform-resolver.md).
 

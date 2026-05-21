@@ -14,10 +14,11 @@ Expect **one HTTP(S) URL** (Jira issue, Notion page, or Figma file/frame). If mu
 
 ## Behavior (summary)
 
-1. Fetch and purify the **root** URL.
-2. Extract outbound links **only from the root document** (not from children).
-3. Fetch each link that is clearly **Jira, Notion, or Figma** — **once each**, deduped, max **15** children; **do not** follow links inside those child pages.
-4. Emit the **output template** from the intake-loader skill (`intake_command: intake`, `root` + `children`).
+1. **Figma Priority 1:** Any Figma URL (root or linked) → [figma-design-spec-loader](../skills/figma-design-spec-loader/SKILL.md) **deep fetch first** (every in-scope section/frame). Figma is authoritative for UI.
+2. Fetch and purify the **root** URL (Jira/Notion after Figma when ticket links design).
+3. Extract outbound links **only from the root document** (not from children).
+4. Fetch each child Jira/Notion link once (max **15**); Figma children use deep fetch, not shallow.
+5. Emit intake-loader **output template** merged with Figma fields (`figma_frames_fetched`, `acceptance_criteria_from_figma`, etc.).
 
 ## Coexistence
 

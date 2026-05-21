@@ -1,0 +1,130 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://local/agentic-kit/figma-intake.schema.json",
+  "title": "FigmaIntake",
+  "description": "Deep Figma intake for planner/implementer. Runtime: docs/workflow/figma-intake.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "intake_subject",
+    "figma_deep_fetch_complete",
+    "file_key",
+    "fetched_at",
+    "purification_applied",
+    "figma_frames_fetched",
+    "instances_flat"
+  ],
+  "properties": {
+    "schema_version": { "type": "string", "const": "1.0.0" },
+    "intake_command": { "type": "string" },
+    "intake_subject": { "type": "string", "minLength": 1 },
+    "figma_priority": { "type": "integer" },
+    "figma_authoritative": { "type": "boolean" },
+    "figma_deep_fetch_complete": { "type": "boolean" },
+    "file_key": { "type": "string", "minLength": 1 },
+    "file_name": { "type": "string" },
+    "root_node_id": { "type": "string" },
+    "sources_read": { "type": "array", "items": { "type": "string" } },
+    "fetched_at": { "type": "string" },
+    "purification_applied": { "type": "boolean" },
+    "figma_scope_tree": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["node_id", "name", "in_scope"],
+        "properties": {
+          "node_id": { "type": "string" },
+          "name": { "type": "string" },
+          "in_scope": { "type": "boolean" }
+        }
+      }
+    },
+    "component_catalog": {
+      "type": "array",
+      "description": "File-level components and component sets from metadata",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string" },
+          "name": { "type": "string" },
+          "component_set_name": { "type": "string" },
+          "variant_summary": { "type": "string" }
+        }
+      }
+    },
+    "figma_frames_fetched": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["node_id", "name"],
+        "properties": {
+          "node_id": { "type": "string" },
+          "name": { "type": "string" },
+          "copy_strings": { "type": "array", "items": { "type": "string" } },
+          "components_used": { "type": "array", "items": { "type": "string" } },
+          "layout_spec": {
+            "type": "object",
+            "properties": {
+              "layout_mode": { "type": "string" },
+              "direction": { "type": "string" },
+              "gap": {},
+              "width": {},
+              "height": {},
+              "notes": { "type": "array", "items": { "type": "string" } }
+            }
+          },
+          "states": { "type": "array", "items": { "type": "string" } },
+          "interaction_notes": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    },
+    "instances_flat": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["frame_node_id", "instance_node_id", "component_set_name"],
+        "properties": {
+          "frame_node_id": { "type": "string" },
+          "frame_name": { "type": "string" },
+          "layer_path": { "type": "string" },
+          "instance_node_id": { "type": "string" },
+          "component_id": { "type": "string" },
+          "component_set_name": { "type": "string" },
+          "component_name": { "type": "string" },
+          "variant_properties": { "type": "object" }
+        }
+      }
+    },
+    "flows_inventory": { "type": "array", "items": { "type": "string" } },
+    "acceptance_criteria_from_figma": { "type": "array", "items": { "type": "string" } },
+    "state_matrix": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "phase": { "type": "string" },
+          "time_window": { "type": "string" },
+          "editable_fields": { "type": "string" },
+          "ui_chrome": { "type": "string" },
+          "figma_frame_node_ids": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    },
+    "design_tokens_and_components": { "type": "array", "items": { "type": "string" } },
+    "react_candidates": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "figma_component_set_name": { "type": "string" },
+          "suggested_graph_query": { "type": "string" },
+          "repo_matches": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    },
+    "jira_figma_diffs": { "type": "array", "items": { "type": "string" } },
+    "figma_frames_pending": { "type": "array", "items": { "type": "string" } },
+    "suggested_graph_queries": { "type": "array", "items": { "type": "string" } }
+  }
+}

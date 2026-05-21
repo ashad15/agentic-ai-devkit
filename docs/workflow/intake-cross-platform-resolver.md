@@ -2,7 +2,9 @@
 
 **Purpose:** Given a primary external key (usually a **Jira issue key**), produce a **single planner-oriented bundle** listing linked design, contracts, observability signals, and opaque PR links — all **purified** (see `tools/intake/intakePurify.js` and loader skills). **Bitbucket PRs** are listed only; they are **not** fetched via MCP (see [mcp-allowlist.md](mcp-allowlist.md)).
 
-**Note:** For a **single URL** and **depth-1** Jira/Notion/Figma only (no link extraction inside child pages), use **`/intake`** and [`.cursor/skills/intake-loader/SKILL.md`](../../.cursor/skills/intake-loader/SKILL.md) instead; this doc stays **Jira-primary** for `/from-jira` flows.
+**Note:** For a **single URL** and **depth-1** Jira/Notion/Figma only (no link extraction inside child pages), use **`/intake`** and [`.cursor/skills/intake-loader/SKILL.md`](../../.cursor/skills/intake-loader/SKILL.md) instead.
+
+**Figma Priority 1:** Whenever a **Figma URL** is discovered (primary input or link from Jira/Notion), run [`.cursor/skills/figma-design-spec-loader/SKILL.md`](../../.cursor/skills/figma-design-spec-loader/SKILL.md) **before** other linked artifacts. Figma is **authoritative** for UI; Jira/Notion are secondary.
 
 ## Inputs
 
@@ -10,15 +12,18 @@
 
 ## Steps (agents)
 
-1. **Fetch primary** via the correct read-only MCP (see [mcp-allowlist.md](mcp-allowlist.md)).
-2. **Extract links** from the purified summary only (issue description, custom fields, Confluence links, Notion URLs, Figma URLs, Sentry issue links, Datadog links). **Bitbucket PR URLs** — record in `links` only; do **not** fetch via Bitbucket MCP.
-3. **Fetch each linked artifact** for Notion, Figma, Confluence (Atlassian), Sentry, and Datadog (read-only), purify each return.
-4. **Emit `planner_brief`** — markdown or JSON with:
-   - `summary_bullets` (max 12)
-   - `acceptance_criteria_bullets` (paraphrased)
+1. **Discover Figma links** from primary (or minimal primary read to extract links). For each Figma URL → **deep fetch** per figma-design-spec-loader (**first**, Priority 1).
+2. **Fetch primary** via the correct read-only MCP (see [mcp-allowlist.md](mcp-allowlist.md)) — Jira/Notion **after** Figma when Figma was linked.
+3. **Extract links** from purified summary (Notion, Confluence, Sentry, Datadog). **Bitbucket PR URLs** — record in `links` only; no Bitbucket MCP.
+4. **Fetch each remaining linked artifact** (Notion, Confluence, Sentry, Datadog) read-only; purify. Do **not** shallow-fetch Figma again.
+5. **Emit `planner_brief`** — markdown or JSON with:
+   - `figma_priority: 1` when Figma ran
+   - `acceptance_criteria_from_figma` / `figma_frames_fetched` (required when Figma linked)
+   - `summary_bullets` (max 12; Jira metadata when Figma present)
+   - `acceptance_criteria_bullets` (from Figma first; Jira only as supplement)
    - `links` — `{ type, ref, fetched_at }[]` without secrets
    - `suggested_graph_queries` — concrete `yarn graphify:query ...` lines for repo work
-5. **Graph** — baseline from **`yarn graphify`** (code). When **`yarn graphify:enrich`** is wired, optional merge of purified external nodes into `docs/graph/` follows schema in `docs/graph/schema/`; until then keep external context in the planner brief only.
+6. **Graph** — baseline from **`yarn graphify`** (code). When **`yarn graphify:enrich`** is wired, optional merge of purified external nodes into `docs/graph/` follows schema in `docs/graph/schema/`; until then keep external context in the planner brief only.
 
 ## Reserved: graph edge conventions (enrichment)
 

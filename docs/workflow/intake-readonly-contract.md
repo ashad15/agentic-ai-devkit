@@ -20,3 +20,5 @@ Commands should end with a structured block the planner can paste into `/t`:
 - `risks_and_unknowns`
 - `suggested_graph_queries` — concrete `yarn graphify:query ...` lines
 - `forbidden_actions` reminder — no external writes
+
+**Figma (more data):** deep intake is written to **`docs/workflow/figma-intake.json`** per **`docs/workflow/schemas/figma-intake.schema.json`** (see `figma-design-spec-loader` skill).

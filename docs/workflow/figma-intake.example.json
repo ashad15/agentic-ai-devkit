@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0.0",
+  "intake_command": "from-figma",
+  "intake_subject": "https://www.figma.com/design/FILE_KEY/Example?node-id=0-1",
+  "figma_priority": 1,
+  "figma_authoritative": true,
+  "figma_deep_fetch_complete": true,
+  "file_key": "FILE_KEY",
+  "file_name": "Example file",
+  "root_node_id": "0:1",
+  "sources_read": ["figma:FILE_KEY/0:1", "figma:FILE_KEY/246:180500"],
+  "fetched_at": "2026-05-21T12:00:00.000Z",
+  "purification_applied": true,
+  "component_catalog": [
+    { "id": "28:65485", "name": "Banner", "component_set_name": "Banner", "variant_summary": "Type=Success" }
+  ],
+  "figma_frames_fetched": [
+    {
+      "node_id": "246:180500",
+      "name": "Warning at 35 mins left to send",
+      "copy_strings": ["After 5 minutes you will enter the 30 minute window…"],
+      "components_used": ["Banner", "clock"],
+      "layout_spec": { "layout_mode": "column", "gap": 16, "width": 499, "height": 226 },
+      "states": ["pre-30min-window"],
+      "interaction_notes": ["User acknowledges before edit"]
+    }
+  ],
+  "instances_flat": [
+    {
+      "frame_node_id": "246:180500",
+      "frame_name": "Warning at 35 mins left to send",
+      "layer_path": "Banner",
+      "instance_node_id": "246:180501",
+      "component_id": "28:65494",
+      "component_set_name": "Banner",
+      "component_name": "Type=Success, Alignment=Horizontal",
+      "variant_properties": { "Type": "Success", "Alignment": "Horizontal" }
+    }
+  ],
+  "flows_inventory": ["35 min warning → 30 min content-only edit"],
+  "acceptance_criteria_from_figma": ["Show 35 min warning (frame 246:180500)"],
+  "design_tokens_and_components": ["Banner — success horizontal"],
+  "react_candidates": [
+    {
+      "figma_component_set_name": "Banner",
+      "suggested_graph_query": "yarn graphify:query find Banner",
+      "repo_matches": []
+    }
+  ],
+  "suggested_graph_queries": ["yarn graphify:query find Banner"]
+}

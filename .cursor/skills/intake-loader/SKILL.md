@@ -24,13 +24,23 @@ Only these hosts/patterns are **in scope** for fetch (root or child):
 
 **Out of scope for this skill:** Bitbucket, Sentry, Datadog, generic web — list URLs under `unfollowed_links` without fetching (unless user explicitly expands scope later).
 
+## Figma Priority 1 (when any Figma URL appears)
+
+If the root or extracted children include **any** Figma URL:
+
+1. Run [figma-design-spec-loader](../figma-design-spec-loader/SKILL.md) **first** (deep fetch all in-scope sections/frames) on **each distinct** Figma URL (deduped).
+2. **Figma is authoritative** for UI; Jira/Notion children supply metadata and contracts only.
+3. Do **not** emit intake with only a shallow Figma root fetch.
+
+If root is **Jira** with an embedded Figma link: **Figma deep fetch before** summarizing the Jira root.
+
 ## Depth rule (strict)
 
 1. **Root:** Fetch exactly one URL from user input. Normalize (trim, single URL). If not HTTP(S) or ambiguous, return `needs_info`.
 2. **Extract links:** From **root content only** (description, body, visible text / MCP-rendered fields). Collect absolute `https://` links.
 3. **Classify:** Keep only links matching Jira/Notion/Figma allowlist above. Dedupe by normalized URL.
-4. **Children:** Fetch each kept URL **at most once**, **read-only**, then **purify**. Do **not** parse child bodies for further links (no depth 2+).
-5. **Caps:** Hard stop after **15** child fetches; remaining URLs go in `skipped_links` with reason `cap_exceeded`. Same for unknown hosts → `skipped_links` / `unfollowed_links`.
+4. **Children:** Fetch each kept URL **at most once**, **read-only**, then **purify**. Figma children use **figma-design-spec-loader** (deep), not a single shallow MCP call. Do **not** parse child bodies for further links (no depth 2+).
+5. **Caps:** Hard stop after **15** child fetches; remaining URLs go in `skipped_links` with reason `cap_exceeded`. **Exception:** Figma deep fetch may use up to **40** `get_figma_data` calls per file per [figma-design-spec-loader](../figma-design-spec-loader/SKILL.md) (counts toward work, not the 15 child URL cap for link following).
 
 ## Purification
 
