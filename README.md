@@ -24,6 +24,51 @@ AGENTIC_KIT_ROOT=/path/to/agentic-kit node /path/to/agentic-kit/scripts/install.
 
 This copies kit trees into the consumer (`.cursor`, `docs/workflow`, `docs/graph`, `tools/intake`, `tools/agent-guardrails`, `tools/graphify`), merges **`scripts/package-merge.json`** into `package.json` (including **`yarn graphify`** scripts), ensures `docs/workflow/handoffs/.gitkeep`, refreshes the **AGENTS.md** Kit block, and runs **`yarn graphify`** (or `node tools/graphify/index.js`) so `docs/graph/` matches that consumer’s `src/`.
 
+## Global CLI (`agentic-kit`)
+
+Version is **`package.json` → `version`** (semver). Bump it when you cut a release; tag the same commit in git if you install via `git+ssh` with a tag.
+
+### Install globally
+
+From a clone of this repo:
+
+```bash
+cd /path/to/agentic-kit
+npm install -g .
+```
+
+Or from Bitbucket (replace workspace and tag/branch):
+
+```bash
+npm install -g git+ssh://git@bitbucket.org:YOUR_WORKSPACE/agentic-kit.git#master
+```
+
+Update after pulling new kit commits:
+
+```bash
+cd /path/to/agentic-kit && git pull && npm install -g .
+```
+
+### Integrate into any consumer repo
+
+```bash
+cd /path/to/your-consumer-app
+agentic-kit install
+```
+
+Optional explicit root:
+
+```bash
+agentic-kit install /path/to/your-consumer-app
+```
+
+This sets **`AGENTIC_KIT_ROOT`** to the globally installed package directory and runs **`scripts/install.mjs`** (same behavior as the submodule flow).
+
+```bash
+agentic-kit --version
+agentic-kit --help
+```
+
 ## Publish (Bitbucket)
 
 ```bash

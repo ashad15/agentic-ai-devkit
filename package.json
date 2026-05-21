@@ -1,0 +1,26 @@
+{
+  "name": "agentic-kit",
+  "version": "1.0.0",
+  "description": "Portable Cursor agent workflow kit (rules, skills, workflow docs, graphify, guardrails)",
+  "type": "module",
+  "bin": {
+    "agentic-kit": "./bin/agentic-kit.js"
+  },
+  "files": [
+    "bin",
+    "scripts",
+    "const",
+    ".cursor",
+    "docs",
+    "tools"
+  ],
+  "keywords": [
+    "cursor",
+    "agent",
+    "workflow"
+  ],
+  "license": "UNLICENSED",
+  "engines": {
+    "node": ">=18"
+  }
+}
