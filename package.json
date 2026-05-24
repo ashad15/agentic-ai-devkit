@@ -1,13 +1,20 @@
 {
   "name": "agentic-kit",
-  "version": "1.0.1",
+  "version": "1.0.3",
   "description": "Portable Cursor agent workflow kit (rules, skills, workflow docs, graphify, guardrails)",
   "type": "module",
   "bin": {
-    "agentic-kit": "./bin/agentic-kit.js"
+    "agentic-kit": "./bin/agentic-kit.js",
+    "oss-audit-agent": "./bin/oss-audit-agent.js",
+    "pr-review-agent": "./bin/pr-review-agent.js"
+  },
+  "scripts": {
+    "oss-audit-agent": "node ./bin/oss-audit-agent.js",
+    "pr-review-agent": "node ./bin/pr-review-agent.js"
   },
   "files": [
     "AGENTS.md",
+    "agents",
     "bin",
     "scripts",
     "const",

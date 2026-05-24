@@ -88,3 +88,40 @@ node ./agentic-kit/scripts/install.mjs .
 ```
 
 `install.mjs` copies kit assets (including **`AGENTS.md`**) into the consumer repo and runs a **graph build** at the end (`yarn graphify`), so `docs/graph/` matches that app’s `src/` (schemas ship with the kit; JSONL bodies stay gitignored per consumer `.gitignore`). Use the **`agentic-kit`** global CLI instead if you are not using a submodule.
+
+## OSS Audit Agent (`oss-audit-agent`)
+
+Yarn security audits via CLI and [MCP](https://modelcontextprotocol.io/) for Cursor: scan, remediate (upgrades + `resolutions`), verify. The MCP server is a **minimal stdio JSON-RPC** implementation with **zero npm dependencies**.
+
+```bash
+cd agentic-kit && npm install
+oss-audit-agent --path /path/to/yarn-app          # scan → fix → verify
+oss-audit-agent scan --path /path/to/yarn-app     # scan only
+oss-audit-agent mcp                               # stdio MCP server
+```
+
+| MCP tool | Description |
+|----------|-------------|
+| `run_oss_audit` | `yarn audit --json` summary for current workspace |
+| `remediate_oss_vulnerabilities` | Scan → fix → verify (`dry_run` optional) |
+
+**Team setup (MCP in `~/.cursor/mcp.json`):** [docs/TEAM_SETUP.md](docs/TEAM_SETUP.md)
+
+## PR Review Agent (`pr-review-agent`)
+
+Diff context and policy scans for frontend PRs (`pr-review.md`, `pr-review-diff.md` in the target repo). Minimal stdio MCP, zero npm dependencies.
+
+```bash
+node ./bin/pr-review-agent.js -p /path/to/actionable-dashboard
+node ./bin/pr-review-agent.js scan -p /path/to/app -f markdown
+node ./bin/pr-review-agent.js mcp
+```
+
+| MCP tool | Description |
+|----------|-------------|
+| `write_pr_review_task_file` | Scan + write `-tasks.json` / `-tasks.md` with issues — start here |
+| `get_pr_review_context` | Stat, diff, scan, rules, tasks (`write_tasks: true` to persist) |
+| `scan_pr_diff_antipatterns` | Static policy scan on added `+` lines |
+| `get_pr_review_rules` | Full team rule files (project or bundled fallback) |
+
+**Setup:** [docs/PR_REVIEW_SETUP.md](docs/PR_REVIEW_SETUP.md) · **Cursor rule:** `.cursor/rules/pr-review-agent.md`

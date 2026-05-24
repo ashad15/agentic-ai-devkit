@@ -14,6 +14,8 @@ This document is the **policy source** for which MCP servers agents may use on t
 | Atlassian Rovo MCP | Jira + Confluence context | **Read-only** | No transitions, comments, or edits from agents. |
 | **Framelink Figma MCP** (`figma-developer-mcp`, URL → REST) | File/frame URLs from Jira etc.; tokens & layout context | **Read-only** | **`FIGMA_API_KEY`** (PAT) in `~/.cursor/mcp.json` `env`; pin package version. See [AGENTS.md](../../AGENTS.md). |
 | Notion MCP | Scope, RFCs, API contracts | **Read-only** | Page writes **disabled**. |
+| **`oss-audit-agent`** (kit CLI `oss-audit-agent mcp`) | Yarn `audit` scan and optional remediation in open workspace | **Read + write** (consumer `package.json` / lockfile) | `run_oss_audit` is read-only; `remediate_oss_vulnerabilities` mutates deps — use `dry_run` first. Setup: [docs/TEAM_SETUP.md](../TEAM_SETUP.md). |
+| **`pr-review`** (kit CLI `pr-review-agent mcp`) | Git diff vs master, policy scan, review rules for `project_root` | **Read-only** (git read; human writes `.cursor/reviews/*`) | Pass `project_root` to actionable-dashboard (or consumer). Setup: [docs/PR_REVIEW_SETUP.md](../PR_REVIEW_SETUP.md). |
 
 ## Not used (team policy)
 
