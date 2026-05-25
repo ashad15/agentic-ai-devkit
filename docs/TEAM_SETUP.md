@@ -24,8 +24,8 @@ Node.js [MCP](https://modelcontextprotocol.io/) server and CLI for Yarn security
 ## Step 1 — Clone and install
 
 ```bash
-git clone <YOUR_ORG_OR_URL>/agentic-kit.git
-cd agentic-kit
+git clone <YOUR_ORG_OR_URL>/ai-devkit.git
+cd ai-devkit
 # optional: npm install -g .   # link oss-audit-agent onto PATH
 ```
 
@@ -120,7 +120,7 @@ You do **not** copy agent code into consumer repos. With global MCP config:
 1. Open a **Yarn** project in Cursor
 2. Ask Agent to use **`run_oss_audit`** or **`remediate_oss_vulnerabilities`**
 
-The audit runs in the **open workspace root** (where `package.json` lives), not inside `agentic-kit`.
+The audit runs in the **open workspace root** (where `package.json` lives), not inside `ai-devkit`.
 
 Example prompts:
 
@@ -141,7 +141,7 @@ Example prompts:
 ## Layout
 
 ```text
-agentic-kit/
+ai-devkit/
 ├── agents/oss-audit-agent/
 │   ├── audit.js        # yarn audit, upgrades, resolutions
 │   ├── cli.js          # audit | scan | mcp
@@ -157,7 +157,7 @@ agentic-kit/
 ### MCP server does not start
 
 - Check **Cursor → Settings → MCP** logs for `oss-audit-agent`
-- Run manually: `node /path/to/agentic-kit/bin/oss-audit-agent.js mcp` (should idle on stdin — that is normal)
+- Run manually: `node /path/to/ai-devkit/bin/oss-audit-agent.js mcp` (should idle on stdin — that is normal)
 - Ensure Node 18+ is available; the MCP server has **no npm dependencies** (minimal stdio JSON-RPC)
 
 ### `run_oss_audit` returns “No package.json”

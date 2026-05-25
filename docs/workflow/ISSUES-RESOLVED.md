@@ -1,4 +1,4 @@
-# Known issues — fixes shipped in agentic-kit
+# Known issues — fixes shipped in ai-devkit
 
 | Issue | Solution |
 |-------|----------|
@@ -12,5 +12,5 @@
 Re-run in consumer after pulling kit:
 
 ```bash
-yarn agentic-kit:install
+yarn ai-devkit:install
 ```

@@ -93,12 +93,12 @@ If `write_pr_review_task_file` is missing, Cursor is still on an old MCP entry (
 
 ## Cursor rule
 
-Enable when reviewing PRs: `.cursor/rules/pr-review-agent.md` (in **agentic-kit**).
+Enable when reviewing PRs: `.cursor/rules/pr-review-agent.md` (in **ai-devkit**).
 
 Copy into actionable-dashboard if reviewers work only in that repo:
 
 ```bash
-cp /path/to/agentic-kit/.cursor/rules/pr-review-agent.md \
+cp /path/to/ai-devkit/.cursor/rules/pr-review-agent.md \
    /path/to/actionable-dashboard/.cursor/rules/
 ```
 
@@ -157,7 +157,7 @@ If `project_root` has no `.cursor/rules/pr-review*.md`, the server uses copies i
 ## Layout
 
 ```text
-agentic-kit/
+ai-devkit/
 ├── agents/pr-review-agent/
 │   ├── bundled_rules/     # fallback pr-review*.md
 │   ├── cli.js

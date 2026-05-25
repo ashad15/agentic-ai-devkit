@@ -29,7 +29,7 @@ The graph is context, code is truth.
 - User task/request
 - `docs/graph/` (impact, redux-flow, trace-dispatch, api-callers, route, subgraph, find, show queries — see the `graph-query` skill)
 - Existing codebase structure and conventions
-- **`AGENTS.md`** — especially the **Kit** section between `AGENTIC_KIT_PATHS_*` markers (path keys + stack one-liners); do not restate those bullets in the plan
+- **`AGENTS.md`** — especially the **Kit** section between `AI_DEVKIT_PATHS_*` markers (path keys + stack one-liners); do not restate those bullets in the plan
 - Any workflow constraints from `.cursor/commands/t.md`
 
 ## Strict Planning Workflow

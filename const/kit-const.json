@@ -1,5 +1,5 @@
 {
-  "$comment": "Single source for path keys and stack one-liners. AGENTS.md Kit section is rendered from this file by scripts/install.mjs. Per-app: edit this file in the agentic-kit checkout (or override after fork).",
+  "$comment": "Single source for path keys and stack one-liners. AGENTS.md Kit section is rendered from this file by scripts/install.mjs. Per-app: edit this file in the ai-devkit checkout (or override after fork).",
   "paths": {
     "actions": "src/actions/",
     "actionTypes": "src/actions/Types.js",

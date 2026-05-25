@@ -7,7 +7,7 @@ alwaysApply: false
 
 Review pull requests for **actionable-dashboard** (or any repo with the same `.cursor/rules/pr-review.md` + `pr-review-diff.md`).
 
-Use MCP server **`pr-review`** from **agentic-kit** (this repo). Setup: [docs/PR_REVIEW_SETUP.md](../../docs/PR_REVIEW_SETUP.md).
+Use MCP server **`pr-review`** from **ai-devkit** (this repo). Setup: [docs/PR_REVIEW_SETUP.md](../../docs/PR_REVIEW_SETUP.md).
 
 ## When to run
 
@@ -27,8 +27,8 @@ Use MCP server **`pr-review`** from **agentic-kit** (this repo). Setup: [docs/PR
 
    Or CLI:
    ```bash
-   node /path/to/agentic-kit/bin/pr-review-agent.js review -p <actionable-dashboard-root>
-   node /path/to/agentic-kit/bin/pr-review-agent.js tasks -p <root> --pr 3004
+   node /path/to/ai-devkit/bin/pr-review-agent.js review -p <actionable-dashboard-root>
+   node /path/to/ai-devkit/bin/pr-review-agent.js tasks -p <root> --pr 3004
    ```
 
 2. **Read team rules**  

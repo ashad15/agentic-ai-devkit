@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Global CLI: runs scripts/install.mjs against a consumer repo with AGENTIC_KIT_ROOT
+ * Global CLI: runs scripts/install.mjs against a consumer repo with AI_DEVKIT_ROOT
  * pointing at this package (the globally linked / npm-installed copy).
  */
 
@@ -24,29 +24,29 @@ function readVersion() {
 }
 
 function printHelp() {
-  console.log(`agentic-kit v${readVersion()}
+  console.log(`ai-devkit v${readVersion()}
 
 Usage:
-  agentic-kit install [consumerRoot]   Integrate kit into a repo (default: current directory)
-  agentic-kit --version | -v           Print package version
-  agentic-kit --help | -h              Show this help
+  ai-devkit install [consumerRoot]   Integrate kit into a repo (default: current directory)
+  ai-devkit --version | -v           Print package version
+  ai-devkit --help | -h              Show this help
 
 Examples:
-  cd /path/to/dashboard && agentic-kit install
-  agentic-kit install /path/to/dashboard
+  cd /path/to/dashboard && ai-devkit install
+  ai-devkit install /path/to/dashboard
 
-Requires consumer AGENTS.md to contain <!-- AGENTIC_KIT_PATHS_BEGIN --> ... <!-- AGENTIC_KIT_PATHS_END -->.
+Requires consumer AGENTS.md to contain <!-- AI_DEVKIT_PATHS_BEGIN --> ... <!-- AI_DEVKIT_PATHS_END -->.
 `);
 }
 
 function runInstall(consumerRoot) {
   const resolved = path.resolve(consumerRoot);
   if (!fs.existsSync(installScript)) {
-    console.error(`[agentic-kit] missing install script: ${installScript}`);
+    console.error(`[ai-devkit] missing install script: ${installScript}`);
     process.exit(1);
   }
   const result = spawnSync(process.execPath, [installScript, resolved], {
-    env: { ...process.env, AGENTIC_KIT_ROOT: kitRoot },
+    env: { ...process.env, AI_DEVKIT_ROOT: kitRoot },
     stdio: "inherit",
   });
   process.exit(result.status ?? 1);
@@ -75,6 +75,6 @@ if (first === undefined) {
   process.exit(0);
 }
 
-console.error(`[agentic-kit] unknown command: ${first}`);
+console.error(`[ai-devkit] unknown command: ${first}`);
 printHelp();
 process.exit(1);

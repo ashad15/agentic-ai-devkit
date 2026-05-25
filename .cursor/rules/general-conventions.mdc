@@ -10,7 +10,7 @@ Planning starts in the typed code graph at `docs/graph/`, built by `yarn graphif
 
 ## Stack and paths
 
-Do **not** duplicate stack or canonical path keys here. Read **`AGENTS.md`** between `<!-- AGENTIC_KIT_PATHS_BEGIN -->` and `<!-- AGENTIC_KIT_PATHS_END -->` (generated from `agentic-kit/const/kit-const.json` when you run `yarn agentic-kit:install`). The sections below are **patterns** only (how to use the HTTP client, Redux, routing, etc.).
+Do **not** duplicate stack or canonical path keys here. Read **`AGENTS.md`** between `<!-- AI_DEVKIT_PATHS_BEGIN -->` and `<!-- AI_DEVKIT_PATHS_END -->` (generated from `ai-devkit/const/kit-const.json` when you run `yarn ai-devkit:install`). The sections below are **patterns** only (how to use the HTTP client, Redux, routing, etc.).
 
 ## Redux
 - Actions: `src/actions/`, reusable actions in `src/reusable-snippets/src/actions/`
