@@ -4,6 +4,17 @@
 
 **Active:** `tools/intake/intakePurify.js` — baseline redaction for MCP / pasted intake text (`purifyText`, `purifyDeep`). Loader skills under `.cursor/skills/*-loader/` reference these patterns.
 
+**Active:** `tools/intake/sheetIntake.js` — tier-capped Google Sheet extraction:
+
+| Tier | Content | Caps (orchestrated / full) |
+|------|---------|------------------------------|
+| P1 | Test cases | 25 / 80 |
+| P2 | Scope, points | 20 / 40 |
+| P3 | Concepts, reasons | 15 / 30 |
+| P4 | Bug status | 15 / 30 |
+
+In **`orchestrated`** mode (`/t`), **all tiers (P1–P4)** are filtered to TASK keyword relevance before caps apply; unrelated rows are excluded. Output → `docs/workflow/sheet-intake.json` (schema: `docs/workflow/schemas/sheet-intake.schema.json`).
+
 ## `tools/intake/intakePurify.js` (canonical copy in repo)
 
 Reference implementation (also inline for offline copy):
@@ -51,6 +62,7 @@ function purifyDeep(value, opts = {}) {
 }
 
 module.exports = { purifyText, purifyDeep, DEFAULT_MAX_CHARS };
+// ESM: export { purifyText, purifyDeep, DEFAULT_MAX_CHARS };
 ```
 
 ## Related

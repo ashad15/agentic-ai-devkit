@@ -44,4 +44,4 @@ function purifyDeep(value, opts = {}) {
   return out;
 }
 
-module.exports = { purifyText, purifyDeep, DEFAULT_MAX_CHARS };
+export { purifyText, purifyDeep, DEFAULT_MAX_CHARS };

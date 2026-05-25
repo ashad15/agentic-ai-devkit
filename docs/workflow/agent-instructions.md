@@ -2,7 +2,7 @@
 
 This file is the **single workflow contract** for agent pipeline work. It defines **instruction precedence**, **scope contracts**, **fresh-conversation policy**, and **executable guardrails**.
 
-The **`/t`** slash command (`.cursor/commands/t.md`) is the **orchestrator** for the full staged pipeline and must enforce stage order, gates, and handoff artifacts. When you run **`/t`**, that command sits at the **top** of the precedence stack below. **STEP 0a-F** of `/t` runs **Figma Priority 1** deep intake (see [figma-design-spec-loader](../../.cursor/skills/figma-design-spec-loader/SKILL.md)) before other product intake when any Figma URL exists; **STEP 0a** may **auto-run depth-1 intake** for Jira/Notion/Figma URLs (see `t.md`); graph evidence rules in STEP 0b are unchanged.
+The **`/t`** slash command (`.cursor/commands/t.md`) is the **orchestrator** for the full staged pipeline and must enforce stage order, gates, and handoff artifacts. When you run **`/t`**, that command sits at the **top** of the precedence stack below. **STEP 0a-F** of `/t` runs **Figma Priority 1** deep intake (see [figma-design-spec-loader](../../.cursor/skills/figma-design-spec-loader/SKILL.md)) before other product intake when any Figma URL exists; **STEP 0a-S** runs **Google Sheets** tier-capped intake when any sheet URL exists (see [google-sheet-context-loader](../../.cursor/skills/google-sheet-context-loader/SKILL.md)); **STEP 0a** may **auto-run depth-1 intake** for Jira/Notion/Figma/Sheet URLs (see `t.md`); graph evidence rules in STEP 0b are unchanged.
 
 ---
 
@@ -107,7 +107,8 @@ yarn agent:guardrails:validate-handoff docs/workflow/stage-handoff.example.json
 | `tools/intake/README.md` | Intake (`intakePurify.js`, `/intake` notes) |
 | `.cursor/commands/intake.md` | Depth-1 URL intake (`/intake`) |
 | `.cursor/commands/from-jira.md` (and sibling intake commands) | Read-only intake slash-command contracts |
-| `.cursor/skills/intake-loader/SKILL.md` | Depth-1 Jira/Notion/Figma crawl playbook |
+| `.cursor/skills/intake-loader/SKILL.md` | Depth-1 Jira/Notion/Figma/Sheet crawl playbook |
 | `.cursor/skills/figma-design-spec-loader/SKILL.md` | **Priority 1** deep Figma fetch; authoritative for UI when linked |
+| `.cursor/skills/google-sheet-context-loader/SKILL.md` | Tier-capped sheet intake (P1 test cases → P4 bug status) |
 | `.cursor/skills/jira-context-loader/SKILL.md` (and sibling `*-loader` skills) | Purified MCP loader playbooks |
-| `.cursor/commands/t.md` | Orchestrated workflow (`/t`); STEP 0a auto-intake for in-scope TASK URLs, STEP 0b graphify |
+| `.cursor/commands/t.md` | Orchestrated workflow (`/t`); STEP 0a-F/0a-S/0a auto-intake, STEP 0b graphify |

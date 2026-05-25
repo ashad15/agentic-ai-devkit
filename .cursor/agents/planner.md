@@ -31,6 +31,7 @@ The graph is context, code is truth.
 - Existing codebase structure and conventions
 - **`AGENTS.md`** — especially the **Kit** section between `AI_DEVKIT_PATHS_*` markers (path keys + stack one-liners); do not restate those bullets in the plan
 - Any workflow constraints from `.cursor/commands/t.md`
+- When present, read **`docs/workflow/figma-intake.json`** (UI) and **`docs/workflow/sheet-intake.json`** (P1–P4 sheet tiers) for product context — do not rely on chat summaries alone
 
 ## Strict Planning Workflow
 

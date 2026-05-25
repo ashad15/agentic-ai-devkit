@@ -1,0 +1,104 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://local/ai-devkit/sheet-intake.schema.json",
+  "title": "SheetIntake",
+  "description": "Priority-filtered Google Sheet intake for planner/testCaseWriter. Runtime: docs/workflow/sheet-intake.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "intake_command",
+    "intake_subject",
+    "intake_mode",
+    "spreadsheet_id",
+    "fetched_at",
+    "purification_applied",
+    "sheet_fetch_complete",
+    "priority_extracted",
+    "rows_skipped"
+  ],
+  "properties": {
+    "schema_version": { "type": "string", "const": "1.0.0" },
+    "intake_command": { "type": "string" },
+    "intake_subject": { "type": "string", "minLength": 1 },
+    "intake_mode": { "type": "string", "enum": ["orchestrated", "full"] },
+    "orchestration_context_present": { "type": "boolean" },
+    "spreadsheet_id": { "type": "string", "minLength": 1 },
+    "gid": { "type": ["string", "null"] },
+    "sheet_name": { "type": ["string", "null"] },
+    "sources_read": { "type": "array", "items": { "type": "string" } },
+    "fetched_at": { "type": "string" },
+    "purification_applied": { "type": "boolean" },
+    "sheet_fetch_complete": { "type": "boolean" },
+    "headers": { "type": "array", "items": { "type": "string" } },
+    "total_rows_scanned": { "type": "integer", "minimum": 0 },
+    "context_tokens_used": { "type": "array", "items": { "type": "string" } },
+    "priority_extracted": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "p1_test_cases",
+        "p2_scope_points",
+        "p3_concepts_reasons",
+        "p4_bug_status"
+      ],
+      "properties": {
+        "p1_test_cases": { "$ref": "#/$defs/tierItems" },
+        "p2_scope_points": { "$ref": "#/$defs/tierItems" },
+        "p3_concepts_reasons": { "$ref": "#/$defs/tierItems" },
+        "p4_bug_status": { "$ref": "#/$defs/tierItems" }
+      }
+    },
+    "rows_skipped": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "p1_test_cases": { "type": "integer", "minimum": 0 },
+        "p2_scope_points": { "type": "integer", "minimum": 0 },
+        "p3_concepts_reasons": { "type": "integer", "minimum": 0 },
+        "p4_bug_status": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "context_filtered": {
+      "type": "object",
+      "description": "Rows removed by TASK context filter in orchestrated mode (before cap)",
+      "additionalProperties": false,
+      "properties": {
+        "p1_test_cases": { "type": "integer", "minimum": 0 },
+        "p2_scope_points": { "type": "integer", "minimum": 0 },
+        "p3_concepts_reasons": { "type": "integer", "minimum": 0 },
+        "p4_bug_status": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "suggested_graph_queries": { "type": "array", "items": { "type": "string" } },
+    "fetch_notes": { "type": "array", "items": { "type": "string" } }
+  },
+  "$defs": {
+    "tierItems": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["row_index", "tier", "summary"],
+        "properties": {
+          "row_index": { "type": "integer", "minimum": 1 },
+          "tier": {
+            "type": "string",
+            "enum": [
+              "p1_test_cases",
+              "p2_scope_points",
+              "p3_concepts_reasons",
+              "p4_bug_status"
+            ]
+          },
+          "summary": { "type": "string" },
+          "fields": { "type": "object" },
+          "relevance_score": { "type": "number", "minimum": 0, "maximum": 1 },
+          "matched_context_tokens": {
+            "type": "array",
+            "items": { "type": "string" }
+          }
+        }
+      }
+    }
+  }
+}

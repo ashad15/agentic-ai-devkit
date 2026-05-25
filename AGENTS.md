@@ -24,15 +24,18 @@ Scripts:
 ## READ-ONLY INTAKE (COMMANDS + SKILLS)
 
 - **Figma Priority 1:** When any **Figma** URL is present (TASK, Jira, Notion), run [figma-design-spec-loader](.cursor/skills/figma-design-spec-loader/SKILL.md) **deep fetch first** — every in-scope section/frame. Figma is **authoritative** for UI; Jira/Notion are secondary. Shallow root-only Figma fetch is non-compliant.
-- **When using `/t`:** STEP **0a-F** (Figma) then **0a** intake when TASK embeds Jira/Notion/Figma URLs (see [`t.md`](.cursor/commands/t.md)) **before** graph queries; **`/intake`** in the same thread is **reused** when the root URL matches and `figma_deep_fetch_complete: true`.
+- **Google Sheets priority intake:** When any **`docs.google.com/spreadsheets/`** URL is present, run [google-sheet-context-loader](.cursor/skills/google-sheet-context-loader/SKILL.md) — extract tier-capped P1 test cases → P2 scope → P3 concepts → P4 bug status into **`docs/workflow/sheet-intake.json`**. In **`/t`**, use **`orchestrated`** mode (**all tiers** filtered to TASK context, then capped). **Never** store the full sheet.
+- **When using `/t`:** STEP **0a-F** (Figma) → **0a-S** (Sheets) → **0a** intake when TASK embeds in-scope URLs (see [`t.md`](.cursor/commands/t.md)) **before** graph queries; **`/intake`** in the same thread is **reused** when the root URL matches and `figma_deep_fetch_complete: true` / `sheet_fetch_complete: true`.
 
-Slash commands (orchestration, **no external writes**): `.cursor/commands/intake.md` (depth-1 URL crawl, Jira/Notion/Figma only), `from-jira.md`, `refine-ticket.md`, `from-figma.md`, `from-notion.md`.
+Slash commands (orchestration, **no external writes**): `.cursor/commands/intake.md` (depth-1 URL crawl, Jira/Notion/Figma/Sheets), `from-jira.md`, `refine-ticket.md`, `from-figma.md`, `from-notion.md`, `from-sheet.md`.
 
-Loader skills: `.cursor/skills/figma-design-spec-loader/` (**Priority 1** UI → `docs/workflow/figma-intake.json`), `intake-loader/`, `jira-context-loader/`, `notion-contract-loader/` (each `SKILL.md`). Figma JSON schema: `docs/workflow/schemas/figma-intake.schema.json`.
+Loader skills: `.cursor/skills/figma-design-spec-loader/` (**Priority 1** UI → `docs/workflow/figma-intake.json`), `google-sheet-context-loader/` (priority tiers → `docs/workflow/sheet-intake.json`), `intake-loader/`, `jira-context-loader/`, `notion-contract-loader/` (each `SKILL.md`). Schemas: `docs/workflow/schemas/figma-intake.schema.json`, `docs/workflow/schemas/sheet-intake.schema.json`.
 
 Policy and contracts: [docs/workflow/mcp-allowlist.md](docs/workflow/mcp-allowlist.md), [docs/workflow/intake-readonly-contract.md](docs/workflow/intake-readonly-contract.md), [docs/workflow/intake-cross-platform-resolver.md](docs/workflow/intake-cross-platform-resolver.md).
 
 **MCP (Figma):** Set **`FIGMA_API_KEY`** in **`~/.cursor/mcp.json`** for **Framelink-Figma** (`figma-developer-mcp@0.11.0`, `--stdio`). Figma URLs: `/from-figma`, `/intake`, `/t` after MCP works. Browser: same URL → Dev Mode (`Shift+D` / `m=dev` where supported).
+
+**MCP (Google Sheets):** Configure a **read-only** Google Sheets MCP in **`~/.cursor/mcp.json`** (service account or OAuth with `spreadsheets.readonly` scope). Sheet URLs: `/from-sheet`, `/intake`, `/t` STEP **0a-S**. Fallback for **public** sheets: `node tools/intake/sheetIntake.js --url "<sheet-url>" [--context "<task>"]`.
 
 **Graph:** `yarn graphify` produces the code graph. `yarn graphify:enrich` is the planned hook for merging purified external snapshots into `docs/graph/` when MCP + merge wiring land (see [docs/workflow/intake-tooling-appendix.md](docs/workflow/intake-tooling-appendix.md)); today it remains a stub.
 
