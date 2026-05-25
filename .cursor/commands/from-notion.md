@@ -1,4 +1,4 @@
-# `/from-notion` — read-only scope / RFC intake
+# `/from-notion` — read-only Notion intake
 
 ## Input
 
@@ -14,5 +14,6 @@ Expect **Notion page URL** or id.
 ## Actions
 
 1. Fetch page; record `fetched_at` and `doc_version_or_last_edited_at` when available.
-2. Purify; extract scope bullets and open questions.
-3. Emit notion-contract-loader **output template** with `intake_command: from-notion`.
+2. **Classify** `doc_kind`: `scope`, `api_contract`, `mixed`, or `other` (see skill heuristics).
+3. Purify; extract bullets by kind (`scope_bullets`, `api_surface_bullets`, or `summary_bullets`) plus open questions.
+4. Emit notion-contract-loader **output template** with `intake_command: from-notion`.
