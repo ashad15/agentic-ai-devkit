@@ -1,4 +1,4 @@
-Run FULL autonomous workflow for the task below.
+Run the staged workflow for the task below: **plan first (markdown file)**, **human review**, then **execute** (implement → validate → review).
 
 ---
 
@@ -13,6 +13,7 @@ When this command is invoked (e.g. `/t ...`), treat it as a **workflow contract*
 
 ### Mandatory behavior:
 - Do NOT jump directly to implementation
+- Do NOT run STEP 2+ until the **human approves the plan** (see **STEP 1.5**)
 - Do NOT skip agent stages (unless planner explicitly recommends it)
 - Do NOT reorder stages
 - Do NOT return normal feature output format
@@ -102,8 +103,9 @@ Track this table throughout execution:
 | Stage | Status | Agent | Notes |
 |-------|--------|-------|-------|
 | Context (intake + graphify) | Pending | - | STEP 0a brief + STEP 0b query_ids |
-| Planner | Pending | planner | - |
-| Implementer | Pending | implementer | - |
+| Planner | Pending | planner | Writes plan markdown |
+| Plan review | Pending | human | STEP 1.5 — approve before code |
+| Implementer | Pending | implementer | After human approval only |
 | Test Cases | Pending | testCaseWriter | - |
 | Validator | Pending | validator | - |
 | Reviewer | Pending | reviewer | - |
@@ -121,9 +123,16 @@ Before starting this stage:
 Execute the planner stage for the given task using the **intake + graphify** context loaded in STEP 0 (0a brief when present, 0b graph queries). The planner handoff must satisfy **graph-or-skip** evidence (same as `yarn agent:guardrails:validate-handoff`: non-empty `graphify_skip_reason` **or** graph citation in `evidence_refs` as above); if it does not, **STOP (NON-COMPLIANT)**.
 
 The planner will output:
-- A plan with `PLAN_APPROVED: true`
+- A plan with `PLAN_APPROVED: true` (planner-ready — **not** human approval)
 - A complexity classification: `SIMPLE`, `MEDIUM`, or `COMPLEX`
 - A **Recommended Pipeline** section listing which stages to run
+
+### Plan markdown file (mandatory):
+1. Derive `<task_id>` from the TASK (short kebab slug).
+2. Write the full plan to **`docs/workflow/plans/<task_id>.md`** (planner output sections: scope, files, steps, risks, complexity, recommended pipeline).
+3. Open it in the editor: `cursor -g -r docs/workflow/plans/<task_id>.md` or `code -g -r docs/workflow/plans/<task_id>.md`.
+4. Write planner handoff `docs/workflow/handoffs/<task_id>-planner.json` and validate with `yarn agent:guardrails:validate-handoff`.
+5. **STOP** — go to STEP 1.5. Do **not** run STEP 2 in the same turn.
 
 ### Stage-skip logic (driven by planner):
 - If planner recommends `IMPLEMENT -> REVIEW` (for SIMPLE tasks): skip testCaseWriter + validator stages entirely
@@ -132,7 +141,21 @@ The planner will output:
 
 ---
 
+# STEP 1.5: HUMAN PLAN REVIEW
+
+**Stop and wait for the user.** Do not implement in this turn.
+
+1. Tell the user the plan path: `docs/workflow/plans/<task_id>.md` (should be open in the editor).
+2. Give a short plan summary.
+3. Ask: **Approve**, **Revise**, or **Reject**?
+
+**Resume (next message):** run STEP 2+ only when the user explicitly approves (e.g. *approved*, *proceed*, *execute*). If they ask for changes, update the plan file and ask again.
+
+---
+
 # STEP 2: PARALLEL EXECUTION (IMPLEMENTER + TESTCASEWRITER)
+
+**Requires human approval from STEP 1.5.** If not approved → **STOP**.
 
 Before starting this stage:
 - Read `.cursor/agents/implementer.md` and apply its instructions.
@@ -195,16 +218,17 @@ Execute the reviewer stage.
 - ALWAYS load stage profile before each agent stage
 - DO NOT skip steps unless planner explicitly recommends it
 - DO NOT reorder steps
-- DO NOT implement before plan is approved
-- Pipeline flow: `CONTEXT -> PLAN -> PARALLEL(IMPLEMENT + TEST-CASES) -> VALIDATE -> REVIEW`
-- Or for SIMPLE: `CONTEXT -> PLAN -> IMPLEMENT -> REVIEW`
+- DO NOT implement before **human** plan approval (STEP 1.5)
+- Pipeline flow: `CONTEXT -> PLAN -> PLAN MD -> HUMAN REVIEW -> PARALLEL(IMPLEMENT + TEST-CASES) -> VALIDATE -> REVIEW`
+- Or for SIMPLE: `CONTEXT -> PLAN -> PLAN MD -> HUMAN REVIEW -> IMPLEMENT -> REVIEW`
 - After each stage, the agent MUST generate a `docs/workflow/handoffs/<task_id>-<stage_id>.json` file matching `docs/workflow/stage-handoff.schema.json`.
 - After generating the handoff JSON, the agent MUST run `yarn agent:guardrails:validate-handoff docs/workflow/handoffs/<task_id>-<stage_id>.json` and verify it passes (Exit 0).
 - Any violation of the above means command execution is invalid
 - On violation, return only a non-compliance report
 
 ### Hard stop conditions:
-- Attempt to code before planner approval
+- Attempt to code before **human** plan approval (STEP 1.5)
+- Running STEP 2 in the same turn as plan creation
 - Attempt to run any stage without loading its `.cursor/agents/<role>.md` profile
 - Proceeding to the next stage without a passing `yarn agent:guardrails:validate-handoff` run for the current stage's handoff JSON.
 - Attempt to validate before BOTH implementer and testCaseWriter complete (full pipeline)
@@ -230,7 +254,23 @@ If any mandatory rule is violated, return ONLY:
 
 ## FINAL RESPONSE FORMAT
 
-Return ONLY:
+After STEP 1.5 (plan only, waiting for user), return:
+
+### Workflow Summary
+| Stage | Status | Notes |
+| Context | Completed | … |
+| Planner | Completed | `docs/workflow/plans/<task_id>.md` |
+| Plan review | **Awaiting user** | Approve / Revise / Reject |
+
+### Plan Summary
+<concise summary>
+
+### Next step
+Review the plan file in the editor, then reply **Approve**, **Revise**, or **Reject**.
+
+---
+
+After full pipeline (STEP 2–4), return the original format:
 
 ### Workflow Summary
 
@@ -238,6 +278,7 @@ Return ONLY:
 |-------|--------|-------|
 | Context | ... | ... |
 | Planner | ... | ... |
+| Plan review | Approved | ... |
 | Implementer | ... | ... |
 | Test Cases | ... | ... |
 | Validator | ... | ... |
