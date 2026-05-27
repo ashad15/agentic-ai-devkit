@@ -64,6 +64,18 @@ CONTEXT -> PLAN -> PARALLEL(IMPLEMENT + TEST-CASES) -> VALIDATE -> REVIEW
 
 Agents: `.cursor/agents/planner.md`, `.cursor/agents/implementer.md`, `.cursor/agents/testCaseWriter.md`, `.cursor/agents/validator.md`, `.cursor/agents/reviewer.md`
 
+## WORKFLOW LEARNINGS
+
+**Before** `/t`, intake-heavy commands, or MCP agent runs (`pr-review`, `oss-audit-agent`), read **[`.cursor/rules/learning.md`](.cursor/rules/learning.md)** and apply every **Do instead** that matches the current stage.
+
+| When | Action |
+|------|--------|
+| Start of agent work | Skim **Learnings** (newest first); avoid patterns listed under **What happened** |
+| New failure in a run | Append an entry using the template in `learning.md` (same PR as the fix when possible) |
+| Kit install into consumer | `learning.md` is copied with `.cursor/` — consumers get the same log |
+
+Agents must not ignore a learning that applies to their stage (e.g. graph `query_id` for planner, deep Figma for UI, MCP reload after kit updates). If a learning is obsolete, update or remove the entry — do not bypass the file silently.
+
 ## GOAL
 
 - Clean, safe, maintainable code
