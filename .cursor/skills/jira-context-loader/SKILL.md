@@ -21,7 +21,7 @@ description: >-
 4. **Purify** Jira text fields (metadata + non-UI notes only when Figma ran):
    - Remove emails, bearer tokens, obvious secrets (same patterns as `tools/intake/intakePurify.js` in [docs/workflow/intake-tooling-appendix.md](docs/workflow/intake-tooling-appendix.md)).
    - Collapse whitespace; cap Jira narrative to **~4k chars** when Figma is present (Figma carries UI detail).
-5. Extract **outbound links** (Notion, Confluence, Sentry, Datadog) per [intake-cross-platform-resolver.md](docs/workflow/intake-cross-platform-resolver.md); **Bitbucket PR URLs** — list only, no MCP fetch. Figma URLs are already handled in step 2 — do not shallow-fetch again.
+5. Extract **outbound links** (Notion, Confluence, Sentry, Datadog, **Google Sheets**) per [intake-cross-platform-resolver.md](docs/workflow/intake-cross-platform-resolver.md); **Bitbucket PR URLs** — list only, no MCP fetch. Figma URLs are already handled in step 2 — do not shallow-fetch again. Sheet URLs → [google-sheet-context-loader](../google-sheet-context-loader/SKILL.md).
 6. Merge Figma output into the brief: `design_spec_bullets`, `figma_frames_fetched`, `jira_figma_diffs`. On Jira vs Figma conflict, **Figma wins**.
 7. Propose **graph orientation** from **Figma component names + ticket keywords**: `yarn graphify:query find <keyword>`, `subgraph <feature>`, etc.
 

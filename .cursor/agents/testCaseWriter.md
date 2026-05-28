@@ -23,6 +23,7 @@ Convert the approved plan into a clear, testable checklist that Validator can ex
 - Approved planner output
 - Current implementation scope from planner
 - Workflow constraints from `.cursor/commands/t.md`
+- When **`docs/workflow/sheet-intake.json`** exists, prefer **P1 `p1_test_cases`** rows as seed scenarios (map `fields.Steps` / `fields.Expected` into `act` / `exp` when present)
 
 ### 2) Ensure directory exists
 - Check if `docs/workflow/` exists.

@@ -93,7 +93,7 @@ If a query returns `[]` and you suspect that's wrong, then (and only then) fall 
 
 ## Read-only intake commands
 
-Read-only intake slash commands live under `.cursor/commands/` (`intake`, `from-jira`, `refine-ticket`, `from-figma`, `from-notion`). They **do not** replace graph queries; they produce **purified** briefs and suggested `yarn graphify:query` lines. Policy: [docs/workflow/mcp-allowlist.md](../../../docs/workflow/mcp-allowlist.md). Purification helpers: [docs/workflow/intake-tooling-appendix.md](../../../docs/workflow/intake-tooling-appendix.md).
+Read-only intake slash commands live under `.cursor/commands/` (`intake`, `from-jira`, `refine-ticket`, `from-figma`, `from-notion`, `from-sheet`). They **do not** replace graph queries; they produce **purified** briefs and suggested `yarn graphify:query` lines. Policy: [docs/workflow/mcp-allowlist.md](../../../docs/workflow/mcp-allowlist.md). Purification helpers: [docs/workflow/intake-tooling-appendix.md](../../../docs/workflow/intake-tooling-appendix.md).
 
 ## Common recipes
 

@@ -4,7 +4,7 @@
 /**
  * graphify:enrich — placeholder for cross-platform enrichment.
  *
- * Planned MCP enrichment will wire this script to read-only MCP servers (Atlassian Rovo, Notion, Figma Dev Mode, Sentry,
+ * Planned MCP enrichment will wire this script to read-only MCP servers (Atlassian Rovo, Notion, Figma Dev Mode, Google Sheets,
  * Datadog, Bitbucket Cloud) and emit additional external-artifact nodes
  * (`jira_issue`, `notion_page`, `figma_frame`, `sentry_issue`,
  * `datadog_monitor`, `bitbucket_pr`) plus edges like `tracked_by`,
