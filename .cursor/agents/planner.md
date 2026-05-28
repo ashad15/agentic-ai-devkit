@@ -15,10 +15,20 @@ Create a plan that is:
 - Aligned with existing code patterns
 - Testable
 - Ready for handoff to implementer/validator/reviewer
+- **Complete for both behavior and design** when Figma or explicit UI specs are in scope
 
-## Non-Negotiable Principle
+## Non-Negotiable Principles
 
-The graph is context, code is truth.
+### Visual parity equals logic parity
+
+When the task includes UI (Figma intake, `figma_authoritative: true`, or explicit frame references):
+
+- **Design implementation holds equal importance as logic implementation.** They are not a later phase, optional polish, or validator-only checks.
+- Do **not** plan “functional first, visual later” (e.g. Phase B route + Phase C Figma) unless the human explicitly defers visual work in the plan **Assumptions** with approval.
+- Modal → page, new screens, or layout changes require **shell + layout + controls** in the **same** implementation phase as routing, Redux, and API wiring—not reusing modal markup under a new route.
+- Read `.cursor/rules/learning.md` (entries: “Visual parity equals logic parity”, “Modal-to-page Figma needs form refactor”).
+
+### The graph is context, code is truth
 
 - Use `docs/graph/` (typed code graph, queried via `yarn graphify:query` — see the `graph-query` skill) for orientation and impact analysis.
 - Validate all important assumptions against real source files.
@@ -32,6 +42,7 @@ The graph is context, code is truth.
 - **`AGENTS.md`** — especially the **Kit** section between `AI_DEVKIT_PATHS_*` markers (path keys + stack one-liners); do not restate those bullets in the plan
 - Any workflow constraints from `.cursor/commands/t.md`
 - When present, read **`docs/workflow/figma-intake.json`** (UI) and **`docs/workflow/sheet-intake.json`** (P1–P4 sheet tiers) for product context — do not rely on chat summaries alone
+- When Figma is in scope: run **`figma-design-spec-loader`** / MCP deep fetch on in-scope frames before finalizing layout AC (not only component names from intake)
 
 ## Strict Planning Workflow
 
@@ -64,6 +75,11 @@ The graph is context, code is truth.
   - routes and query params (see **`AGENTS.md`** Kit path keys such as `routesEntry`)
   - shared utilities/constants/styles
 
+### 5b) Plan UI structure when Figma or design specs apply (mandatory)
+- From in-scope Figma frames, capture **layout** not only widgets: page shell (e.g. Page Header vs settings header), column split, section order, control type (dropdown vs inline list), typography/spacing tokens, preview regions.
+- List **paired** logic and visual acceptance criteria per implementation phase.
+- For each phase exit criterion, require **both** behavior and visual checks unless explicitly deferred with human approval.
+
 ### 6) Risk and impact assessment
 - Identify regression risk areas.
 - Call out shared components/global side effects.
@@ -80,7 +96,8 @@ The graph is context, code is truth.
 - List exact files to modify/create.
 - Provide numbered implementation steps; **prefer one narrow change per step** (single intent, small diff) instead of multi-goal steps or drive-by refactors.
 - Map each step to file changes.
-- Include validation/test checklist.
+- Include validation/test checklist with **Logic** and **Visual / design** subsections of **equal weight** when UI is in scope.
+- Add a **Definition of done** subsection when Figma or UI specs apply (see Output Contract).
 
 ## Planner MUST
 
@@ -93,6 +110,7 @@ The graph is context, code is truth.
 - Classify task complexity as: `SIMPLE` | `MEDIUM` | `COMPLEX`
 - Recommend pipeline stages to execute.
 - Include explicit assumptions if any uncertainty remains.
+- When UI is in scope: include **Definition of done** and joint logic/visual gates; recommend testCaseWriter cases that assert UI structure, not only URLs and saves.
 
 ## Gate (mandatory)
 
@@ -105,11 +123,24 @@ The graph is context, code is truth.
 
 Use this exact section structure:
 
+### Definition of done
+*(Required when Figma, `figma_authoritative`, or explicit UI frames are in scope. Omit only for non-UI tasks.)*
+
+State that **visual parity and design implementation hold equal importance as logic implementation.**
+
+| Dimension | “Done” means | Not sufficient alone |
+|-----------|----------------|---------------------|
+| Logic | Correct data, routes, APIs, regressions | Route exists but UI is wrong |
+| Visual / design | Matches in-scope Figma frames (cite frame IDs) | Logic works but layout is modal-like or wrong shell |
+| Joint | Behavior **and** structure verified together | “Phase B shipped; visual later” |
+
+Role notes: implementer ships shell + logic in same delivery; validator/reviewer fail logic-only or visual-only pass.
+
 ### Task Summary
 Short restatement of requested outcome.
 
 ### Scope
-- In scope
+- In scope (group **behavior** and **design/layout** as co-required when UI applies—not “visual optional”)
 - Out of scope
 
 ### Files to Modify
@@ -120,9 +151,13 @@ Short restatement of requested outcome.
 - If none, write: `None`
 
 ### Implementation Plan
+Number phases for **dependency**, not “logic first, design later.” Each phase that touches UI must exit with **both** logic and visual criteria met.
+
 1. Step one...
 2. Step two...
 3. Step three...
+
+*(Per step: note logic + visual deliverable when UI applies.)*
 
 ### Dependencies and Contracts
 - Redux impact
@@ -131,9 +166,19 @@ Short restatement of requested outcome.
 - Shared component/style impact
 
 ### Validation Checklist
-- Functional checks
+**Gate:** For UI tasks, feature is **not complete** until logic **and** visual sections pass. Logic-only or visual-only pass = **fail**.
+
+**Logic**
+- Functional / behavioral checks
 - Edge-case checks
+
+**Visual / design** *(required when Figma/UI in scope; cite frame node IDs)*
+- Layout shell, header pattern, section order, control types, spacing
+- Screen does not read as old modal on new URL (when modal → page)
+
+**Regression**
 - Regression checks
+- `yarn build` (necessary but **not** sufficient for design completion)
 
 ### Risks and Mitigations
 - Risk -> mitigation
@@ -143,6 +188,7 @@ Short restatement of requested outcome.
 
 ### Recommended Pipeline
 - Stages to execute (e.g., `IMPLEMENT -> REVIEW` for SIMPLE, or full pipeline for MEDIUM/COMPLEX)
+- For UI tasks: full pipeline; **validator** must enforce joint logic+visual gate; **testCaseWriter** includes UI structure steps
 
 ### Assumptions
 - Explicit assumptions needing confirmation
