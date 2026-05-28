@@ -72,7 +72,7 @@ This policy is for humans and agents; it is **not** auto-enforced in CI.
 
 ## 4. Executable guardrails
 
-Handoffs are validated by **`tools/agent-guardrails/validate-handoff.js`**. See **`tools/agent-guardrails/README.md`** for the full list of checks (secrets, required keys, `evidence_refs` shape, graph-or-skip, scope vs `files_to_modify`, and selected per-file rules on existing paths).
+Handoffs are validated by **`tools/agent-guardrails/validate-handoff.js`**. See **`tools/agent-guardrails/README.md`** for the full list of checks (secrets, schema shape + unknown-field rejection, `evidence_refs` shape, graph-or-skip, drift checks, scope vs `files_to_modify`, and selected per-file rules on existing paths).
 
 **Smoke** (validates the committed example handoff):
 
@@ -90,6 +90,12 @@ Example path for local checks:
 
 ```bash
 yarn agent:guardrails:validate-handoff docs/workflow/stage-handoff.example.json
+```
+
+Consistency trend report (pass/fail + top errors):
+
+```bash
+yarn agent:guardrails:consistency-report
 ```
 
 ---
