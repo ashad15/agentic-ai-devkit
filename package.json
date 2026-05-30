@@ -9,6 +9,9 @@
     "pr-review-agent": "./bin/pr-review-agent.js"
   },
   "scripts": {
+    "agent:guardrails": "node ./tools/agent-guardrails/validate-handoff.js docs/workflow/stage-handoff.example.json",
+    "agent:guardrails:validate-handoff": "node ./tools/agent-guardrails/validate-handoff.js",
+    "agent:guardrails:consistency-report": "node ./tools/agent-guardrails/consistency-report.js",
     "oss-audit-agent": "node ./bin/oss-audit-agent.js",
     "pr-review-agent": "node ./bin/pr-review-agent.js"
   },

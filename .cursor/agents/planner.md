@@ -18,10 +18,20 @@ Create a plan that is:
 - Testable
 - **Human-reviewable** (decisions + options, not a finished spec dumped in chat)
 - Ready for handoff to implementer/validator/reviewer
+- **Complete for both behavior and design** when Figma or explicit UI specs are in scope
 
-## Non-Negotiable Principle
+## Non-Negotiable Principles
 
-The graph is context, code is truth.
+### Visual parity equals logic parity
+
+When the task includes UI (Figma intake, `figma_authoritative: true`, or explicit frame references):
+
+- **Design implementation holds equal importance as logic implementation.** They are not a later phase, optional polish, or validator-only checks.
+- Do **not** plan “functional first, visual later” (e.g. Phase B route + Phase C Figma) unless the human explicitly defers visual work in the plan **Assumptions** with approval.
+- Modal → page, new screens, or layout changes require **shell + layout + controls** in the **same** implementation phase as routing, Redux, and API wiring—not reusing modal markup under a new route.
+- Read `.cursor/rules/learning.md` (entries: “Visual parity equals logic parity”, “Modal-to-page Figma needs form refactor”).
+
+### The graph is context, code is truth
 
 - Use `docs/graph/` (typed code graph, queried via `yarn graphify:query` — see the `graph-query` skill) for orientation and impact analysis.
 - Validate all important assumptions against real source files.
@@ -36,6 +46,7 @@ The graph is context, code is truth.
 - Any workflow constraints from `.cursor/commands/t.md`
 - When present, read **`docs/workflow/figma-intake.json`** (UI) and **`docs/workflow/sheet-intake.json`** (P1–P4 sheet tiers) for product context — do not rely on chat summaries alone
 - Template: **`docs/workflow/plans/_TEMPLATE.plan.md`**
+- When Figma is in scope: run **`figma-design-spec-loader`** / MCP deep fetch on in-scope frames before finalizing layout AC (not only component names from intake)
 
 ## Strict Planning Workflow
 
@@ -75,6 +86,11 @@ The graph is context, code is truth.
   - routes and query params (see **`AGENTS.md`** Kit path keys such as `routesEntry`)
   - shared utilities/constants/styles
 
+### 5b) Plan UI structure when Figma or design specs apply (mandatory)
+- From in-scope Figma frames, capture **layout** not only widgets: page shell (e.g. Page Header vs settings header), column split, section order, control type (dropdown vs inline list), typography/spacing tokens, preview regions.
+- List **paired** logic and visual acceptance criteria per implementation phase.
+- For each phase exit criterion, require **both** behavior and visual checks unless explicitly deferred with human approval.
+
 ### 6) Risk and impact assessment
 - Identify regression risk areas.
 - Call out shared components/global side effects.
@@ -107,6 +123,7 @@ The graph is context, code is truth.
 - Classify task complexity in frontmatter: `SIMPLE` | `MEDIUM` | `COMPLEX`
 - Recommend pipeline stages in frontmatter `recommended_pipeline`.
 - Include explicit assumptions if any uncertainty remains.
+- When UI is in scope: include **Definition of done** and joint logic/visual gates; recommend testCaseWriter cases that assert UI structure, not only URLs and saves.
 
 ## Planner MUST NOT
 
