@@ -18,5 +18,5 @@ Machine-runnable checks for **stage handoff JSON**, aligned with `docs/workflow/
 4. **Graph or skip** — Non-empty `graphify_skip_reason`, or graph evidence (`kind: graph_query` and/or `ref` / `graph_query_id` matching the query-id pattern).
 5. **Drift guardrails** — Stage ID validity, planner-presence for non-planner stages, and task-scope similarity checks against planner handoff.
 6. **Scope** — For `implementer` / `testCaseWriter`, `files_to_modify` must stay inside planner `scope_contract.allowed_write_roots` and outside `forbidden_prefixes`.
-7. **Per-file** (only if the path exists) — Raw `axios` in `*Actions.js` (except `src/helper/Axios.js`), `catch` without `handleException`, React Router v6 APIs when importing `react-router-dom`.
+7. **Per-file** (only if the path exists) — Raw `axios` in `*Actions.js` (except axios helper from kit-profile), `catch` without `handleException`, React Router v6 APIs when importing `react-router-dom`.
 8. **Execution consistency telemetry** — Appends one JSON row per run to `docs/workflow/handoffs/consistency-log.jsonl` (status, error_count, top errors, stage/task metadata).

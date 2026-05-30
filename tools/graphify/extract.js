@@ -32,6 +32,16 @@ const {
   nodeId,
   edgeId,
 } = require("./lib");
+const {
+  loadConsumerProfile,
+  reusableActionTypesPath,
+  isUnderActions,
+} = require("../kit/loadConsumerProfile.cjs");
+
+const kit = loadConsumerProfile(ROOT);
+const REDUCERS_INDEX = kit.paths.reducersIndex;
+const APP_FILE = kit.paths.routesEntry;
+const TYPES_FILES = [kit.paths.actionTypes, reusableActionTypesPath(kit)].filter(Boolean);
 
 const HTTP_METHODS = new Set([
   "get",
@@ -43,13 +53,6 @@ const HTTP_METHODS = new Set([
   "options",
   "request",
 ]);
-
-const REDUCERS_INDEX = "src/reducers/index.js";
-const APP_FILE = "src/App.js";
-const TYPES_FILES = [
-  "src/actions/Types.js",
-  "src/reusable-snippets/src/actions/Types.js",
-];
 
 function readSafe(absPath) {
   try {
@@ -495,7 +498,7 @@ function extractFile(absFile, ctx) {
   });
 
   // If this file lives under src/actions/**, emit action_creator nodes for top-level exported functions.
-  if (relFile.startsWith("src/actions/") || relFile.includes("/actions/")) {
+  if (isUnderActions(relFile, kit)) {
     // Re-walk top-level for exported functions / variable declarators
     for (const stmt of ast.program.body) {
       if (

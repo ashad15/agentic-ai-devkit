@@ -1,0 +1,8 @@
+{
+  "$comment": "Fixed kit-wide paths. Not per-repo — do not duplicate in kit-const profiles.",
+  "generalLearning": ".cursor/learnings/general-learnings.md",
+  "learningsDir": ".cursor/learnings",
+  "entryMarker": "<!-- Add new entries below this line (newest first). -->",
+  "gitUrl": "git@bitbucket.org:infeedo/ai-devkit.git",
+  "defaultBranch": "master"
+}

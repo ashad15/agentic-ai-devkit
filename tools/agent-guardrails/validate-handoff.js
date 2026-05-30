@@ -4,6 +4,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { loadConsumerProfile } from "../kit/loadConsumerProfile.cjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, "../..");
@@ -185,14 +186,24 @@ function validateDriftAndPrecedence(handoff, history, errors) {
 }
 
 function validatePerFileGuards(handoff, errors) {
+  let axiosHelperPath = "kit-profile/paths/axiosHelper";
+  try {
+    axiosHelperPath = loadConsumerProfile(ROOT).paths?.axiosHelper || axiosHelperPath;
+  } catch {
+    /* profile optional for guardrails in kit-only checkout */
+  }
+
   for (const file of handoff.files_to_modify || []) {
     const fullModPath = path.resolve(ROOT, file);
     if (!fs.existsSync(fullModPath)) continue;
     const content = fs.readFileSync(fullModPath, "utf8");
 
-    if (file.includes("Actions.js") && !file.includes("src/helper/Axios.js")) {
+    if (file.includes("Actions.js") && file !== axiosHelperPath) {
       if (/import\s+(?:[\w{},\s]+from\s+)?['"]axios['"]/.test(content)) {
-        addErr(errors, `Raw axios import detected in action file ${file}. Must use _axios from src/helper/Axios.js`);
+        addErr(
+          errors,
+          `Raw axios import detected in action file ${file}. Must use _axios from ${axiosHelperPath}`
+        );
       }
     }
 

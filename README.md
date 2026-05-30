@@ -6,9 +6,11 @@ Install copies `tools/graphify` and `docs/graph/` into the **consumer repo root*
 
 ## Const + AGENTS (A3)
 
-- **`const/kit-const.json`** — canonical **paths** and **stackSummary** lines.
-- **`AGENTS.md`** in the **kit** is the template: install **copies** it into the consumer root, then replaces the block between `<!-- AI_DEVKIT_PATHS_BEGIN -->` / `<!-- AI_DEVKIT_PATHS_END -->` using `kit-const.json` (so every consumer matches the kit’s guidelines + refreshed Kit section).
-- Other `.md` files defer to **`AGENTS.md`** for stack/paths; do not duplicate stack lists.
+- **`const/learnings-config.json`** — fixed **`generalLearning`** path (kit-wide).
+- **`const/kit-const.json`** — per-repo profiles (`dashboard`, `adminPanel`, `chat`): **paths**, **stackSummary**, **repoLearning**.
+- **`ai-devkit install --repo <name>`** — copies kit trees, writes **`.cursor/kit-profile.json`** (paths, stack, learnings). § DYNAMIC PATHS in **`AGENTS.md`** is the single read-once contract.
+- Interactive install prompts: `Repo profile? (adminPanel, chat, dashboard):` when TTY and no `--repo` / `AI_DEVKIT_REPO`.
+- Tools (graphify, guardrails, pr-review scan) read **`.cursor/kit-profile.json`** — no hardcoded `src/...` in kit code.
 
 ## Install into a consumer repo
 
@@ -22,7 +24,7 @@ node ./ai-devkit/scripts/install.mjs .
 AI_DEVKIT_ROOT=/path/to/ai-devkit node /path/to/ai-devkit/scripts/install.mjs /path/to/consumer
 ```
 
-This copies kit trees into the consumer (`.cursor`, `docs/workflow`, `docs/graph`, `tools/intake`, `tools/agent-guardrails`, `tools/graphify`), merges **`scripts/package-merge.json`** into `package.json` (graphify + guardrails scripts only — **not** `ai-devkit:install`), removes a legacy **`ai-devkit:install`** script if present, **overwrites `AGENTS.md`** from the kit then refreshes the Kit block, ensures `docs/workflow/handoffs/.gitkeep`, and runs **`yarn graphify`** (or `node tools/graphify/index.js`) so `docs/graph/` matches that consumer’s `src/`.
+This copies kit trees into the consumer (`.cursor`, `docs/workflow`, `docs/graph`, `tools/intake`, `tools/agent-guardrails`, `tools/graphify`, `tools/kit`, `const`), merges **`scripts/package-merge.json`** into `package.json` (graphify + guardrails scripts only — **not** `ai-devkit:install`), removes a legacy **`ai-devkit:install`** script if present, writes **`.cursor/kit-profile.json`**, copies **`AGENTS.md`** from the kit (§ DYNAMIC PATHS is the read-once contract), ensures `docs/workflow/handoffs/.gitkeep`, and runs **`yarn graphify`** (or `node tools/graphify/index.js`) when `src/` exists.
 
 ## Global CLI (`ai-devkit`)
 

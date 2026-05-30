@@ -12,6 +12,7 @@ import { spawnSync } from "child_process";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const kitRoot = path.resolve(__dirname, "..");
 const installScript = path.join(kitRoot, "scripts", "install.mjs");
+const updateLearningsScript = path.join(kitRoot, "scripts", "update-learnings.mjs");
 
 function readVersion() {
   try {
@@ -27,25 +28,24 @@ function printHelp() {
   console.log(`ai-devkit v${readVersion()}
 
 Usage:
-  ai-devkit install [consumerRoot]   Integrate kit into a repo (default: current directory)
-  ai-devkit --version | -v           Print package version
-  ai-devkit --help | -h              Show this help
+  ai-devkit install [consumerRoot] [--repo name]   Integrate kit (prompts for repo if needed)
+  ai-devkit --version | -v                         Print package version
+  ai-devkit --help | -h                            Show this help
 
 Examples:
-  cd /path/to/dashboard && ai-devkit install
-  ai-devkit install /path/to/dashboard
-
-Requires consumer AGENTS.md to contain <!-- AI_DEVKIT_PATHS_BEGIN --> ... <!-- AI_DEVKIT_PATHS_END -->.
+  cd /path/to/dashboard && ai-devkit install --repo dashboard
+  ai-devkit install --repo adminPanel /path/to/admin
+  AI_DEVKIT_REPO=chat ai-devkit install
 `);
 }
 
-function runInstall(consumerRoot) {
+function runInstall(consumerRoot, installArgs = []) {
   const resolved = path.resolve(consumerRoot);
   if (!fs.existsSync(installScript)) {
     console.error(`[ai-devkit] missing install script: ${installScript}`);
     process.exit(1);
   }
-  const result = spawnSync(process.execPath, [installScript, resolved], {
+  const result = spawnSync(process.execPath, [installScript, resolved, ...installArgs], {
     env: { ...process.env, AI_DEVKIT_ROOT: kitRoot },
     stdio: "inherit",
   });
@@ -65,9 +65,31 @@ if (first === "--help" || first === "-h" || first === "help") {
   process.exit(0);
 }
 
+function runUpdateLearnings(extraArgs) {
+  if (!fs.existsSync(updateLearningsScript)) {
+    console.error(`[ai-devkit] missing script: ${updateLearningsScript}`);
+    process.exit(1);
+  }
+  const result = spawnSync(process.execPath, [updateLearningsScript, ...extraArgs], {
+    env: { ...process.env, AI_DEVKIT_ROOT: kitRoot },
+    stdio: "inherit",
+  });
+  process.exit(result.status ?? 1);
+}
+
 if (first === "install") {
-  const consumerRoot = argv[1] || process.cwd();
-  runInstall(consumerRoot);
+  const rest = argv.slice(1);
+  let consumerRoot = process.cwd();
+  let installArgs = rest;
+  if (rest[0] && !rest[0].startsWith("-")) {
+    consumerRoot = rest[0];
+    installArgs = rest.slice(1);
+  }
+  runInstall(consumerRoot, installArgs);
+}
+
+if (first === "update-learnings") {
+  runUpdateLearnings(argv.slice(1));
 }
 
 if (first === undefined) {

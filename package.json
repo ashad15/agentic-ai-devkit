@@ -13,7 +13,13 @@
     "agent:guardrails:validate-handoff": "node ./tools/agent-guardrails/validate-handoff.js",
     "agent:guardrails:consistency-report": "node ./tools/agent-guardrails/consistency-report.js",
     "oss-audit-agent": "node ./bin/oss-audit-agent.js",
-    "pr-review-agent": "node ./bin/pr-review-agent.js"
+    "pr-review-agent": "node ./bin/pr-review-agent.js",
+    "update-learnings": "node ./scripts/update-learnings.mjs",
+    "graphify": "node ./tools/graphify/index.js",
+    "graphify:query": "node ./tools/graphify/query.js",
+    "graphify:validate": "node ./tools/graphify/validate.js",
+    "graphify:enrich": "node ./tools/graphify/enrich.js",
+    "ai-devkit:update-learnings": "node ./ai-devkit/scripts/update-learnings.mjs"
   },
   "files": [
     "AGENTS.md",

@@ -1,0 +1,34 @@
+{
+  "repoName": "dashboard",
+  "repoLearning": ".cursor/learnings/repoSpecific/dashboard-Learnings.md",
+  "highRiskIncludes": [
+    "PermissionHelper",
+    "ModuleWrapper",
+    "vite.config",
+    "package.json",
+    "deploy/"
+  ],
+  "paths": {
+    "actions": "src/actions/",
+    "actionTypes": "src/actions/Types.js",
+    "axiosHelper": "src/helper/Axios.js",
+    "routesEntry": "src/App.js",
+    "protectedRoute": "src/helper/ProtectedRoute.js",
+    "reducers": "src/reducers/",
+    "reducersIndex": "src/reducers/index.js",
+    "store": "src/store.js",
+    "reusableSnippets": "src/reusable-snippets/",
+    "components": "src/components/",
+    "helper": "src/helper/",
+    "constants": "src/constants/",
+    "permissionKeys": "src/constants/permissionKeys",
+    "initEntry": "src/components/initialisation/Init.js"
+  },
+  "stackSummary": [
+    "React 18, Redux 4, react-router-dom v5 (`Switch` / `Route`, not v6 `Routes`).",
+    "UI library: `design-system` (Bitbucket).",
+    "HTTP: `axios` + `axios-cache-interceptor` via `paths.axiosHelper`; app code uses `_axios` from that helper (see `.cursor/rules/general-conventions.mdc`).",
+    "Errors: `handleException` from reusable-snippets helper (see conventions rule)."
+  ],
+  "installedAt": "2026-05-30T15:58:22.943Z"
+}

@@ -20,7 +20,7 @@ Whenever the next step is a *structural* question, do NOT begin with `Grep` / `R
 | "What depends on file X?"                    | `graphify:query impact <node_id>`                          |
 | "Who dispatches ACTION_TYPE / creator?"      | `graphify:query trace-dispatch <name>`                     |
 | "Which selectors feed reducer slice K?"      | `graphify:query redux-flow <reducerKey>`                   |
-| "Who calls the app's `_axios.<method>(<path>)`?" (see **`AGENTS.md`** Kit `axiosHelper`) | `graphify:query api-callers <METHOD> <path>`               |
+| "Who calls the app's `_axios.<method>(<path>)`?" (see **`kit-profile/paths/axiosHelper`**) | `graphify:query api-callers <METHOD> <path>`               |
 | "What component does route X resolve to?"    | `graphify:query route <pathPrefix>`                        |
 | "Show me everything in feature F."           | `graphify:query subgraph <feature>`                        |
 | "What is node N and what touches it?"        | `graphify:query show <node_id>`                            |

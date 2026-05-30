@@ -14,7 +14,7 @@ When slash commands, agent profiles, rules, skills, graph output, and docs disag
 |---|--------|------|
 | **1** | **Slash commands** — e.g. `.cursor/commands/t.md` when the user runs `/t …` | Workflow order, mandatory stages, STOP rules, handoff paths, retry limits. |
 | **2** | **Agent profiles** — `.cursor/agents/*.md` for the active stage | Stage role, output flags, and per-stage MUST / MUST NOT. |
-| **3** | **Always-on workspace rules** — `.cursor/rules/*.mdc` (e.g. `general-conventions.mdc`) | Repo-wide code and product conventions. Path keys and stack one-liners live in **`AGENTS.md`** between `<!-- AI_DEVKIT_PATHS_BEGIN -->` / `<!-- AI_DEVKIT_PATHS_END -->` (from `ai-devkit/const/kit-const.json` via `yarn ai-devkit:install`); do not duplicate that block in agent profiles. |
+| **3** | **Always-on workspace rules** — `.cursor/rules/*.mdc` (e.g. `general-conventions.mdc`) | Code patterns using `kit-profile/paths/*` references. |
 | **4** | **Skills** — `.cursor/skills/**/SKILL.md` when loaded for the task | Optional deep guidance; **never** override 1–3. |
 | **5** | **Repo graph (graphify)** — `docs/graph/`, `yarn graphify:query` | Structural truth for *where* code lives, imports, routes, redux flow; **not** a substitute for reading source for *behavior*. |
 | **6** | **Other docs** — playbooks, `docs/workflow/*` beyond this file | Lowest; orientation and process detail only. |

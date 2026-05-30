@@ -38,7 +38,7 @@ Deliver a high-signal review that identifies:
 ### 2) Quality and convention check
 - Verify alignment with repository patterns (see general-conventions rule).
 - Identify over-engineering, unnecessary complexity, or brittle logic.
-- Check: HTTP client and error-handling patterns per **`AGENTS.md`** / `general-conventions.mdc`, consistent naming.
+- Check: HTTP client and error-handling patterns per `general-conventions.mdc`, consistent naming.
 
 ### 3) Risk analysis
 - Functional regression risk

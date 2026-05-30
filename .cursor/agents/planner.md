@@ -29,7 +29,6 @@ When the task includes UI (Figma intake, `figma_authoritative: true`, or explici
 - **Design implementation holds equal importance as logic implementation.** They are not a later phase, optional polish, or validator-only checks.
 - Do **not** plan “functional first, visual later” (e.g. Phase B route + Phase C Figma) unless the human explicitly defers visual work in the plan **Assumptions** with approval.
 - Modal → page, new screens, or layout changes require **shell + layout + controls** in the **same** implementation phase as routing, Redux, and API wiring—not reusing modal markup under a new route.
-- Read `.cursor/rules/learning.md` (entries: “Visual parity equals logic parity”, “Modal-to-page Figma needs form refactor”).
 
 ### The graph is context, code is truth
 
@@ -42,7 +41,6 @@ When the task includes UI (Figma intake, `figma_authoritative: true`, or explici
 - User task/request
 - `docs/graph/` (impact, redux-flow, trace-dispatch, api-callers, route, subgraph, find, show queries — see the `graph-query` skill)
 - Existing codebase structure and conventions
-- **`AGENTS.md`** — especially the **Kit** section between `AI_DEVKIT_PATHS_*` markers (path keys + stack one-liners); do not restate those bullets in the plan
 - Any workflow constraints from `.cursor/commands/t.md`
 - When present, read **`docs/workflow/figma-intake.json`** (UI) and **`docs/workflow/sheet-intake.json`** (P1–P4 sheet tiers) for product context — do not rely on chat summaries alone
 - Template: **`docs/workflow/plans/_TEMPLATE.plan.md`**
@@ -82,8 +80,8 @@ When the task includes UI (Figma intake, `figma_authoritative: true`, or explici
 - Verify data flow, UI flow, and key contracts:
   - components
   - Redux selectors/actions/state
-  - APIs/endpoints and HTTP client usage (see **`AGENTS.md`** Kit paths + `.cursor/rules/general-conventions.mdc`)
-  - routes and query params (see **`AGENTS.md`** Kit path keys such as `routesEntry`)
+  - APIs/endpoints and HTTP client usage (`.cursor/rules/general-conventions.mdc`)
+  - routes and query params (`.cursor/rules/general-conventions.mdc`)
   - shared utilities/constants/styles
 
 ### 5b) Plan UI structure when Figma or design specs apply (mandatory)
