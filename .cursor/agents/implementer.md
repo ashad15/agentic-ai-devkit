@@ -16,7 +16,7 @@ Implement exactly what was approved:
 
 ## Inputs (must be present)
 
-- Approved planner output
+- Approved planner output — **`docs/workflow/plans/<task_id>.plan.md`** (`human_approved: true`, decisions resolved)
 - Current repository state
 - Workflow constraints from `.cursor/commands/t.md`
 

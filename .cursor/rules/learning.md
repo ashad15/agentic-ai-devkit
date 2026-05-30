@@ -42,6 +42,20 @@ When something goes wrong in a real run (failed handoff, wrong MCP tool, stale k
 
 <!-- Add new entries below this line (newest first). -->
 
+### 2026-05-30 — `/t` planner dumped a wall-of-text “approved” plan
+
+**Context:** `/t` on a consumer repo (e.g. PMB-3040) — planner stage.
+
+**What happened:** Agent pasted a long monolithic plan in chat with `PLAN_APPROVED: true` at the top, no decision forks, no `.plan.md` file, and no Continue/Build gate — felt like Plan Mode but without questions or a reviewable file.
+
+**Do instead:** Follow [docs/workflow/plan-format.md](../../docs/workflow/plan-format.md): write `docs/workflow/plans/<task_id>.plan.md` with YAML (`decisions`, `todos`, `planner_ready`, `human_approved: false`). Put **Decisions** first when trade-offs exist; use **AskQuestion** for ≤3 blocking forks. Chat output = path + short summary only. Human approves via **Continue** (Build or `Approve`). Do not use body `PLAN_APPROVED` — use frontmatter `planner_ready`.
+
+**Applies to:** planner | all
+
+**Follow-up:** `docs/workflow/plans/_TEMPLATE.plan.md`, `.cursor/agents/planner.md`, `.cursor/commands/t.md` STEP 1 / 1.5
+
+---
+
 ### 2026-05-24 — MCP tools looked outdated after kit update
 
 **Context:** `pr-review-agent` / `oss-audit-agent` after moving to `ai-devkit`.

@@ -1,4 +1,4 @@
-Run the staged workflow for the task below: **plan first (markdown file)**, **human review**, then **execute** (implement → validate → review).
+Run the staged workflow for the task below: **plan first (interactive `.plan.md` file — see `docs/workflow/plan-format.md`)**, **human review (decisions + Continue)**, then **execute** (implement → validate → review).
 
 ---
 
@@ -123,16 +123,20 @@ Before starting this stage:
 Execute the planner stage for the given task using the **intake + graphify** context loaded in STEP 0 (0a brief when present, 0b graph queries). The planner handoff must satisfy **graph-or-skip** evidence (same as `yarn agent:guardrails:validate-handoff`: non-empty `graphify_skip_reason` **or** graph citation in `evidence_refs` as above); if it does not, **STOP (NON-COMPLIANT)**.
 
 The planner will output:
-- A plan with `PLAN_APPROVED: true` (planner-ready — **not** human approval)
+- An interactive plan file **`docs/workflow/plans/<task_id>.plan.md`** per [plan-format.md](../../docs/workflow/plan-format.md)
+- YAML frontmatter: `planner_ready: true` (machine gate — **not** human approval), `human_approved: false`, `plan_status`, `decisions`, `todos`
 - A complexity classification: `SIMPLE`, `MEDIUM`, or `COMPLEX`
-- A **Recommended Pipeline** section listing which stages to run
+- **Decisions** (options + `selected: null` when forks exist) and a **Continue** section (Build / Approve gate)
+- Chat: **short summary only** — do **not** paste the full plan body
 
-### Plan markdown file (mandatory):
+### Plan file (mandatory):
 1. Derive `<task_id>` from the TASK (short kebab slug).
-2. Write the full plan to **`docs/workflow/plans/<task_id>.md`** (planner output sections: scope, files, steps, risks, complexity, recommended pipeline).
-3. Open it in the editor: `cursor -g -r docs/workflow/plans/<task_id>.md` or `code -g -r docs/workflow/plans/<task_id>.md`.
-4. Write planner handoff `docs/workflow/handoffs/<task_id>-planner.json` and validate with `yarn agent:guardrails:validate-handoff`.
-5. **STOP** — go to STEP 1.5. Do **not** run STEP 2 in the same turn.
+2. Read **`docs/workflow/plan-format.md`** and scaffold from **`docs/workflow/plans/_TEMPLATE.plan.md`** if helpful.
+3. Write the plan to **`docs/workflow/plans/<task_id>.plan.md`** (frontmatter + Decisions + Summary + Scope + Approach + Files + todos + Validation + Continue).
+4. Open it in the editor: `cursor -g -r docs/workflow/plans/<task_id>.plan.md` or `code -g -r docs/workflow/plans/<task_id>.plan.md`.
+5. Write planner handoff `docs/workflow/handoffs/<task_id>-planner.json` and validate with `yarn agent:guardrails:validate-handoff`.
+6. **STOP** — go to STEP 1.5. Do **not** run STEP 2 in the same turn.
+7. **Non-compliant:** plain `<task_id>.md` without `.plan` extension; full plan pasted in chat; `human_approved: true` before user approves; legacy body line `PLAN_APPROVED: true` without `planner_ready` in frontmatter.
 
 ### Stage-skip logic (driven by planner):
 - If planner recommends `IMPLEMENT -> REVIEW` (for SIMPLE tasks): skip testCaseWriter + validator stages entirely
@@ -141,15 +145,21 @@ The planner will output:
 
 ---
 
-# STEP 1.5: HUMAN PLAN REVIEW
+# STEP 1.5: HUMAN PLAN REVIEW (Plan Mode style)
 
 **Stop and wait for the user.** Do not implement in this turn.
 
-1. Tell the user the plan path: `docs/workflow/plans/<task_id>.md` (should be open in the editor).
-2. Give a short plan summary.
-3. Ask: **Approve**, **Revise**, or **Reject**?
+1. Tell the user the plan path: `docs/workflow/plans/<task_id>.plan.md` (should be open in Plan view when possible).
+2. If `plan_status: awaiting_decisions` — list open **Decisions** (ids + option labels); ask them to set `selected` in the YAML or reply with chosen ids, then set `plan_status: ready_to_build`.
+3. Give a **short** summary (≤5 bullets) — never the full plan body.
+4. Point to the **Continue** section: use **Build** on the `.plan.md` file **or** reply **Approve** / **Revise** / **Reject**.
 
-**Resume (next message):** run STEP 2+ only when the user explicitly approves (e.g. *approved*, *proceed*, *execute*). If they ask for changes, update the plan file and ask again.
+**Resume (next message):** run STEP 2+ only when:
+- All `decisions[].selected` are set (if any decisions exist), and
+- User explicitly approves (`Approve` / `proceed` / `execute` / Build), and
+- Plan frontmatter reflects approval (`human_approved: true`, `plan_status: approved`) — agent may set these on Approve.
+
+If they ask for changes, update the `.plan.md` and ask again.
 
 ---
 
@@ -259,14 +269,17 @@ After STEP 1.5 (plan only, waiting for user), return:
 ### Workflow Summary
 | Stage | Status | Notes |
 | Context | Completed | … |
-| Planner | Completed | `docs/workflow/plans/<task_id>.md` |
-| Plan review | **Awaiting user** | Approve / Revise / Reject |
+| Planner | Completed | `docs/workflow/plans/<task_id>.plan.md` |
+| Plan review | **Awaiting user** | Resolve Decisions → Continue (Build or Approve) |
 
 ### Plan Summary
-<concise summary>
+<concise summary — max 5 bullets>
+
+### Open decisions
+<list decision ids still null, or "None">
 
 ### Next step
-Review the plan file in the editor, then reply **Approve**, **Revise**, or **Reject**.
+Open `docs/workflow/plans/<task_id>.plan.md`, fill **Decisions**, read **Continue**, then **Build** or reply **Approve** / **Revise** / **Reject**.
 
 ---
 

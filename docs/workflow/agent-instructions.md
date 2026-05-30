@@ -103,6 +103,7 @@ yarn agent:guardrails:validate-handoff docs/workflow/stage-handoff.example.json
 | `docs/workflow/handoffs/<task_id>-<stage_id>.json` | Per-stage outputs from `/t` pipeline |
 | `docs/workflow/mcp-allowlist.md` | Allowed MCP servers + read-only defaults + pinning policy |
 | `docs/workflow/intake-readonly-contract.md` | Intake command read-only rules + planner brief shape |
+| `docs/workflow/plan-format.md` | Interactive `.plan.md` shape (decisions, todos, Continue / Build gate) |
 | `docs/workflow/intake-cross-platform-resolver.md` | Jira-centric link resolution algorithm |
 | `tools/intake/README.md` | Intake (`intakePurify.js`, `/intake` notes) |
 | `.cursor/commands/intake.md` | Depth-1 URL intake (`/intake`) |

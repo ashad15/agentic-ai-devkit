@@ -60,7 +60,7 @@ BUT:
 
 Orchestrated via `/t` command (`.cursor/commands/t.md`):
 
-CONTEXT -> PLAN -> PARALLEL(IMPLEMENT + TEST-CASES) -> VALIDATE -> REVIEW
+CONTEXT -> PLAN (interactive `docs/workflow/plans/<task_id>.plan.md` — see `docs/workflow/plan-format.md`) -> HUMAN REVIEW (Decisions + Continue/Build) -> PARALLEL(IMPLEMENT + TEST-CASES) -> VALIDATE -> REVIEW
 
 Agents: `.cursor/agents/planner.md`, `.cursor/agents/implementer.md`, `.cursor/agents/testCaseWriter.md`, `.cursor/agents/validator.md`, `.cursor/agents/reviewer.md`
 
