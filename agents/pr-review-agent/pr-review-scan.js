@@ -1,24 +1,41 @@
 import { getDiff, parseAddedLinesFromPatch } from "./diff.js";
+import {
+  buildHighRiskPathParts,
+  loadConsumerProfile,
+} from "../../tools/kit/loadConsumerProfile.cjs";
 
 const RULES_BASIS = "pr-review.md";
 
-const HIGH_RISK_PATH_PARTS = [
-  "src/actions/",
-  "src/reducers/",
-  "PermissionHelper",
-  "App.js",
-  "App.jsx",
-  "ModuleWrapper",
-  "src/constants/permissionKeys",
-  "src/helper/Axios.js",
-  "src/components/initialisation/Init.js",
-  "vite.config",
-  "package.json",
-  "deploy/",
-];
+function createScanContext(projectRoot) {
+  const root = projectRoot || process.cwd();
+  let profile;
+  try {
+    profile = loadConsumerProfile(root);
+  } catch {
+    profile = { paths: {}, highRiskIncludes: [] };
+  }
+
+  const paths = profile.paths || {};
+  const axiosHelper = paths.axiosHelper || "kit-profile/paths/axiosHelper";
+  const highRiskParts = buildHighRiskPathParts(profile);
+
+  const policyChecks = POLICY_CHECKS_BASE.map((check) => {
+    if (check.id === "raw_axios_call") {
+      return {
+        ...check,
+        message: `Raw axios call — use _axios/cachedAxios from ${axiosHelper} with path-only URL.`,
+      };
+    }
+    return check;
+  });
+
+  const reviewChecklist = buildReviewChecklist(profile);
+
+  return { profile, highRiskParts, policyChecks, reviewChecklist };
+}
 
 /** Regex policy checks — aligned with pr-review.md (Bugs, Correctness, Build). */
-const POLICY_CHECKS = [
+const POLICY_CHECKS_BASE = [
   {
     id: "config_static_host",
     pattern: /config\.(url|re_url|ce_url|aia_url|qab_url)/,
@@ -57,8 +74,7 @@ const POLICY_CHECKS = [
     pattern: /\baxios\.(get|post|put|patch|delete)\s*\(/,
     severity: "blocker",
     category: "Bugs & breaking changes",
-    message:
-      "Raw axios call — use _axios/cachedAxios from src/helper/Axios.js with path-only URL.",
+    message: "Raw axios call — use _axios/cachedAxios from paths.axiosHelper (AGENTS.md).",
     productionOnly: true,
   },
   {
@@ -140,20 +156,18 @@ const POLICY_CHECKS = [
   },
 ];
 
-/**
- * Manual checklist items from pr-review.md sections (diff triggers).
- * @type {Array<{
- *   id: string,
- *   category: string,
- *   severity: string,
- *   title: string,
- *   whats_wrong: string,
- *   suggested_fix: string,
- *   match: (paths: string[], added: Record<string, Array<[number, string]>>) => boolean,
- *   related_files?: (paths: string[]) => string[],
- * }>}
- */
-const REVIEW_CHECKLIST = [
+function buildReviewChecklist(profile) {
+  const paths = profile.paths || {};
+  const components = paths.components || "";
+  const reducers = paths.reducers || "";
+  const actions = paths.actions || "";
+  const permissionKeys = paths.permissionKeys || "permissionKeys";
+  const routesEntry = paths.routesEntry || "App.js";
+  const initEntry = paths.initEntry || "Init.js";
+  const axiosHelper = paths.axiosHelper || "Axios.js";
+  const reusableSnippets = paths.reusableSnippets || "reusable-snippets";
+
+  return [
   {
     id: "stability_hunk_review",
     category: "Stability",
@@ -163,11 +177,11 @@ const REVIEW_CHECKLIST = [
       "Changed UI/state code — verify null guards, async loading/error, Redux immutability, routes, and permissions in diff hunks only.",
     suggested_fix:
       "Walk each changed hunk: optional chaining on API data, useEffect deps, ProtectedRoute order, hasModulePermission for new UI.",
-    match: (paths) =>
-      paths.some(
+    match: (filePaths) =>
+      filePaths.some(
         (p) =>
-          p.startsWith("src/components/") ||
-          p.startsWith("src/reducers/") ||
+          (components && p.startsWith(components)) ||
+          (reducers && p.startsWith(reducers)) ||
           p.includes("ProtectedRoute") ||
           p.includes("ModuleWrapper"),
       ),
@@ -198,12 +212,12 @@ const REVIEW_CHECKLIST = [
       "Permission or route files touched — new UI must not ship without matching hasModulePermission / checkPermissions.",
     suggested_fix:
       "Trace new routes in App.js / ModuleWrapper; align PERMISSION_KEYS and pagewiseAccessAvailable with UI exposure.",
-    match: (paths) =>
-      paths.some(
+    match: (filePaths) =>
+      filePaths.some(
         (p) =>
-          p.includes("permissionKeys") ||
+          p.includes(permissionKeys) ||
           p.includes("PermissionHelper") ||
-          p.includes("App.js") ||
+          p.includes(routesEntry) ||
           p.includes("ProtectedRoute"),
       ),
   },
@@ -216,14 +230,14 @@ const REVIEW_CHECKLIST = [
       "Auth/init/API code changed — dashboard /v1|v2|v3 calls must run only after updateCurrentRegionURLSInLocalStorage (login/Init/onboarding).",
     suggested_fix:
       "Trace call order in changed file: region URL write → then _axios/cachedAxios. No static config.url hosts.",
-    match: (paths, added) =>
-      paths.some(
+    match: (filePaths, added) =>
+      filePaths.some(
         (p) =>
-          p.includes("Init.js") ||
+          p.includes(initEntry) ||
           p.includes("login") ||
           p.includes("SecureLogin") ||
-          p.includes("Axios.js") ||
-          p.includes("actions/"),
+          p.includes(axiosHelper) ||
+          (actions && p.startsWith(actions)),
       ) ||
       Object.values(added).some((lines) =>
         lines.some(
@@ -245,8 +259,8 @@ const REVIEW_CHECKLIST = [
       "Shared UI or design-system usage changed — every parent call site may need new/changed props in the same PR.",
     suggested_fix:
       "rg component name under src/ (and reusable-snippets if in diff); update all parents or document safe default.",
-    match: (paths, added) =>
-      paths.some((p) => p.includes("design-system") || p.includes("reusable-snippets")) ||
+    match: (filePaths, added) =>
+      filePaths.some((p) => p.includes("design-system") || p.includes(reusableSnippets)) ||
       Object.values(added).some((lines) =>
         lines.some(([, c]) => /from ['"]design-system['"]|<[A-Z][a-zA-Z]+/.test(c)),
       ),
@@ -278,9 +292,10 @@ const REVIEW_CHECKLIST = [
       "Action or API layer changed — confirm request/response shape with backend or document coordinated deploy.",
     suggested_fix:
       "List breaking URL or payload changes in PR description; verify reducer + action type updates.",
-    match: (paths) => paths.some((p) => p.startsWith("src/actions/")),
+    match: (filePaths) => actions && filePaths.some((p) => p.startsWith(actions)),
   },
-];
+  ];
+}
 
 /**
  * @param {string[]} paths
@@ -292,7 +307,7 @@ function isToolingOnly(paths) {
 /**
  * @param {Record<string, Array<[number, string]>>} added
  */
-function scanAddedLines(added) {
+function scanAddedLines(added, policyChecks) {
   /** @type {Array<Record<string, unknown>>} */
   const findings = [];
 
@@ -303,7 +318,7 @@ function scanAddedLines(added) {
       if (!stripped || stripped.startsWith("//") || stripped.startsWith("*")) {
         continue;
       }
-      for (const check of POLICY_CHECKS) {
+      for (const check of policyChecks) {
         if (check.productionOnly && !scanProduction && check.id !== "possible_secret") {
           continue;
         }
@@ -331,8 +346,8 @@ function scanAddedLines(added) {
  * @param {string[]} paths
  * @param {Record<string, Array<[number, string]>>} added
  */
-function buildChecklistItems(paths, added) {
-  return REVIEW_CHECKLIST.filter((item) => item.match(paths, added)).map((item) => ({
+function buildChecklistItems(paths, added, reviewChecklist) {
+  return reviewChecklist.filter((item) => item.match(paths, added)).map((item) => ({
     check_id: item.id,
     category: item.category,
     severity: item.severity,
@@ -353,6 +368,7 @@ function buildChecklistItems(paths, added) {
  * @param {{ base?: string | null, mergeSha?: string | null }} [opts]
  */
 export function runPrReviewScan(projectRoot, { base, mergeSha } = {}) {
+  const ctx = createScanContext(projectRoot);
   const diffPayload = getDiff(projectRoot, {
     base,
     mergeSha,
@@ -361,11 +377,11 @@ export function runPrReviewScan(projectRoot, { base, mergeSha } = {}) {
   const added = parseAddedLinesFromPatch(diffPayload.diff);
   const paths = Object.keys(added);
 
-  const automated_findings = scanAddedLines(added);
+  const automated_findings = scanAddedLines(added, ctx.policyChecks);
   const highRisk = paths.filter((p) =>
-    HIGH_RISK_PATH_PARTS.some((part) => p.includes(part)),
+    ctx.highRiskParts.some((part) => p.includes(part)),
   );
-  const review_checklist = buildChecklistItems(paths, added);
+  const review_checklist = buildChecklistItems(paths, added, ctx.reviewChecklist);
 
   const categories = [
     ...new Set([

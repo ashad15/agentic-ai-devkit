@@ -10,39 +10,39 @@ Planning starts in the typed code graph at `docs/graph/`, built by `yarn graphif
 
 ## Stack and paths
 
-Do **not** duplicate stack or canonical path keys here. Read **`AGENTS.md`** between `<!-- AI_DEVKIT_PATHS_BEGIN -->` and `<!-- AI_DEVKIT_PATHS_END -->` (generated from `ai-devkit/const/kit-const.json` when you run `yarn ai-devkit:install`). The sections below are **patterns** only (how to use the HTTP client, Redux, routing, etc.).
+Use **`kit-profile/paths/<key>`** references in plans, handoffs, and docs — do not hardcode `src/...`.
 
 ## Redux
-- Actions: `src/actions/`, reusable actions in `src/reusable-snippets/src/actions/`
-- Types: `src/actions/Types.js` (UPPER_SNAKE_CASE strings), reusable types use `_RS` suffix
-- Reducers: `src/reducers/` + `src/reusable-snippets/src/reducers/`, combined in `src/reducers/index.js`
-- Store: `src/store.js` with `redux-thunk`
+- Actions: **`kit-profile/paths/actions`**; reusable under **`kit-profile/paths/reusableSnippets`** + `src/actions/`
+- Types: **`kit-profile/paths/actionTypes`** (UPPER_SNAKE_CASE); reusable types use `_RS` suffix
+- Reducers: **`kit-profile/paths/reducers`** + reusable reducers; combined in **`kit-profile/paths/reducersIndex`**
+- Store: **`kit-profile/paths/store`** with `redux-thunk`
 - State shape: `initialState` object -> `switch(action.type)` -> `{ ...state, ...action.payload }`
 - Use `useSelector` / `dispatch` in functional components; `connect(mapState, mapDispatch)` in class components
 
 ## API Calls
-- Always import `_axios` from `src/helper/Axios.js` (cached axios instance with `baseURL`)
+- Always import `_axios` from **`kit-profile/paths/axiosHelper`** (cached axios instance with `baseURL`)
 - Never use raw `axios` or `fetch` for API calls
 - Pattern: `async (dispatch) => { try { const res = await _axios.get/post(...); dispatch(...); } catch (e) { handleException(e); } }`
 - GET/POST caching is handled automatically by `axios-cache-interceptor`
 
 ## Error Handling
-- Use `handleException` from `reusable-snippets/src/helpers/errorHandling.js` in every catch block
+- Use `handleException` from **`kit-profile/paths/reusableSnippets`** `src/helpers/errorHandling.js` in every catch block
 - Signature: `handleException(error, fallback_msg, use_fallback_msg_as_default, cancel_support, toast_timeout)`
 - It shows `ToastManager.error` from `design-system` when online
 - Use `ToastManager.success` for positive feedback
 
 ## Routing
-- All routes in `src/App.js` inside `<Switch>`, no separate route config file
-- Auth-guarded routes use `ProtectedRoute` from `src/helper/ProtectedRoute.js`
+- All routes in **`kit-profile/paths/routesEntry`** inside `<Switch>`
+- Auth-guarded routes use **`kit-profile/paths/protectedRoute`**
 - Lazy loading: `React.lazy(() => import(...))` + `Suspense` with `CirclesLoader`
 
 ## Structure
-- Reusable snippets: `src/reusable-snippets/` (shared across repos)
-- Feature-specific: `src/components/<feature>/`
-- Helpers: `src/helper/`, `src/reusable-snippets/src/helpers/`
-- Constants: app-wide under `src/constants/` when present, else `constants.js` co-located with each feature
-- Layout wrapper: `WrapperLayoutContainer` HOC from `reusable-snippets/.../wrapperLayoutContainer/`
+- Reusable snippets: **`kit-profile/paths/reusableSnippets`**
+- Feature-specific: **`kit-profile/paths/components`** `<feature>/`
+- Helpers: **`kit-profile/paths/helper`**, **`kit-profile/paths/reusableSnippets`** `src/helpers/`
+- Constants: **`kit-profile/paths/constants`** or feature-local `constants.js`
+- Layout wrapper: `WrapperLayoutContainer` HOC from **`kit-profile/paths/reusableSnippets`** `.../wrapperLayoutContainer/`
 
 ## Naming
 - Action types: `UPPER_SNAKE_CASE` (e.g. `STORE_CLIENT_DETAILS`)
@@ -55,4 +55,4 @@ Do **not** duplicate stack or canonical path keys here. Read **`AGENTS.md`** bet
 - Reuse existing role/access helpers from the target feature module
 - Use `WrapperLayoutContainer(Component, children, config)` for layout-wrapped pages
 - Feature-local constants go in `constants.js` next to the component
-- Shared domain constants go in `src/constants/` or `src/reusable-snippets/src/constants/`
+- Shared domain constants go in **`kit-profile/paths/constants`** or **`kit-profile/paths/reusableSnippets`** `src/constants/`

@@ -22,7 +22,6 @@ When the approved plan includes a **Definition of done**, Figma frames, or `figm
 - **Design implementation holds equal importance as logic implementation.** Do not treat visual work as follow-up polish after “functional” steps.
 - **Modal → page** means rebuild shell (header, layout, sections, controls) per Figma in the **same delivery** as route + API/Redux—not dropping `CampaignForm` (or equivalent) inside a thin wrapper with modal-era CSS.
 - Before marking complete: confirm **both** plan **Logic** and **Visual / design** checklist items (or phase exit criteria). `yarn build` alone is not design complete.
-- Read `.cursor/rules/learning.md` (entries: “Visual parity equals logic parity”, “Modal-to-page Figma needs form refactor”).
 - Cite in-scope Figma frame IDs in handoff `evidence_refs` when UI was implemented (e.g. `kind: "figma_frame"`, `ref: "145:33963"`).
 
 ## Inputs (must be present)
@@ -57,7 +56,7 @@ Before coding UI, confirm from plan + Figma (MCP or `figma-intake.json`):
 - Modify only files listed in plan.
 - Keep behavior-compatible changes outside requested scope to zero.
 - Avoid adding dependencies unless absolutely required and justified.
-- Follow conventions in **`AGENTS.md`** (Kit section + graphify notes) and `.cursor/rules/general-conventions.mdc` (HTTP client, errors, action types, routing).
+- Follow `.cursor/rules/general-conventions.mdc` (HTTP client, errors, action types, routing).
 
 ### 4) Self-check after edits
 - Re-read changed files for consistency.

@@ -1,23 +1,87 @@
 {
-  "$comment": "Single source for path keys and stack one-liners. AGENTS.md Kit section is rendered from this file by scripts/install.mjs. Per-app: edit this file in the ai-devkit checkout (or override after fork).",
-  "paths": {
-    "actions": "src/actions/",
-    "actionTypes": "src/actions/Types.js",
-    "axiosHelper": "src/helper/Axios.js",
-    "routesEntry": "src/App.js",
-    "protectedRoute": "src/helper/ProtectedRoute.js",
-    "reducers": "src/reducers/",
-    "reducersIndex": "src/reducers/index.js",
-    "store": "src/store.js",
-    "reusableSnippets": "src/reusable-snippets/",
-    "components": "src/components/",
-    "helper": "src/helper/",
-    "constants": "src/constants/"
-  },
-  "stackSummary": [
-    "React 18, Redux 4, react-router-dom v5 (`Switch` / `Route`, not v6 `Routes`).",
-    "UI library: `design-system` (Bitbucket).",
-    "HTTP: `axios` + `axios-cache-interceptor` via the path in `paths.axiosHelper`; app code uses `_axios` from that helper (see `.cursor/rules/general-conventions.mdc` for patterns).",
-    "Errors: `handleException` from reusable-snippets helper (see conventions rule)."
-  ]
+  "$comment": "Per-repo profiles. Selected at `ai-devkit install --repo <name>`. Tools read `.cursor/kit-profile.json` in the consumer. Kit-wide general learning path is in `const/learnings-config.json`.",
+  "highRiskIncludes": [
+    "PermissionHelper",
+    "ModuleWrapper",
+    "vite.config",
+    "package.json",
+    "deploy/"
+  ],
+  "repos": {
+    "dashboard": {
+      "paths": {
+        "actions": "src/actions/",
+        "actionTypes": "src/actions/Types.js",
+        "axiosHelper": "src/helper/Axios.js",
+        "routesEntry": "src/App.js",
+        "protectedRoute": "src/helper/ProtectedRoute.js",
+        "reducers": "src/reducers/",
+        "reducersIndex": "src/reducers/index.js",
+        "store": "src/store.js",
+        "reusableSnippets": "src/reusable-snippets/",
+        "components": "src/components/",
+        "helper": "src/helper/",
+        "constants": "src/constants/",
+        "permissionKeys": "src/constants/permissionKeys",
+        "initEntry": "src/components/initialisation/Init.js"
+      },
+      "stackSummary": [
+        "React 18, Redux 4, react-router-dom v5 (`Switch` / `Route`, not v6 `Routes`).",
+        "UI library: `design-system` (Bitbucket).",
+        "HTTP: `axios` + `axios-cache-interceptor` via `paths.axiosHelper`; app code uses `_axios` from that helper (see `.cursor/rules/general-conventions.mdc`).",
+        "Errors: `handleException` from reusable-snippets helper (see conventions rule)."
+      ],
+      "repoLearning": ".cursor/learnings/repoSpecific/dashboard-Learnings.md"
+    },
+    "adminPanel": {
+      "paths": {
+        "actions": "src/actions/",
+        "actionTypes": "src/actions/Types.js",
+        "axiosHelper": "src/helper/Axios.js",
+        "routesEntry": "src/App.js",
+        "protectedRoute": "src/helper/ProtectedRoute.js",
+        "reducers": "src/reducers/",
+        "reducersIndex": "src/reducers/index.js",
+        "store": "src/store.js",
+        "reusableSnippets": "src/reusable-snippets/",
+        "components": "src/components/",
+        "helper": "src/helper/",
+        "constants": "src/constants/",
+        "permissionKeys": "src/constants/permissionKeys",
+        "initEntry": "src/components/initialisation/Init.js"
+      },
+      "stackSummary": [
+        "React 18, Redux 4, react-router-dom v5 (`Switch` / `Route`, not v6 `Routes`).",
+        "UI library: `design-system` (Bitbucket).",
+        "HTTP: `axios` + `axios-cache-interceptor` via `paths.axiosHelper`; app code uses `_axios` from that helper.",
+        "Errors: `handleException` from reusable-snippets helper."
+      ],
+      "repoLearning": ".cursor/learnings/repoSpecific/AdminPanel-Learnings.md"
+    },
+    "chat": {
+      "paths": {
+        "actions": "src/actions/",
+        "actionTypes": "src/actions/Types.js",
+        "axiosHelper": "src/helper/Axios.js",
+        "routesEntry": "src/App.js",
+        "protectedRoute": "src/helper/ProtectedRoute.js",
+        "reducers": "src/reducers/",
+        "reducersIndex": "src/reducers/index.js",
+        "store": "src/store.js",
+        "reusableSnippets": "src/reusable-snippets/",
+        "components": "src/components/",
+        "helper": "src/helper/",
+        "constants": "src/constants/",
+        "permissionKeys": "src/constants/permissionKeys",
+        "initEntry": "src/components/initialisation/Init.js"
+      },
+      "stackSummary": [
+        "React 18, Redux 4, react-router-dom v5 (`Switch` / `Route`, not v6 `Routes`).",
+        "UI library: `design-system` (Bitbucket).",
+        "HTTP: `axios` + `axios-cache-interceptor` via `paths.axiosHelper`; app code uses `_axios` from that helper.",
+        "Errors: `handleException` from reusable-snippets helper."
+      ],
+      "repoLearning": ".cursor/learnings/repoSpecific/chat-Learnings.md"
+    }
+  }
 }
