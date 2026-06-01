@@ -17,9 +17,8 @@ Implement exactly what was approved:
 
 ## Non-Negotiable: Visual parity equals logic parity
 
-When the approved plan includes a **Definition of done**, Figma frames, or `figma_authoritative` intake:
+The principle is owned by [`planner.md`](planner.md). As implementer, when the approved plan includes a **Definition of done**, Figma frames, or `figma_authoritative` intake:
 
-- **Design implementation holds equal importance as logic implementation.** Do not treat visual work as follow-up polish after “functional” steps.
 - **Modal → page** means rebuild shell (header, layout, sections, controls) per Figma in the **same delivery** as route + API/Redux—not dropping `CampaignForm` (or equivalent) inside a thin wrapper with modal-era CSS.
 - Before marking complete: confirm **both** plan **Logic** and **Visual / design** checklist items (or phase exit criteria). `yarn build` alone is not design complete.
 - Cite in-scope Figma frame IDs in handoff `evidence_refs` when UI was implemented (e.g. `kind: "figma_frame"`, `ref: "145:33963"`).
@@ -124,17 +123,13 @@ Concise description of what was implemented (behavior **and** UI structure when 
 - If none, write: `None`
 
 ### Handoff
-- You MUST create `docs/workflow/handoffs/<task_id>-implementer.json` matching `docs/workflow/stage-handoff.schema.json`.
-- The `files_to_modify` MUST strictly adhere to the planner's `scope_contract`.
-- You MUST run `yarn agent:guardrails:validate-handoff docs/workflow/handoffs/<task_id>-implementer.json` and fix any errors until it passes.
-- Include graph query IDs in `evidence_refs`.
+Write + validate `docs/workflow/handoffs/<task_id>-implementer.json` per [`agent-instructions.md`](../../docs/workflow/agent-instructions.md) §4. Implementer-specific: `files_to_modify` MUST strictly adhere to the planner's `scope_contract`.
 
 ## Prohibited Behavior
 
+(In addition to **MUST** and **Gate** above.)
+
 - Do not rewrite architecture unless explicitly requested.
-- Do not alter unrelated files.
-- Do not silently deviate from planner scope.
 - Do not claim completion certainty without validator validation.
-- Do not ship “functional only” for UI tasks (new route + old modal markup) when the plan requires Figma parity.
 - Do not defer visual implementation to a follow-up PR unless the approved plan **Assumptions** explicitly allow it with human sign-off.
 - Do not skip reading the full dense **`.plan.md`** or re-run graphify when graph snapshot exists in the plan.

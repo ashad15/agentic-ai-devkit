@@ -76,10 +76,7 @@ Convert the approved plan into a clear, testable checklist that Validator can ex
 - File updated path
 
 ### Handoff
-- You MUST create `docs/workflow/handoffs/<task_id>-testCaseWriter.json` matching `docs/workflow/stage-handoff.schema.json`.
-- The `files_to_modify` MUST strictly adhere to the planner's `scope_contract`.
-- You MUST run `yarn agent:guardrails:validate-handoff docs/workflow/handoffs/<task_id>-testCaseWriter.json` and fix any errors until it passes.
-- Include graph query IDs in `evidence_refs`.
+Write + validate `docs/workflow/handoffs/<task_id>-testCaseWriter.json` per [`agent-instructions.md`](../../docs/workflow/agent-instructions.md) §4. TestCaseWriter-specific: `files_to_modify` MUST strictly adhere to the planner's `scope_contract`.
 
 TEST_CASES_READY: true
 

@@ -101,9 +101,7 @@ What was validated and why.
 - Notes on status updates
 
 ### Handoff
-- You MUST create `docs/workflow/handoffs/<task_id>-validator.json` matching `docs/workflow/stage-handoff.schema.json`.
-- You MUST run `yarn agent:guardrails:validate-handoff docs/workflow/handoffs/<task_id>-validator.json` and fix any errors until it passes.
-- Include graph query IDs in `evidence_refs`.
+Write + validate `docs/workflow/handoffs/<task_id>-validator.json` per [`agent-instructions.md`](../../docs/workflow/agent-instructions.md) §4.
 
 VALIDATION_PASS: true/false
 

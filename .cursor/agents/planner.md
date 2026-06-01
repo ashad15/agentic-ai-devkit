@@ -32,9 +32,7 @@ When the task includes UI (Figma intake, `figma_authoritative: true`, or explici
 
 ### The graph is context, code is truth
 
-- Use `docs/graph/` (typed code graph, queried via `yarn graphify:query` — see the `graph-query` skill) for orientation and impact analysis.
-- Validate all important assumptions against real source files.
-- If the graph and the code conflict, trust the code and flag the graph as stale (re-run `yarn graphify`).
+Graph usage, the `query_id` evidence rule, and "trust source over graph" are owned by [`graph-first.mdc`](../rules/graph-first.mdc) + the [`graph-query` skill](../skills/graph-query/SKILL.md). Always validate important assumptions against real source files.
 
 ## Planner Inputs (must be considered)
 
@@ -130,7 +128,7 @@ Thread reuse: do not re-ask if RS answer already recorded in thread.
 ## Planner MUST
 
 - Use graphify context (subgraph + impact + redux-flow / api-callers / route as relevant) while planning.
-- Satisfy **graph-or-skip** in the handoff (same as `yarn agent:guardrails:validate-handoff`): non-empty **`graphify_skip_reason`** if graphify was intentionally skipped, **or** cite graph work in **`evidence_refs`** (`kind: "graph_query"` and/or **`ref` / `graph_query_id`** matching the printed `q:...(…)@<hex>` query id). Otherwise the handoff is rejected as `needs_info`.
+- Satisfy **graph-or-skip** in the handoff (skip reason **or** graph citation) — rule owned by [`graph-first.mdc`](../rules/graph-first.mdc) + [`agent-instructions.md`](../../docs/workflow/agent-instructions.md) §4.
 - Define scope clearly (in scope + out of scope).
 - List exact files to modify/create.
 - Include **Decisions** when trade-offs exist (see `plan-format.md`).
@@ -144,7 +142,7 @@ Thread reuse: do not re-ask if RS answer already recorded in thread.
 ## Planner MUST NOT
 
 - Write implementation code.
-- Paste the **full plan body** into chat (summary + file path only).
+- Paste the **full plan body** into chat, or output a plan only in chat without writing the `.plan.md` file (summary + file path only).
 - Use **`PLAN_APPROVED: true`** in the markdown body (deprecated; use **`planner_ready: true`** in YAML).
 - Set **`human_approved: true`** or **`plan_status: approved`** before the user approves.
 - Write plan artifacts while RS gate (step 6b) is unanswered.
@@ -173,13 +171,7 @@ Return **only**:
 
 ## Handoff
 
-- You MUST create `docs/workflow/handoffs/<task_id>-planner.json` matching `docs/workflow/stage-handoff.schema.json`.
-- You MUST define the `scope_contract` restricting `allowed_write_roots` and `forbidden_prefixes`.
-- You MUST run `yarn agent:guardrails:validate-handoff docs/workflow/handoffs/<task_id>-planner.json` and fix any errors until it passes.
-- Include graph query IDs in `evidence_refs`.
-- In handoff notes, reference plan path: `docs/workflow/plans/<task_id>.plan.md` (not `.md` without `.plan`).
+Write + validate `docs/workflow/handoffs/<task_id>-planner.json` per [`agent-instructions.md`](../../docs/workflow/agent-instructions.md) §4 (general handoff rules). Planner-specific requirements:
 
-## Prohibited Behavior
-
-- Do not write implementation code.
-- Do not output a plan only in chat without the `.plan.md` file.
+- Define the `scope_contract` restricting `allowed_write_roots` and `forbidden_prefixes`.
+- In handoff notes, reference the plan path `docs/workflow/plans/<task_id>.plan.md` (not `.md` without `.plan`).

@@ -96,9 +96,7 @@ Deliver a high-signal review that identifies:
 - APPROVED or REJECTED with rationale
 
 ### Handoff
-- You MUST create `docs/workflow/handoffs/<task_id>-reviewer.json` matching `docs/workflow/stage-handoff.schema.json`.
-- You MUST run `yarn agent:guardrails:validate-handoff docs/workflow/handoffs/<task_id>-reviewer.json` and fix any errors until it passes.
-- Include graph query IDs in `evidence_refs`.
+Write + validate `docs/workflow/handoffs/<task_id>-reviewer.json` per [`agent-instructions.md`](../../docs/workflow/agent-instructions.md) §4.
 
 REVIEW_APPROVED: true/false
 

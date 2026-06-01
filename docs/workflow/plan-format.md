@@ -138,21 +138,7 @@ After approval, set `human_approved: true` and `plan_status: approved`, then run
 
 ## Planner behavior (MUST / MUST NOT)
 
-### MUST
-
-- Write the plan **only** to `docs/workflow/plans/<task_id>.plan.md` (not chat-only).
-- Open the file in the editor when possible: `cursor -g -r docs/workflow/plans/<task_id>.plan.md`
-- When ≥2 valid approaches exist, add **`decisions`** with `selected: null` and set `plan_status: awaiting_decisions`.
-- Use the **`AskQuestion`** tool for blocking forks (≤3 questions) **before** locking a single approach in **Approach**.
-- Keep chat output ≤15 lines: path, status, decision count, link to open file — **not** the full plan body.
-- Set `planner_ready: true` in frontmatter (not `PLAN_APPROVED` in body).
-
-### MUST NOT
-
-- Paste the full plan into chat (user pasted “pathetic” wall-of-text is this failure mode).
-- Set `human_approved: true` or `plan_status: approved` before the user approves.
-- Use `PLAN_APPROVED: true` in the body (deprecated — confuses human vs machine gate).
-- Pre-select all decisions when trade-offs matter; mark `recommended: true` on one option only.
+Planner behavior is owned by [`.cursor/agents/planner.md`](../../.cursor/agents/planner.md) ("Planner MUST" / "Planner MUST NOT"). This file owns only the **format** above. Format-specific reminder: when trade-offs exist, mark `recommended: true` on **one** option only (never pre-select all decisions).
 
 ---
 

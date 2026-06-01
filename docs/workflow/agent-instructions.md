@@ -2,7 +2,24 @@
 
 This file is the **single workflow contract** for agent pipeline work. It defines **instruction precedence**, **scope contracts**, **fresh-conversation policy**, and **executable guardrails**.
 
-The **`/t`** slash command (`.cursor/commands/t.md`) is the **orchestrator** for the full staged pipeline and must enforce stage order, gates, and handoff artifacts. When you run **`/t`**, that command sits at the **top** of the precedence stack below. **STEP 0a-F** of `/t` runs **Figma Priority 1** deep intake (see [figma-design-spec-loader](../../.cursor/skills/figma-design-spec-loader/SKILL.md)) before other product intake when any Figma URL exists; **STEP 0a-S** runs **Google Sheets** tier-capped intake when any sheet URL exists (see [google-sheet-context-loader](../../.cursor/skills/google-sheet-context-loader/SKILL.md)); **STEP 0a** may **auto-run depth-1 intake** for Jira/Notion/Figma/Sheet URLs (see `t.md`); graph evidence rules in STEP 0b are unchanged.
+The **`/t`** slash command (`.cursor/commands/t.md`) is the **orchestrator**: it enforces stage order, gates, and handoff artifacts, and owns the intake steps (STEP 0a) and graph checks (STEP 0b). When you run **`/t`**, that command sits at the **top** of the precedence stack below.
+
+---
+
+## 0. Where each rule lives (source of truth)
+
+Every cross-cutting rule has **one** home. Read the owner; everywhere else only points here. Do not re-document a rule outside its home.
+
+| Topic | Source of truth |
+|-------|-----------------|
+| Stage order, stage gates, STOP conditions, retry limits, intake order (STEP 0a) | [`.cursor/commands/t.md`](../../.cursor/commands/t.md) |
+| Instruction precedence, scope contract, handoff + `yarn agent:guardrails:validate-handoff`, fresh-conversation | **This file** (§1-§4) |
+| Plan file shape — frontmatter, body order, Continue / Build gate | [`plan-format.md`](plan-format.md) |
+| Graph usage, `query_id` evidence, graphify-skip rule, "code is truth" | [`.cursor/rules/graph-first.mdc`](../../.cursor/rules/graph-first.mdc) + [`graph-query` skill](../../.cursor/skills/graph-query/SKILL.md) |
+| Dynamic paths, MCP setup, intake-skill → artifact map | [`AGENTS.md`](../../AGENTS.md) |
+| Code patterns (Redux, axios, routing, naming) | [`.cursor/rules/general-conventions.mdc`](../../.cursor/rules/general-conventions.mdc) |
+| "Visual parity = logic parity" principle | [`.cursor/agents/planner.md`](../../.cursor/agents/planner.md) |
+| Per-stage role behavior + verdict flags | [`.cursor/agents/<role>.md`](../../.cursor/agents/) |
 
 ---
 

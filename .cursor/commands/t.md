@@ -85,9 +85,7 @@ Apply **before** the graph checks below. **Read-only**; follow [docs/workflow/in
 - Design system and coding conventions
 
 ### Evidence rule (non-negotiable):
-- Every graph query prints a `query_id` on stderr (e.g. `q:impact(file:src/components/<feature>/SomeFile.jsx,3)@c962f1d0`).
-- Record every `query_id` you actually used in this stage's `evidence_refs` (typically in `ref` and/or `graph_query_id`, often with `kind: "graph_query"`).
-- **Planner / Implementer / Reviewer** handoffs must satisfy the **graph-or-skip** bar enforced by `yarn agent:guardrails:validate-handoff`: either a non-empty **`graphify_skip_reason`** when graphify was intentionally skipped (per `AGENTS.md` / `graph-first.mdc`), **or** graph evidence in **`evidence_refs`** (`kind: "graph_query"` and/or **`ref` / `graph_query_id`** matching the printed `q:...(…)@<hex>` query id pattern). If neither is present, reject as **`needs_info`** / non-compliant.
+- Record every `query_id` you used in this stage's `evidence_refs`. The full **graph-or-skip** bar (skip reason **or** graph citation, enforced by `yarn agent:guardrails:validate-handoff`) is owned by [`graph-first.mdc`](../rules/graph-first.mdc) and [`agent-instructions.md`](../../docs/workflow/agent-instructions.md) §1/§4. Planner / Implementer / Reviewer handoffs that satisfy neither are rejected as **`needs_info`** / non-compliant.
 
 ### Gate:
 - If `docs/graph/` is missing -> `STOP (NON-COMPLIANT)`; run `yarn graphify` first.
