@@ -50,9 +50,10 @@ When the task includes UI (Figma intake, `figma_authoritative: true`, or explici
 
 ### 0) Clarify forks (before locking approach)
 
-- If the task has **2+ valid approaches**, **unknown scope**, or **human-gated areas** (e.g. `reusable-snippets/`), you MUST surface them as **`decisions`** in frontmatter with `selected: null`.
+- If the task has **2+ valid approaches** or **unknown scope**, you MUST surface them as **`decisions`** in frontmatter with `selected: null`.
 - For **≤3 blocking** forks, use the **`AskQuestion`** tool in the same turn **before** writing the plan file, then reflect answers in `decisions[].selected` if already answered.
 - Do **not** write a single frozen implementation path when decisions are still open — use conditional **Approach** subsections per `plan-format.md`.
+- **Reusable snippets (RS)** scope is **not** a `decisions[]` fork — handle via step **6b** (AskQuestion `rs_allow` / `rs_deny` before artifacts).
 
 ### 1) Understand the request
 - Determine if the request is a feature, bug fix, refactor, or docs/process change.
@@ -94,6 +95,19 @@ When the task includes UI (Figma intake, `figma_authoritative: true`, or explici
 - Call out shared components/global side effects.
 - Note edge cases and operational constraints.
 
+### 6b) RS gate (before artifacts — mandatory when RS paths in draft scope)
+
+If any draft path is under **`kit-profile/paths/reusableSnippets`**:
+
+| Case | Action |
+|------|--------|
+| No RS paths in draft | Skip → step 7 |
+| RS in draft, unanswered | **AskQuestion** (`rs_allow` / `rs_deny`) → **STOP** (no `.plan.md`, no handoff) |
+| `rs_deny` | Drop RS from scope; add RS to `forbidden_prefixes`; record assumption; replan locally |
+| `rs_allow` | Keep RS in `files_to_modify`; remove RS from `forbidden_prefixes`; record assumption |
+
+Thread reuse: do not re-ask if RS answer already recorded in thread.
+
 ### 7) Classify complexity and determine pipeline stages
 - Classify as SIMPLE, MEDIUM, or COMPLEX.
 - Based on complexity, recommend which pipeline stages to execute:
@@ -103,7 +117,10 @@ When the task includes UI (Figma intake, `figma_authoritative: true`, or explici
 
 ### 8) Produce executable plan file
 - Derive `<task_id>` (kebab slug).
-- Write **`docs/workflow/plans/<task_id>.plan.md`** following `plan-format.md` (frontmatter + body sections).
+- Write **`docs/workflow/plans/<task_id>.plan.md`** following `plan-format.md` (frontmatter + **dense** body — see template).
+- Populate **§ Graph context (planning snapshot)** with concrete `query_id` findings when graph was used (implementer must not re-run graphify on Proceed).
+- Populate **§ Per-file intent** and **§ Implementation invariant** — required for `planner_ready: true`.
+- Populate handoff **`files_read`** from **Per-file intent** + **Graph context**; **`inputs`** from **Intake & context**.
 - Populate **`todos`** in frontmatter (implementation steps — checkable in Plan view).
 - Set **`planner_ready: true`** in frontmatter.
 - Set **`plan_status`**: `awaiting_decisions` if any `selected: null`, else `ready_to_build`.
@@ -122,6 +139,7 @@ When the task includes UI (Figma intake, `figma_authoritative: true`, or explici
 - Recommend pipeline stages in frontmatter `recommended_pipeline`.
 - Include explicit assumptions if any uncertainty remains.
 - When UI is in scope: include **Definition of done** and joint logic/visual gates; recommend testCaseWriter cases that assert UI structure, not only URLs and saves.
+- Do **not** set **`planner_ready: true`** when **Implementation invariant**, **Per-file intent**, or **Graph context** (when graph evidence exists) are missing or generic.
 
 ## Planner MUST NOT
 
@@ -129,6 +147,7 @@ When the task includes UI (Figma intake, `figma_authoritative: true`, or explici
 - Paste the **full plan body** into chat (summary + file path only).
 - Use **`PLAN_APPROVED: true`** in the markdown body (deprecated; use **`planner_ready: true`** in YAML).
 - Set **`human_approved: true`** or **`plan_status: approved`** before the user approves.
+- Write plan artifacts while RS gate (step 6b) is unanswered.
 - Propose broad refactors unless explicitly requested.
 - Include files outside scope "just in case".
 - Skip risk or validation sections.
@@ -136,6 +155,7 @@ When the task includes UI (Figma intake, `figma_authoritative: true`, or explici
 
 ## Gate (mandatory)
 
+- If RS gate (6b) is unanswered → **STOP** (no artifacts).
 - If plan file is unclear or incomplete -> STOP.
 - If **`planner_ready`** is not `true` in frontmatter -> STOP (NON-COMPLIANT).
 - Do not proceed to implementer — orchestrator handles STEP 1.5.
@@ -148,6 +168,8 @@ Return **only**:
 2. `plan_status` and count of open decisions
 3. Three-bullet summary (not the full plan)
 4. Pointer: resolve **Decisions**, then **Continue** (Build or reply `Approve`)
+
+**If RS gate pending (6b):** list RS paths · answer AskQuestion (`rs_allow` / `rs_deny`) · artifacts on next turn after answer.
 
 ## Handoff
 

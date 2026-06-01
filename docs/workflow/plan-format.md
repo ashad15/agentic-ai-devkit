@@ -4,6 +4,8 @@ Plans for the agent pipeline use **Cursor Plan Mode conventions**: a workspace `
 
 Plain markdown dumps in chat or monolithic “already approved” plans are **non-compliant**.
 
+**`.plan.md` is the dense execution spec** — all planning context (graph snapshot, per-file intent, data flow, intake AC). Chat stays short. Implementer reads `.plan.md` + `-planner.json` only (not `plan-brief.md`).
+
 ---
 
 ## File location and naming
@@ -61,14 +63,57 @@ todos:
 ## Markdown body structure (required order)
 
 1. **## Decisions** — For each `decisions[]` entry, render the prompt and options as a checklist. User marks choice by setting `selected` in frontmatter **or** checking one box and noting the `id` in chat.
-2. **## Summary** — Short restatement (≤8 bullets). No full implementation dump.
-3. **## Scope** — In / out of scope.
-4. **## Approach** — **Only the chosen path** after decisions are resolved. If still `awaiting_decisions`, give **conditional** subsections (“If audit_only…”, “If full_verify…”).
-5. **## Files** — Tables or lists: modify / create (or `None`).
-6. **## Implementation todos** — Mirror frontmatter `todos`; optional extra detail per step.
-7. **## Validation** — Checklist for validator / QA.
-8. **## Risks & assumptions**
-9. **## Continue** — Fixed CTA block (see below).
+2. **## Implementation invariant** — One paragraph: “Done means …”
+3. **## Summary** — Task restatement, key AC, constraints (no arbitrary bullet cap when needed for density).
+4. **## Scope** — In / out of scope; **Scope gaps** subsection when ticket/intake items are explicitly out of scope.
+5. **## Graph context (planning snapshot)** — Required when graph was used; see template below. Implementer uses this only — no `yarn graphify:query` on Proceed unless **Stale graph flag: true**.
+6. **## Intake & context** — Artifact paths + key AC / Figma frame IDs / sheet P1 references.
+7. **## Approach** — **Only the chosen path** after decisions are resolved. If still `awaiting_decisions`, give **conditional** subsections (“If audit_only…”, “If full_verify…”).
+8. **## Per-file intent** — Table: Path | Action | Change | Pattern to follow | Edge cases.
+9. **## Files** — Tables or lists: modify / create; **RS** column when RS gate ran; must match handoff `files_to_modify`.
+10. **## Data flow** — User → component → dispatch → API → reducer → UI.
+11. **## Optional enhancements** — Out of scope; not in `files_to_modify`.
+12. **## Implementation todos** — Mirror frontmatter `todos`; optional extra detail per step.
+13. **## Validation** — Checklist tied to AC / Figma / sheet P1.
+14. **## Risks & assumptions**
+15. **## Continue** — Fixed CTA block (see below).
+
+---
+
+## Graph context template (when graph used)
+
+```markdown
+## Graph context (planning snapshot)
+
+> Re-read source files if behavior is unclear — do not re-run graphify.
+
+| query_id | Query | Findings |
+|----------|-------|----------|
+| `q:subgraph(feature)@…` | subgraph | …concrete files, nodes… |
+
+**Impact notes:** … · **Blast radius:** … · **Stale graph flag:** false
+```
+
+Empty graph + grep fallback → document both. Skipped graphify → `Graphify skipped — <reason>`.
+
+---
+
+## RS gate (reusable snippets)
+
+When draft scope includes **`kit-profile/paths/reusableSnippets`** paths → [planner.md step 6b](../../.cursor/agents/planner.md). Files table: mark approved RS rows `RS: yes`.
+
+---
+
+## Dense plan quality bar
+
+Do **not** set `planner_ready: true` when:
+
+- **Implementation invariant** missing or generic
+- **Per-file intent** lacks **Change** + **Pattern to follow**
+- **Graph context** empty but handoff has graph `evidence_refs`
+- **Approach** is generic with no per-file detail
+
+Handoff **`files_read`** = every source file in **Per-file intent** + **Graph context**.
 
 ---
 

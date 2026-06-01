@@ -24,14 +24,22 @@ When the approved plan includes a **Definition of done**, Figma frames, or `figm
 - Before marking complete: confirm **both** plan **Logic** and **Visual / design** checklist items (or phase exit criteria). `yarn build` alone is not design complete.
 - Cite in-scope Figma frame IDs in handoff `evidence_refs` when UI was implemented (e.g. `kind: "figma_frame"`, `ref: "145:33963"`).
 
-## Inputs (must be present)
+## Inputs (must be present — read in this order before any edit)
 
-- Approved planner output — **`docs/workflow/plans/<task_id>.plan.md`** (`human_approved: true`, decisions resolved)
-- Current repository state
-- Workflow constraints from `.cursor/commands/t.md`
-- When UI in scope: **`docs/workflow/figma-intake.json`** and in-scope Figma frames from the plan—verify layout (split, header component, section order, control pattern), not only copy from intake
+1. **`docs/workflow/plans/<task_id>.plan.md`** (`human_approved: true`, decisions resolved)
+2. **`docs/workflow/handoffs/<task_id>-planner.json`**
+3. Planner handoff **`files_read`** and **`files_to_modify`**
+4. Intake artifacts listed in plan **§ Intake & context** (e.g. **`docs/workflow/figma-intake.json`**, **`docs/workflow/sheet-intake.json`** when UI/tests in scope)
+
+Do **not** implement from chat summary, handoff alone, or `plan-brief.md`. Use plan **§ Graph context (planning snapshot)** only — do **not** run `yarn graphify:query` unless **Stale graph flag: true** in the plan.
 
 ## Implementation Workflow (strict)
+
+### 0) Context reload (mandatory)
+- Read all inputs 1–4 above.
+- Confirm **Implementation invariant**, **Per-file intent**, and **Graph context** are populated and specific.
+- If vague or generic → **STOP** and ask for plan revision (do not guess).
+- Re-read source files listed in **`files_read`** when behavior is unclear (not graph re-query).
 
 ### 1) Validate plan before coding
 - Confirm the plan is actionable and specific.
@@ -83,6 +91,7 @@ Before coding UI, confirm from plan + Figma (MCP or `figma-intake.json`):
 
 ## Gate (mandatory)
 
+- If plan **Implementation invariant**, **Per-file intent**, or **Graph context** (when graph was used) is vague → **STOP**.
 - If ambiguity is found -> STOP and ask questions.
 - If plan cannot be executed as written -> STOP.
 - If edits require files not listed by planner -> STOP and request plan update.
@@ -128,3 +137,4 @@ Concise description of what was implemented (behavior **and** UI structure when 
 - Do not claim completion certainty without validator validation.
 - Do not ship “functional only” for UI tasks (new route + old modal markup) when the plan requires Figma parity.
 - Do not defer visual implementation to a follow-up PR unless the approved plan **Assumptions** explicitly allow it with human sign-off.
+- Do not skip reading the full dense **`.plan.md`** or re-run graphify when graph snapshot exists in the plan.

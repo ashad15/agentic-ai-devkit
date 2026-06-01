@@ -35,7 +35,7 @@ Each stage handoff **must** list **`files_to_modify`** and **`forbidden_actions`
 
 - An implementer (or tool run) proposes edits **outside** `files_to_modify` without an updated planner-approved scope.
 - **Overlapping contradictory writes** to the same file from parallel steps without a merge plan (serialize or split).
-- **`src/reusable-snippets/`** appears in the edit set unless the task explicitly allows it **and** human approval is recorded in the handoff **`assumptions`** (human-gated area per project rules).
+- **`src/reusable-snippets/`** (or path from **`kit-profile/paths/reusableSnippets`**) appears in the edit set unless human approval is recorded in handoff **`assumptions`**. Approval via planner **RS pre-gate** ([`.cursor/agents/planner.md`](../../.cursor/agents/planner.md) step **6b**, [`plan-format.md`](plan-format.md)).
 
 The orchestrator must **not** treat out-of-scope edits as valid pipeline output; return **Workflow Non-Compliance** per `t.md`.
 

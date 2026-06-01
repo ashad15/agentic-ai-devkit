@@ -138,6 +138,8 @@ The planner will output:
 6. **STOP** — go to STEP 1.5. Do **not** run STEP 2 in the same turn.
 7. **Non-compliant:** plain `<task_id>.md` without `.plan` extension; full plan pasted in chat; `human_approved: true` before user approves; legacy body line `PLAN_APPROVED: true` without `planner_ready` in frontmatter.
 
+**RS pre-gate (planner step 6b):** If draft scope includes **`kit-profile/paths/reusableSnippets`**, planner must **AskQuestion** (`rs_allow` / `rs_deny`) and **STOP before writing artifacts** until answered. See `.cursor/agents/planner.md` step 6b.
+
 ### Stage-skip logic (driven by planner):
 - If planner recommends `IMPLEMENT -> REVIEW` (for SIMPLE tasks): skip testCaseWriter + validator stages entirely
 - If planner recommends full pipeline: execute all stages
@@ -170,6 +172,14 @@ If they ask for changes, update the `.plan.md` and ask again.
 Before starting this stage:
 - Read `.cursor/agents/implementer.md` and apply its instructions.
 - If `.cursor/agents/implementer.md` is not read first, **STOP (NON-COMPLIANT)**.
+
+**Implementer mandatory reads (before any code edit):**
+1. `docs/workflow/plans/<task_id>.plan.md` (dense spec — full file)
+2. `docs/workflow/handoffs/<task_id>-planner.json`
+3. Planner **`files_read`** + **`files_to_modify`**
+4. Intake artifacts from plan **§ Intake & context**
+
+Use plan **§ Graph context** only — no `yarn graphify:query` unless **Stale graph flag: true**.
 
 **If planner recommended full pipeline:**
 - Also read `.cursor/agents/testCaseWriter.md` and apply its instructions.
@@ -263,6 +273,19 @@ If any mandatory rule is violated, return ONLY:
 ---
 
 ## FINAL RESPONSE FORMAT
+
+After planner **RS gate pending** (step 6b — no artifacts yet), return:
+
+### Workflow Summary
+| Stage | Status | Notes |
+| Context | Completed | … |
+| Planner | **RS gate pending** | Answer AskQuestion |
+| Plan review | Pending | … |
+
+### Next step
+Answer **`rs_allow`** or **`rs_deny`** for reusable-snippets scope; planner writes artifacts on next turn.
+
+---
 
 After STEP 1.5 (plan only, waiting for user), return:
 
