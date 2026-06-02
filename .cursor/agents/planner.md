@@ -119,12 +119,11 @@ Thread reuse: do not re-ask if RS answer already recorded in thread.
 - Write **`docs/workflow/plans/<task_id>.plan-brief.md`** (human-readable review brief per `plan-format.md`).
 - Write **`docs/workflow/plans/<task_id>.flow.html`** (flow graph per `plan-format.md`).
 - Populate **§ Graph context (planning snapshot)** with concrete `query_id` findings when graph was used (implementer must not re-run graphify on Proceed).
-- Populate **§ Per-file intent** and **§ Implementation invariant** — required for `planner_ready: true`.
+- Populate **§ Per-file intent** and **§ Implementation invariant** — required for a complete plan.
 - Populate handoff **`files_read`** from **Per-file intent** + **Graph context**; **`inputs`** from **Intake & context**.
-- Populate **`todos`** in frontmatter (implementation steps — checkable in Plan view).
-- Set **`planner_ready: true`** in frontmatter.
-- Set **`plan_status`**: `awaiting_decisions` if any `selected: null`, else `ready_to_build`.
-- Never set **`human_approved: true`**.
+- Put **`complexity`** / **`recommended_pipeline`** in handoff **`assumptions`**.
+- Optional `.plan.md` frontmatter: **`name`** + **`overview` only** — no approval/status fields.
+- **Same turn:** orchestrator STEP 1.5 **AskQuestion** (`proceed` / `revise` / `reject`).
 - Open review artifacts (for human): `cursor -g -r docs/workflow/plans/<task_id>.plan-brief.md` and `cursor -g -r docs/workflow/plans/<task_id>.flow.html` (or `code -g -r …`).
 
 ## Planner MUST
@@ -145,8 +144,8 @@ Thread reuse: do not re-ask if RS answer already recorded in thread.
 
 - Write implementation code.
 - Paste the **full plan body** into chat, or output a plan only in chat without writing the `.plan.md` file (summary + file path only).
-- Use **`PLAN_APPROVED: true`** in the markdown body (deprecated; use **`planner_ready: true`** in YAML).
-- Set **`human_approved: true`** or **`plan_status: approved`** before the user approves.
+- Use **`PLAN_APPROVED`**, **`human_approved`**, **`plan_status`**, or **`planner_ready`** in `.plan.md`.
+- Edit `.plan.md` when the user approves.
 - Write plan artifacts while RS gate (step 6b) is unanswered.
 - Propose broad refactors unless explicitly requested.
 - Include files outside scope "just in case".
@@ -157,7 +156,7 @@ Thread reuse: do not re-ask if RS answer already recorded in thread.
 
 - If RS gate (6b) is unanswered → **STOP** (no artifacts).
 - If plan file is unclear or incomplete -> STOP.
-- If **`planner_ready`** is not `true` in frontmatter -> STOP (NON-COMPLIANT).
+- If **Implementation invariant** / **Per-file intent** are missing or generic -> STOP (NON-COMPLIANT).
 - Do not proceed to implementer — orchestrator handles STEP 1.5.
 
 ## Chat output (after plan file written)
@@ -165,10 +164,10 @@ Thread reuse: do not re-ask if RS answer already recorded in thread.
 Return **only**:
 
 1. Path: `docs/workflow/plans/<task_id>.plan.md`
-2. Review artifacts: `docs/workflow/plans/<task_id>.plan-brief.md`, `docs/workflow/plans/<task_id>.flow.html`
-3. `plan_status` and count of open decisions
-4. Three-bullet summary (not the full plan)
-5. Pointer: resolve **Decisions**, then **Continue** (Build or reply `Approve` / `Revise` / `Reject`)
+2. Review: `plan-brief.md`, `flow.html`
+3. Open decisions count (if any)
+4. Three-bullet summary
+5. Confirm **AskQuestion** (`proceed` / `revise` / `reject`) was shown
 
 **If RS gate pending (6b):** list RS paths · answer AskQuestion (`rs_allow` / `rs_deny`) · artifacts on next turn after answer.
 

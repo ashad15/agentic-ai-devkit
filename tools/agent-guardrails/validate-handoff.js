@@ -3,6 +3,7 @@
 
 import fs from "node:fs";
 import path from "node:path";
+import { execSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { loadConsumerProfile } from "../kit/loadConsumerProfile.cjs";
 
@@ -185,6 +186,58 @@ function validateDriftAndPrecedence(handoff, history, errors) {
   }
 }
 
+/**
+ * Text added in the working tree vs HEAD (staged + unstaged). Untracked new files = full content.
+ * Returns "" when git is unavailable or the file has no detectable diff — skip handleException check.
+ */
+function getGitAddedText(repoRoot, file) {
+  const full = path.resolve(repoRoot, file);
+  let diff = "";
+  try {
+    diff = execSync(`git diff -U0 HEAD -- ${file}`, {
+      cwd: repoRoot,
+      encoding: "utf8",
+      stdio: ["pipe", "pipe", "pipe"],
+    }).trim();
+  } catch {
+    /* not a git repo or git missing */
+  }
+
+  if (diff) {
+    return diff
+      .split("\n")
+      .filter((line) => line.startsWith("+") && !line.startsWith("+++"))
+      .map((line) => line.slice(1))
+      .join("\n");
+  }
+
+  try {
+    const status = execSync(`git status --porcelain -- ${file}`, {
+      cwd: repoRoot,
+      encoding: "utf8",
+      stdio: ["pipe", "pipe", "pipe"],
+    }).trim();
+    if (status.startsWith("??") && fs.existsSync(full)) {
+      return fs.readFileSync(full, "utf8");
+    }
+  } catch {
+    /* ignore */
+  }
+
+  return "";
+}
+
+/** New agent code: try + _axios API + catch, but catch does not call handleException. */
+function newCodeHasApiTryCatchWithoutHandleException(addedText) {
+  if (!addedText.trim()) return false;
+  const hasTryWithApi =
+    /\btry\s*\{[\s\S]*?(_axios\.|await\s+_axios\b)/m.test(addedText) ||
+    (/\btry\s*\{/.test(addedText) && /\b_axios\.(get|post|put|patch|delete)\b/.test(addedText));
+  const hasCatch = /\bcatch\s*\(/.test(addedText);
+  const hasHandleException = /\bhandleException\s*\(/.test(addedText);
+  return hasTryWithApi && hasCatch && !hasHandleException;
+}
+
 function validatePerFileGuards(handoff, errors) {
   let axiosHelperPath = "kit-profile/paths/axiosHelper";
   try {
@@ -207,8 +260,15 @@ function validatePerFileGuards(handoff, errors) {
       }
     }
 
-    if (/\bcatch\s*\(/.test(content) && !/\bhandleException\s*\(/.test(content)) {
-      addErr(errors, `catch block without handleException in ${file}`);
+    // handleException: only on NEW code with try + _axios API + catch (not legacy catches in touched files)
+    if (handoff.stage_id === "implementer") {
+      const addedText = getGitAddedText(ROOT, file);
+      if (addedText && newCodeHasApiTryCatchWithoutHandleException(addedText)) {
+        addErr(
+          errors,
+          `New try/catch around _axios in ${file} must call handleException in the catch block (added lines only)`
+        );
+      }
     }
 
     if (/import\s+(?:[\w{},\s]+from\s+)?['"]react-router-dom['"]/.test(content)) {

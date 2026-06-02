@@ -4,44 +4,35 @@
 
 ## What will change
 
-- <User-visible/behavior change 1>
-- <Change 2>
+- <Change 1>
 
 ## Files to modify
 
 - `<path>`
-- `<path>`
 
 ## Blast radius / impact
 
-- **Routes / navigation**: <where>
-- **State / reducers**: <where>
-- **Key components**: <where>
-- **API calls**: <where>
+- **Routes / navigation**: …
+- **State / reducers**: …
 
 ## Risks & mitigations
 
 | Risk | Mitigation |
 |------|------------|
-| <risk> | <mitigation> |
+| … | … |
 
 ## Suggested review points
 
-- <What to verify visually/behaviorally>
-- <Edge case to check>
+- …
 
-## Optional suggestions (not in scope unless approved)
+## Revise focus options
 
-- <Suggestion>
-
-## Review choices
-
-Reply with one of:
-
-- **Proceed** — approve and build as-is
-- **Revise** — request updates (see Reviewer notes)
-- **Reject** — stop
+| id | Label |
+|----|--------|
+| `example_narrow_scope` | … |
 
 ## Reviewer notes (editable)
 
-<Type feedback here. Be specific about what’s wrong / what should change.>
+<Type feedback for **Revise**.>
+
+> Dense spec: `docs/workflow/plans/<task_id>.plan.md`

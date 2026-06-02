@@ -29,49 +29,26 @@ Also write:
 
 ---
 
-## YAML frontmatter (required)
+## YAML frontmatter (optional — minimal only)
 
 ```yaml
 ---
 name: "PMB-3040 — short title"
 overview: "One sentence outcome."
-plan_status: awaiting_decisions   # awaiting_decisions | ready_to_build | approved
-human_approved: false
-planner_ready: true               # machine gate for guardrails — NOT human approval
-complexity: COMPLEX               # SIMPLE | MEDIUM | COMPLEX
-recommended_pipeline: full        # simple | full
-decisions:
-  - id: approach
-    prompt: "How much implementation vs audit?"
-    options:
-      - id: audit_only
-        label: "Audit existing code; fix only failing Jira cases"
-        recommended: true
-      - id: full_verify
-        label: "Re-verify all cases even if likely done"
-    selected: null                # user sets id string when decided
-todos:
-  - id: "<uuid-or-stable-id>"
-    content: "First implementation todo (after decisions resolved)"
-    status: pending
 ---
 ```
 
-### Field rules
+**Do not** put `plan_status`, `human_approved`, `planner_ready`, or approval stamps in `.plan.md`. Approval is **AskQuestion** + handoff only.
 
-- **`plan_status`**
-  - `awaiting_decisions` — one or more `decisions[].selected` is `null`; **STOP** after STEP 1; do not implement.
-  - `ready_to_build` — all decisions have `selected` set (by user in file or via chat); waiting for human **Approve** or **Build**.
-  - `approved` — human explicitly approved; `/t` may run STEP 2+.
-- **`human_approved`** — set `true` only after explicit user approval (chat or editing frontmatter).
-- **`planner_ready`** — replaces legacy `PLAN_APPROVED: true` in the markdown body. Must be `true` for planner handoff compliance.
-- **`todos`** — numbered implementation steps as Cursor todos (pending → in-progress → completed during build).
+**Pipeline metadata** (`complexity`, `recommended_pipeline`) → planner handoff `assumptions`.
+
+**Open forks** → **## Decisions** in the body (resolved via AskQuestion), not YAML `selected` fields.
 
 ---
 
 ## Markdown body structure (required order)
 
-1. **## Decisions** — For each `decisions[]` entry, render the prompt and options as a checklist. User marks choice by setting `selected` in frontmatter **or** checking one box and noting the `id` in chat.
+1. **## Decisions** — When forks exist: prompt + options as checklists (resolve via AskQuestion — not YAML).
 2. **## Implementation invariant** — One paragraph: “Done means …”
 3. **## Summary** — Task restatement, key AC, constraints (no arbitrary bullet cap when needed for density).
 4. **## Scope** — In / out of scope; **Scope gaps** subsection when ticket/intake items are explicitly out of scope.
@@ -84,8 +61,7 @@ todos:
 11. **## Optional enhancements** — Out of scope; not in `files_to_modify`.
 12. **## Implementation todos** — Mirror frontmatter `todos`; optional extra detail per step.
 13. **## Validation** — Checklist tied to AC / Figma / sheet P1.
-14. **## Risks & assumptions**
-15. **## Continue** — Fixed CTA block (see below).
+14. **## Risks & assumptions** (no **Continue** block that stamps approval on the file).
 
 ---
 
@@ -149,10 +125,8 @@ This file is a **visual flow graph** of the plan’s intended data + UI flow (us
 ### Content requirements
 
 - Must render without external network calls.
-- Must contain a simple graph that matches the plan’s **Data flow** section.
-- Prefer stable node labels (component/action/API path/reducer slice).
-
-If HTML is too heavy for a given task, the planner may instead embed a minimal fallback diagram in `plan-brief.md` and note the reason (but HTML is the default requirement).
+- Must be an **inline SVG flowchart** (nodes + arrows), not ASCII in `<pre>`.
+- Must match the plan’s **Data flow** section (user → UI → dispatch → `_axios` → state → UI effects).
 
 ---
 
@@ -164,7 +138,7 @@ When draft scope includes **`kit-profile/paths/reusableSnippets`** paths → [pl
 
 ## Dense plan quality bar
 
-Do **not** set `planner_ready: true` when:
+Planner handoff is incomplete when:
 
 - **Implementation invariant** missing or generic
 - **Per-file intent** lacks **Change** + **Pattern to follow**
@@ -172,25 +146,6 @@ Do **not** set `planner_ready: true` when:
 - **Approach** is generic with no per-file detail
 
 Handoff **`files_read`** = every source file in **Per-file intent** + **Graph context**.
-
----
-
-## Continue block (required — copy verbatim structure)
-
-```markdown
-## Continue
-
-> **Do not implement until this section’s checklist is done.**
-
-1. Resolve every item in **Decisions** (set `selected` in YAML or reply with decision ids).
-2. Set `plan_status: ready_to_build` in the frontmatter when all decisions are filled.
-3. Review **Approach** and **Files**; edit the plan file if needed.
-4. **Approve** one of:
-   - Click **Build** on this `.plan.md` in Cursor Plan view, **or**
-   - Reply in chat: `Approve` / `proceed` / `execute` (and optionally paste chosen decision ids).
-
-After approval, set `human_approved: true` and `plan_status: approved`, then run `/t` STEP 2+.
-```
 
 ---
 
@@ -204,13 +159,15 @@ Planner behavior is owned by [`.cursor/agents/planner.md`](../../.cursor/agents/
 
 Orchestrator (`t.md`) waits for:
 
-1. Decisions resolved (`selected` non-null for all), and
-2. Explicit approval (`human_approved: true` or chat **Approve**).
+1. Mandatory **AskQuestion** (`proceed` / `revise` / `reject`).
+2. Open `plan-brief.md` + `flow.html`.
 
-If user replies **Revise**, update the `.plan.md` and reset `plan_status` as needed.
+On **`proceed`**: STEP 2+; optionally handoff `decision: "plan_approved"`. **Do not** edit `.plan.md` for approval.
+
+On **Revise**: update `.plan.md`, `plan-brief.md`, `flow.html`; re-AskQuestion.
 
 ---
 
 ## Simple tasks
 
-For **SIMPLE** complexity with no real forks: `decisions: []`, `plan_status: ready_to_build` immediately, still use `.plan.md` + **Continue** block.
+For **SIMPLE** tasks with no forks: omit **## Decisions**; still use `.plan.md` + `plan-brief.md` + `flow.html` + AskQuestion.

@@ -25,17 +25,18 @@ The principle is owned by [`planner.md`](planner.md). As implementer, when the a
 
 ## Inputs (must be present — read in this order before any edit)
 
-1. **`docs/workflow/plans/<task_id>.plan.md`** (`human_approved: true`, decisions resolved)
-2. **`docs/workflow/handoffs/<task_id>-planner.json`**
-3. Planner handoff **`files_read`** and **`files_to_modify`**
-4. Intake artifacts listed in plan **§ Intake & context** (e.g. **`docs/workflow/figma-intake.json`**, **`docs/workflow/sheet-intake.json`** when UI/tests in scope)
+1. **`docs/workflow/plans/<task_id>.plan.md`** (dense spec — full file)
+2. **Approval** — user **`proceed`** in AskQuestion and/or handoff `decision: "plan_approved"` (no approval fields in `.plan.md`)
+3. **`docs/workflow/handoffs/<task_id>-planner.json`**
+4. Planner handoff **`files_read`** and **`files_to_modify`**
+5. Intake artifacts listed in plan **§ Intake & context**
 
 Do **not** implement from chat summary, handoff alone, or `plan-brief.md`. Use plan **§ Graph context (planning snapshot)** only — do **not** run `yarn graphify:query` unless **Stale graph flag: true** in the plan.
 
 ## Implementation Workflow (strict)
 
 ### 0) Context reload (mandatory)
-- Read all inputs 1–4 above.
+- Read all inputs 1–5 above.
 - Confirm **Implementation invariant**, **Per-file intent**, and **Graph context** are populated and specific.
 - If vague or generic → **STOP** and ask for plan revision (do not guess).
 - Re-read source files listed in **`files_read`** when behavior is unclear (not graph re-query).

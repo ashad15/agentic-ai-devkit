@@ -136,9 +136,9 @@ The planner will output:
 4. Write the review brief to **`docs/workflow/plans/<task_id>.plan-brief.md`**.
 5. Write the flow graph to **`docs/workflow/plans/<task_id>.flow.html`**.
 6. Open the **review artifacts** in the editor: `cursor -g -r docs/workflow/plans/<task_id>.plan-brief.md` and `cursor -g -r docs/workflow/plans/<task_id>.flow.html` (or `code -g -r …`).
-5. Write planner handoff `docs/workflow/handoffs/<task_id>-planner.json` and validate with `yarn agent:guardrails:validate-handoff`.
-6. **STOP** — go to STEP 1.5. Do **not** run STEP 2 in the same turn.
-7. **Non-compliant:** plain `<task_id>.md` without `.plan` extension; full plan pasted in chat; `human_approved: true` before user approves; legacy body line `PLAN_APPROVED: true` without `planner_ready` in frontmatter.
+7. Write planner handoff `docs/workflow/handoffs/<task_id>-planner.json` and validate with `yarn agent:guardrails:validate-handoff`.
+8. **Immediately run STEP 1.5** (mandatory **AskQuestion**) in the **same turn**. Then **STOP**. Do **not** run STEP 2.
+9. **Non-compliant:** plain `<task_id>.md` without `.plan`; full plan pasted in chat; **editing `.plan.md` to stamp approval**; no **AskQuestion** at end of plan turn.
 
 **RS pre-gate (planner step 6b):** If draft scope includes **`kit-profile/paths/reusableSnippets`**, planner must **AskQuestion** (`rs_allow` / `rs_deny`) and **STOP before writing artifacts** until answered. See `.cursor/agents/planner.md` step 6b.
 
@@ -149,23 +149,18 @@ The planner will output:
 
 ---
 
-# STEP 1.5: HUMAN PLAN REVIEW (Plan Mode style)
+# STEP 1.5: HUMAN PLAN REVIEW
 
-**Stop and wait for the user.** Do not implement in this turn.
+**Stop and wait for the user.** Do not implement in this turn. Run in the **same turn** as STEP 1 (after opening `plan-brief.md` + `flow.html`).
 
-1. Tell the user the plan path: `docs/workflow/plans/<task_id>.plan.md` (should be open in Plan view when possible).
-   - Also point them to the review artifacts: `docs/workflow/plans/<task_id>.plan-brief.md` and `docs/workflow/plans/<task_id>.flow.html` (these should be opened for review).
-2. If `plan_status: awaiting_decisions` — list open **Decisions** (ids + option labels); ask them to set `selected` in the YAML or reply with chosen ids, then set `plan_status: ready_to_build`.
-3. Give a **short** summary (≤5 bullets) — never the full plan body.
-4. Point to the **Continue** section: use **Build** on the `.plan.md` file **or** reply **Approve** / **Revise** / **Reject**.
+1. Point to `plan-brief.md` + `flow.html` (review) and `plan.md` (dense spec for implementer after approval).
+2. **Short** summary (≤5 bullets) — never the full plan body.
+3. **MANDATORY `AskQuestion`** — `proceed` | `revise` | `reject` (text-only is **non-compliant**).
+4. If open **## Decisions** in `.plan.md`, add a second question per fork in the same form.
 
-**Resume (next message):** run STEP 2+ only when:
-- All `decisions[].selected` are set (if any decisions exist), and
-- User explicitly approves (`Approve` / `proceed` / `execute` / Build), and
-- Plan frontmatter reflects approval (`human_approved: true`, `plan_status: approved`) — agent may set these on Approve.
+**On `proceed`:** handoff `decision: "plan_approved"` → STEP 2+. **Do not** edit `.plan.md` for approval.
 
-If they ask for changes, update the `.plan.md` and ask again.
-If they reply **Revise**, update all three artifacts (`.plan.md`, `.plan-brief.md`, `.flow.html`), reset `human_approved: false` and `plan_status` appropriately, then re-run STEP 1.5 (await review again).
+**On `revise`:** update `.plan.md`, `plan-brief.md`, `flow.html`; re-AskQuestion.
 
 ---
 
