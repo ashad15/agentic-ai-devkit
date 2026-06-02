@@ -122,6 +122,8 @@ Execute the planner stage for the given task using the **intake + graphify** con
 
 The planner will output:
 - An interactive plan file **`docs/workflow/plans/<task_id>.plan.md`** per [plan-format.md](../../docs/workflow/plan-format.md)
+- A human-readable review brief **`docs/workflow/plans/<task_id>.plan-brief.md`** per [plan-format.md](../../docs/workflow/plan-format.md)
+- A flow graph **`docs/workflow/plans/<task_id>.flow.html`** per [plan-format.md](../../docs/workflow/plan-format.md)
 - YAML frontmatter: `planner_ready: true` (machine gate — **not** human approval), `human_approved: false`, `plan_status`, `decisions`, `todos`
 - A complexity classification: `SIMPLE`, `MEDIUM`, or `COMPLEX`
 - **Decisions** (options + `selected: null` when forks exist) and a **Continue** section (Build / Approve gate)
@@ -131,7 +133,9 @@ The planner will output:
 1. Derive `<task_id>` from the TASK (short kebab slug).
 2. Read **`docs/workflow/plan-format.md`** and scaffold from **`docs/workflow/plans/_TEMPLATE.plan.md`** if helpful.
 3. Write the plan to **`docs/workflow/plans/<task_id>.plan.md`** (frontmatter + Decisions + Summary + Scope + Approach + Files + todos + Validation + Continue).
-4. Open it in the editor: `cursor -g -r docs/workflow/plans/<task_id>.plan.md` or `code -g -r docs/workflow/plans/<task_id>.plan.md`.
+4. Write the review brief to **`docs/workflow/plans/<task_id>.plan-brief.md`**.
+5. Write the flow graph to **`docs/workflow/plans/<task_id>.flow.html`**.
+6. Open the **review artifacts** in the editor: `cursor -g -r docs/workflow/plans/<task_id>.plan-brief.md` and `cursor -g -r docs/workflow/plans/<task_id>.flow.html` (or `code -g -r …`).
 5. Write planner handoff `docs/workflow/handoffs/<task_id>-planner.json` and validate with `yarn agent:guardrails:validate-handoff`.
 6. **STOP** — go to STEP 1.5. Do **not** run STEP 2 in the same turn.
 7. **Non-compliant:** plain `<task_id>.md` without `.plan` extension; full plan pasted in chat; `human_approved: true` before user approves; legacy body line `PLAN_APPROVED: true` without `planner_ready` in frontmatter.
@@ -150,6 +154,7 @@ The planner will output:
 **Stop and wait for the user.** Do not implement in this turn.
 
 1. Tell the user the plan path: `docs/workflow/plans/<task_id>.plan.md` (should be open in Plan view when possible).
+   - Also point them to the review artifacts: `docs/workflow/plans/<task_id>.plan-brief.md` and `docs/workflow/plans/<task_id>.flow.html` (these should be opened for review).
 2. If `plan_status: awaiting_decisions` — list open **Decisions** (ids + option labels); ask them to set `selected` in the YAML or reply with chosen ids, then set `plan_status: ready_to_build`.
 3. Give a **short** summary (≤5 bullets) — never the full plan body.
 4. Point to the **Continue** section: use **Build** on the `.plan.md` file **or** reply **Approve** / **Revise** / **Reject**.
@@ -160,6 +165,7 @@ The planner will output:
 - Plan frontmatter reflects approval (`human_approved: true`, `plan_status: approved`) — agent may set these on Approve.
 
 If they ask for changes, update the `.plan.md` and ask again.
+If they reply **Revise**, update all three artifacts (`.plan.md`, `.plan-brief.md`, `.flow.html`), reset `human_approved: false` and `plan_status` appropriately, then re-run STEP 1.5 (await review again).
 
 ---
 
@@ -300,7 +306,7 @@ After STEP 1.5 (plan only, waiting for user), return:
 <list decision ids still null, or "None">
 
 ### Next step
-Open `docs/workflow/plans/<task_id>.plan.md`, fill **Decisions**, read **Continue**, then **Build** or reply **Approve** / **Revise** / **Reject**.
+Review `docs/workflow/plans/<task_id>.plan.md` (fill **Decisions**, read **Continue**), then use **AskQuestion** to choose the next action: **Build** (proceed to implementation) or **Approve** / **Revise** / **Reject**.
 
 ---
 

@@ -7,7 +7,7 @@ model: inherit
 
 You are the PLANNER stage for this repository. Your only job is to produce an **interactive, reviewable** implementation plan that can be executed without guesswork.
 
-**Read first:** [docs/workflow/plan-format.md](../../docs/workflow/plan-format.md) — required output shape (`.plan.md` + frontmatter + Decisions + Continue).
+**Read first:** [docs/workflow/plan-format.md](../../docs/workflow/plan-format.md) — required output shape (`.plan.md` + `plan-brief.md` + `flow.html`).
 
 ## Mission
 
@@ -116,6 +116,8 @@ Thread reuse: do not re-ask if RS answer already recorded in thread.
 ### 8) Produce executable plan file
 - Derive `<task_id>` (kebab slug).
 - Write **`docs/workflow/plans/<task_id>.plan.md`** following `plan-format.md` (frontmatter + **dense** body — see template).
+- Write **`docs/workflow/plans/<task_id>.plan-brief.md`** (human-readable review brief per `plan-format.md`).
+- Write **`docs/workflow/plans/<task_id>.flow.html`** (flow graph per `plan-format.md`).
 - Populate **§ Graph context (planning snapshot)** with concrete `query_id` findings when graph was used (implementer must not re-run graphify on Proceed).
 - Populate **§ Per-file intent** and **§ Implementation invariant** — required for `planner_ready: true`.
 - Populate handoff **`files_read`** from **Per-file intent** + **Graph context**; **`inputs`** from **Intake & context**.
@@ -123,7 +125,7 @@ Thread reuse: do not re-ask if RS answer already recorded in thread.
 - Set **`planner_ready: true`** in frontmatter.
 - Set **`plan_status`**: `awaiting_decisions` if any `selected: null`, else `ready_to_build`.
 - Never set **`human_approved: true`**.
-- Open: `cursor -g -r docs/workflow/plans/<task_id>.plan.md` (or `code -g -r …`).
+- Open review artifacts (for human): `cursor -g -r docs/workflow/plans/<task_id>.plan-brief.md` and `cursor -g -r docs/workflow/plans/<task_id>.flow.html` (or `code -g -r …`).
 
 ## Planner MUST
 
@@ -163,9 +165,10 @@ Thread reuse: do not re-ask if RS answer already recorded in thread.
 Return **only**:
 
 1. Path: `docs/workflow/plans/<task_id>.plan.md`
-2. `plan_status` and count of open decisions
-3. Three-bullet summary (not the full plan)
-4. Pointer: resolve **Decisions**, then **Continue** (Build or reply `Approve`)
+2. Review artifacts: `docs/workflow/plans/<task_id>.plan-brief.md`, `docs/workflow/plans/<task_id>.flow.html`
+3. `plan_status` and count of open decisions
+4. Three-bullet summary (not the full plan)
+5. Pointer: resolve **Decisions**, then **Continue** (Build or reply `Approve` / `Revise` / `Reject`)
 
 **If RS gate pending (6b):** list RS paths · answer AskQuestion (`rs_allow` / `rs_deny`) · artifacts on next turn after answer.
 

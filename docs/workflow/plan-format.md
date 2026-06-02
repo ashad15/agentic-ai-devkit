@@ -6,6 +6,11 @@ Plain markdown dumps in chat or monolithic “already approved” plans are **no
 
 **`.plan.md` is the dense execution spec** — all planning context (graph snapshot, per-file intent, data flow, intake AC). Chat stays short. Implementer reads `.plan.md` + `-planner.json` only (not `plan-brief.md`).
 
+In addition to the dense plan, the planner MUST produce two *review artifacts*:
+
+- **Human review brief**: `docs/workflow/plans/<task_id>.plan-brief.md` (clean, readable summary for humans)
+- **Flow graph**: `docs/workflow/plans/<task_id>.flow.html` (visual flow graph for the plan)
+
 ---
 
 ## File location and naming
@@ -16,7 +21,11 @@ Plain markdown dumps in chat or monolithic “already approved” plans are **no
 | `task_id` | Short kebab slug from ticket or task (e.g. `pmb-3040-campaign-30min-edit`) |
 | Extension | **`.plan.md`** (required — enables Plan view + Build in Cursor) |
 
-Also write `docs/workflow/handoffs/<task_id>-planner.json` per existing handoff rules.
+Also write:
+
+- `docs/workflow/plans/<task_id>.plan-brief.md`
+- `docs/workflow/plans/<task_id>.flow.html`
+- `docs/workflow/handoffs/<task_id>-planner.json` per existing handoff rules.
 
 ---
 
@@ -95,6 +104,55 @@ todos:
 ```
 
 Empty graph + grep fallback → document both. Skipped graphify → `Graphify skipped — <reason>`.
+
+---
+
+## Human review brief (`.plan-brief.md`) — required
+
+This file is for **humans to review**. It must be short, clean, and action-oriented. It must **not** be a second dense spec; it should point back to the dense `.plan.md` when detail is needed.
+
+### Location
+
+`docs/workflow/plans/<task_id>.plan-brief.md`
+
+### Required sections (order)
+
+1. **## Overview** — 1–3 sentences (outcome + why)
+2. **## What will change** — bullets of user-visible / behavior changes
+3. **## Files to modify** — list of paths (group by feature if helpful)
+4. **## Blast radius / impact** — where regressions are likely (routes, reducers, key components)
+5. **## Risks & mitigations** — concise
+6. **## Suggested review points** — what the human should verify visually/behaviorally
+7. **## Optional suggestions (not in scope unless approved)** — ideas for later
+8. **## Reviewer notes (editable)** — a freeform section the human can type into
+
+### Review choices (required)
+
+Include a small “review choices” block the human can respond with:
+
+- **Proceed** — approve and build as-is
+- **Revise** — request updates (point to notes)
+- **Reject** — stop
+
+The orchestrator will ask the human to choose among these.
+
+---
+
+## Flow graph (`.flow.html`) — required
+
+This file is a **visual flow graph** of the plan’s intended data + UI flow (user → UI → dispatch → API → reducer → UI), not a dependency graph of imports.
+
+### Location
+
+`docs/workflow/plans/<task_id>.flow.html`
+
+### Content requirements
+
+- Must render without external network calls.
+- Must contain a simple graph that matches the plan’s **Data flow** section.
+- Prefer stable node labels (component/action/API path/reducer slice).
+
+If HTML is too heavy for a given task, the planner may instead embed a minimal fallback diagram in `plan-brief.md` and note the reason (but HTML is the default requirement).
 
 ---
 
