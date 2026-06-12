@@ -1,138 +1,76 @@
-# Agent framework — workflow contracts
+# 1. Agent framework — workflow contracts
 
-This file is the **single workflow contract** for agent pipeline work. It defines **instruction precedence**, **scope contracts**, **fresh-conversation policy**, and **executable guardrails**.
+a. The **single workflow contract** for agent pipeline work: instruction precedence, scope contracts, fresh-conversation policy, executable guardrails (§3–§6).
+b. The `/t` command ([t.md](../../.cursor/commands/t.md)) is the orchestrator and sits at the top of the precedence stack when invoked.
 
-The **`/t`** slash command (`.cursor/commands/t.md`) is the **orchestrator**: it enforces stage order, gates, and handoff artifacts, and owns the intake steps (STEP 0a) and graph checks (STEP 0b). When you run **`/t`**, that command sits at the **top** of the precedence stack below.
+## 2. Where each rule lives (source of truth)
 
----
-
-## 0. Where each rule lives (source of truth)
-
-Every cross-cutting rule has **one** home. Read the owner; everywhere else only points here. Do not re-document a rule outside its home.
+Every cross-cutting rule has **one** home; everywhere else only points there. Never re-document a rule outside its home.
 
 | Topic | Source of truth |
 |-------|-----------------|
-| Stage order, stage gates, STOP conditions, retry limits, intake order (STEP 0a) | [`.cursor/commands/t.md`](../../.cursor/commands/t.md) |
-| Instruction precedence, scope contract, handoff + `yarn agent:guardrails:validate-handoff`, fresh-conversation | **This file** (§1-§4) |
-| Plan file shape — frontmatter, body order, Continue / Build gate | [`plan-format.md`](plan-format.md) |
-| Graph usage, `query_id` evidence, graphify-skip rule, "code is truth" | [`.cursor/rules/graph-first.mdc`](../../.cursor/rules/graph-first.mdc) + [`graph-query` skill](../../.cursor/skills/graph-query/SKILL.md) |
-| Dynamic paths, MCP setup, intake-skill → artifact map | [`AGENTS.md`](../../AGENTS.md) |
-| Code patterns (Redux, axios, routing, naming) | [`.cursor/rules/general-conventions.mdc`](../../.cursor/rules/general-conventions.mdc) |
-| "Visual parity = logic parity" principle | [`.cursor/agents/planner.md`](../../.cursor/agents/planner.md) |
-| Per-stage role behavior + verdict flags | [`.cursor/agents/<role>.md`](../../.cursor/agents/) |
+| Stage order, gates, STOP conditions, retries, intake order (STEP 0a) | [`.cursor/commands/t.md`](../../.cursor/commands/t.md) |
+| Precedence, scope contract, guardrails, fresh-conversation | **This file** (§3–§6) |
+| Plan file shape + review artifacts | [`plan-format.md`](plan-format.md) |
+| Graph usage policy, `query_id` evidence, skip rule, "code is truth" | [`graph-first.mdc`](../../.cursor/rules/graph-first.mdc) |
+| Graph query mechanics | [`graph-query` skill](../../.cursor/skills/graph-query/SKILL.md) |
+| Dynamic paths, graph inventory, MCP setup, intake-skill → artifact map | [`AGENTS.md`](../../AGENTS.md) |
+| Code patterns | [`general-conventions.mdc`](../../.cursor/rules/general-conventions.mdc) |
+| Figma Priority 1 + deep fetch | [`figma-design-spec-loader` skill](../../.cursor/skills/figma-design-spec-loader/SKILL.md) |
+| Sheet tiers, caps, modes | [`google-sheet-context-loader` skill](../../.cursor/skills/google-sheet-context-loader/SKILL.md) |
+| Read-only intake contract | [`intake-readonly-contract.md`](intake-readonly-contract.md) |
+| Visual parity = logic parity; RS gate (step 6b) | [`planner.md`](../../.cursor/agents/planner.md) |
+| Per-stage behavior + verdict flags | [`.cursor/agents/<role>.md`](../../.cursor/agents/) |
 
----
+## 3. Instruction precedence (highest wins)
 
-## 1. Instruction precedence (highest wins)
+a. **Slash commands** (`t.md` when `/t` runs) — workflow order, stages, STOP rules, handoff paths, retries.
+b. **Agent profiles** (`.cursor/agents/*.md` for the active stage) — role, output flags, MUST / MUST NOT.
+c. **Always-on workspace rules** (`.cursor/rules/*.mdc`) — code patterns via `kit-profile/paths/*`.
+d. **Skills** (`.cursor/skills/**/SKILL.md` when loaded) — deep guidance; never override a–c.
+e. **Repo graph** (`docs/graph/`) — structural truth for *where* code lives; not behavior.
+f. **Other docs** — orientation only.
 
-When slash commands, agent profiles, rules, skills, graph output, and docs disagree, resolve in this **strict order**:
+Resolution:
 
-| # | Source | Role |
-|---|--------|------|
-| **1** | **Slash commands** — e.g. `.cursor/commands/t.md` when the user runs `/t …` | Workflow order, mandatory stages, STOP rules, handoff paths, retry limits. |
-| **2** | **Agent profiles** — `.cursor/agents/*.md` for the active stage | Stage role, output flags, and per-stage MUST / MUST NOT. |
-| **3** | **Always-on workspace rules** — `.cursor/rules/*.mdc` (e.g. `general-conventions.mdc`) | Code patterns using `kit-profile/paths/*` references. |
-| **4** | **Skills** — `.cursor/skills/**/SKILL.md` when loaded for the task | Optional deep guidance; **never** override 1–3. |
-| **5** | **Repo graph (graphify)** — `docs/graph/`, `yarn graphify:query` | Structural truth for *where* code lives, imports, routes, redux flow; **not** a substitute for reading source for *behavior*. |
-| **6** | **Other docs** — playbooks, `docs/workflow/*` beyond this file | Lowest; orientation and process detail only. |
+a. On conflict, follow the higher row; still ambiguous → stage output `needs_info` and stop.
+b. Behavioral truth = actual source files (graph-first §2).
+c. Handoff evidence: graph citation or `graphify_skip_reason` (graph-first §5), machine-checked by `yarn agent:guardrails:validate-handoff`.
 
-**On conflict:** follow the **higher** row. If still ambiguous, stage output must be **`needs_info`** and stop.
+## 4. Scope contract (orchestrator)
 
-**Source of behavioral truth:** always the **actual source files** after graphify has oriented you. If the graph disagrees with the repo, **trust the source** and re-run `yarn graphify` (see `AGENTS.md`).
+a. Each stage handoff must list `files_to_modify` + `forbidden_actions` (`stage-handoff.schema.json`). Optional `scope_contract` adds `forbidden_prefixes` + `allowed_write_roots`, enforced by the guardrail script for implementer / testCaseWriter handoffs.
+b. Treat as deny / non-compliant:
+   i. Edits outside `files_to_modify` without an updated planner-approved scope.
+   ii. Overlapping contradictory writes to the same file from parallel steps without a merge plan.
+   iii. `kit-profile/paths/reusableSnippets` paths in the edit set without human approval in handoff `assumptions` (planner RS gate, step 6b).
+c. Out-of-scope edits are never valid pipeline output — return **Workflow Non-Compliance** per `t.md`.
 
-**Evidence in handoffs:** cite graph work (`kind: graph_query` and/or `ref` / `graph_query_id` matching the printed query id), or set **`graphify_skip_reason`** when graphify was intentionally skipped per `AGENTS.md` / `graph-first.mdc`. Machine check: `yarn agent:guardrails:validate-handoff` on the stage handoff JSON.
+## 5. Fresh-conversation policy
 
----
+a. Start a new chat when:
+   i. Task class changes (bugfix → refactor, plan-only → implement).
+   ii. Thread is huge or earlier decisions are lost — carry a short planner brief + handoff JSON only.
+   iii. A pipeline failed/aborted — carry only the latest handoff JSON + plan summary.
+   iv. More than two full `/t` retry loops without resolution — summarize into schema-valid handoff JSON and restart.
+b. Soft threshold: ~100k thread tokens = yellow flag — summarize state or open a new chat with a carry-in block (task id, plan link, last handoff path).
+c. Paste into the new chat:
+   i. `task_id` + current `stage_id`.
+   ii. Last schema-valid handoff JSON (path or inline).
+   iii. One paragraph: where we are + blockers.
+d. Never paste `nodes.jsonl` / `edges.jsonl` or graph dumps — query and cite `query_id` instead.
+e. Guides humans and agents; not auto-enforced in CI.
 
-## 2. Scope contract (orchestrator)
+## 6. Executable guardrails
 
-Each stage handoff **must** list **`files_to_modify`** and **`forbidden_actions`** (see `docs/workflow/stage-handoff.schema.json`). Optional **`scope_contract`** may include **`forbidden_prefixes`** and **`allowed_write_roots`**; the guardrail script enforces those for implementer / testCaseWriter handoffs against **`files_to_modify`**.
+a. Handoffs are validated by `tools/agent-guardrails/validate-handoff.js` (full check list: `tools/agent-guardrails/README.md` — secrets, schema shape, `evidence_refs`, graph-or-skip, drift, scope vs `files_to_modify`).
+b. Commands:
+   i. Smoke (committed example): `yarn agent:guardrails`.
+   ii. Per stage (required after each handoff): `yarn agent:guardrails:validate-handoff docs/workflow/handoffs/<task_id>-<stage_id>.json`.
+   iii. Trend report: `yarn agent:guardrails:consistency-report`.
 
-**Treat as deny / non-compliant** when:
+## 7. Related paths
 
-- An implementer (or tool run) proposes edits **outside** `files_to_modify` without an updated planner-approved scope.
-- **Overlapping contradictory writes** to the same file from parallel steps without a merge plan (serialize or split).
-- **`src/reusable-snippets/`** (or path from **`kit-profile/paths/reusableSnippets`**) appears in the edit set unless human approval is recorded in handoff **`assumptions`**. Approval via planner **RS pre-gate** ([`.cursor/agents/planner.md`](../../.cursor/agents/planner.md) step **6b**, [`plan-format.md`](plan-format.md)).
-
-The orchestrator must **not** treat out-of-scope edits as valid pipeline output; return **Workflow Non-Compliance** per `t.md`.
-
----
-
-## 3. Fresh-conversation policy
-
-Long threads accumulate **stale assumptions**, wrong file lists, and token noise. Apply this policy to **agent pipeline** work (`/t` and related).
-
-### When to start a new chat
-
-- **Task class change** — e.g. you finished a bugfix and start a refactor; or you switch from “plan only” to “implement”.
-- **Large context** — the thread is huge, many files were pasted, or the model has clearly lost track of earlier decisions — prefer a clean thread with a short planner brief + handoff JSON only.
-- **After a failed / aborted pipeline** — especially if validation failed or **Workflow Non-Compliance** was returned; carry forward only the **latest** handoff JSON + plan summary.
-- **Soft guideline:** if the conversation has gone through **more than two full** `/t` retry loops without resolution, summarize into JSON matching `docs/workflow/stage-handoff.schema.json` (see `docs/workflow/stage-handoff.example.json`) and open a new chat with those artifacts attached.
-
-### Soft token threshold (guidance)
-
-Treat **~100k tokens** in the thread as a **yellow flag**: summarize state in a new message, or start a new chat with a short **carry-in** block (task id, plan link, last handoff path).
-
-### What to paste into a new chat
-
-1. **`task_id`** and current **`stage_id`**
-2. Last **schema-valid** handoff JSON path or inline JSON
-3. One paragraph: **where we are** + blockers
-
-### What not to do
-
-Do **not** paste entire **`nodes.jsonl`** / **`edges.jsonl`** or large graph dumps — use `yarn graphify:query` and cite **`query_id`** in evidence instead.
-
-This policy is for humans and agents; it is **not** auto-enforced in CI.
-
----
-
-## 4. Executable guardrails
-
-Handoffs are validated by **`tools/agent-guardrails/validate-handoff.js`**. See **`tools/agent-guardrails/README.md`** for the full list of checks (secrets, schema shape + unknown-field rejection, `evidence_refs` shape, graph-or-skip, drift checks, scope vs `files_to_modify`, and selected per-file rules on existing paths).
-
-**Smoke** (validates the committed example handoff):
-
-```bash
-yarn agent:guardrails
-```
-
-**Per stage** (required path — what each pipeline stage uses after writing its handoff):
-
-```bash
-yarn agent:guardrails:validate-handoff docs/workflow/handoffs/<task_id>-<stage_id>.json
-```
-
-Example path for local checks:
-
-```bash
-yarn agent:guardrails:validate-handoff docs/workflow/stage-handoff.example.json
-```
-
-Consistency trend report (pass/fail + top errors):
-
-```bash
-yarn agent:guardrails:consistency-report
-```
-
----
-
-## Related paths
-
-| Artifact | Purpose |
-|----------|---------|
-| `docs/workflow/stage-handoff.schema.json` | JSON shape contract for handoffs |
-| `docs/workflow/stage-handoff.example.json` | Example handoff for smoke + copy-paste |
-| `docs/workflow/handoffs/<task_id>-<stage_id>.json` | Per-stage outputs from `/t` pipeline |
-| `docs/workflow/mcp-allowlist.md` | Allowed MCP servers + read-only defaults + pinning policy |
-| `docs/workflow/intake-readonly-contract.md` | Intake command read-only rules + planner brief shape |
-| `docs/workflow/plan-format.md` | Interactive `.plan.md` shape (decisions, todos, Continue / Build gate) |
-| `docs/workflow/intake-cross-platform-resolver.md` | Jira-centric link resolution algorithm |
-| `tools/intake/README.md` | Intake (`intakePurify.js`, `/intake` notes) |
-| `.cursor/commands/intake.md` | Depth-1 URL intake (`/intake`) |
-| `.cursor/commands/from-jira.md` (and sibling intake commands) | Read-only intake slash-command contracts |
-| `.cursor/skills/intake-loader/SKILL.md` | Depth-1 Jira/Notion/Figma/Sheet crawl playbook |
-| `.cursor/skills/figma-design-spec-loader/SKILL.md` | **Priority 1** deep Figma fetch; authoritative for UI when linked |
-| `.cursor/skills/google-sheet-context-loader/SKILL.md` | Tier-capped sheet intake (P1 test cases → P4 bug status) |
-| `.cursor/skills/jira-context-loader/SKILL.md` (and sibling `*-loader` skills) | Purified MCP loader playbooks |
-| `.cursor/commands/t.md` | Orchestrated workflow (`/t`); STEP 0a-F/0a-S/0a auto-intake, STEP 0b graphify |
+a. `docs/workflow/stage-handoff.schema.json` / `.example.json` — handoff contract + smoke example.
+b. `docs/workflow/handoffs/<task_id>-<stage_id>.json` — per-stage outputs from `/t`.
+c. Intake commands + loader skills map: [`AGENTS.md`](../../AGENTS.md) §4.

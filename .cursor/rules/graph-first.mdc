@@ -3,45 +3,53 @@ description: Resolve structural questions against docs/graph/ (graphify) before 
 globs: src/**/*.{js,jsx,ts,tsx}
 alwaysApply: true
 ---
-# Graph-first retrieval
+# 1. Graph-first retrieval
 
-Before any free-form search or large file read, answer structural questions against the typed code graph at `docs/graph/`. Use the `graph-query` skill.
+a. Owns graph **usage policy**: when to query, `query_id` evidence, skip/fallback, freshness, "code is truth".
+b. Mechanics: [`graph-query` skill](../skills/graph-query/SKILL.md). Inventory: [AGENTS.md](../../AGENTS.md).
 
-## Why
+## 2. When this rule fires
 
-`docs/graph/` (built by `yarn graphify`) contains every file, component, hook, function, reducer, action_type, action_creator, selector, route, and api_endpoint in this repo, plus typed edges between them (`imports`, `renders`, `calls`, `dispatches`, `subscribes_to`, `reads_from`, `defined_in`, `routes_to`, `calls_endpoint`, `contains`). Querying it is faster, deterministic, and gives you a citable `query_id` for evidence.
+a. For any structural question, do NOT begin with `Grep` / `Read`; begin with `yarn graphify:query ...`:
 
-## When this rule fires
+| Question | First query |
+|----------|-------------|
+| What depends on file X? | `impact <node_id>` |
+| Who dispatches ACTION_TYPE / creator? | `trace-dispatch <name>` |
+| Which selectors feed reducer slice K? | `redux-flow <reducerKey>` |
+| Who calls `_axios.<method>(<path>)`? (see `kit-profile/paths/axiosHelper`) | `api-callers <METHOD> <path>` |
+| What component does route X resolve to? | `route <pathPrefix>` |
+| Everything in feature F? | `subgraph <feature>` |
+| What is node N and what touches it? | `show <node_id>` |
+| Find nodes by name? | `find <substring>` |
 
-Whenever the next step is a *structural* question, do NOT begin with `Grep` / `Read`. Begin with `yarn graphify:query ...`:
+b. The graph is orientation, not behavior:
+   i. Free-form `Grep` / `Read` only after the graph identified targets.
+   ii. Source files are behavioral truth; if the graph disagrees, trust source and re-run `yarn graphify`.
 
-| Question type                                | First query                                                |
-| -------------------------------------------- | ---------------------------------------------------------- |
-| "What depends on file X?"                    | `graphify:query impact <node_id>`                          |
-| "Who dispatches ACTION_TYPE / creator?"      | `graphify:query trace-dispatch <name>`                     |
-| "Which selectors feed reducer slice K?"      | `graphify:query redux-flow <reducerKey>`                   |
-| "Who calls the app's `_axios.<method>(<path>)`?" (see **`kit-profile/paths/axiosHelper`**) | `graphify:query api-callers <METHOD> <path>`               |
-| "What component does route X resolve to?"    | `graphify:query route <pathPrefix>`                        |
-| "Show me everything in feature F."           | `graphify:query subgraph <feature>`                        |
-| "What is node N and what touches it?"        | `graphify:query show <node_id>`                            |
-| "Find nodes matching name."                  | `graphify:query find <substring>`                          |
+## 3. Fallback (empty graph)
 
-If the graph returns `[]` and you have a strong reason to suspect the relationship exists at runtime (dynamic dispatch, string-keyed selector, HOC wiring), only then fall back to `Grep` over a narrowly scoped path, and cite both the empty graph query and the grep in evidence.
+a. If a query returns `[]` and the relationship likely exists at runtime (dynamic dispatch, string-keyed selector, HOC wiring):
+   i. Fall back to `Grep` over a narrowly scoped path.
+   ii. Cite both the empty `query_id` and the grep in evidence.
 
-## Freshness
+## 4. Freshness
 
-If `docs/graph/index.json -> generated_at` is older than 24 hours, run `yarn graphify` before querying. CI rebuilds it on every PR.
+a. If `docs/graph/index.json` → `generated_at` is older than 24h, run `yarn graphify` first. CI rebuilds on every PR.
 
-## Evidence requirement
+## 5. Evidence (graph-or-skip)
 
-Any planner/implementer/reviewer stage that used the graph must include the `query_id` (printed on stderr after every successful `graphify:query` call) in its handoff's `evidence_refs`:
+a. Any stage that used the graph must put each printed `query_id` (stderr) in its handoff `evidence_refs`:
 
 ```json
-{ "kind": "graph_query", "ref": "q:impact(file:src/components/<feature>/Example.jsx,3)@c962f1d0" }
+{ "kind": "graph_query", "ref": "q:impact(<node_id>,3)@<hash>" }
 ```
 
-This rule is enforced by the validator gate: planner handoffs with no `graph_query_id` in `evidence_refs` are rejected as `needs_info`.
+b. If graphify was intentionally skipped, set a non-empty `graphify_skip_reason` instead.
+c. Enforced by `yarn agent:guardrails:validate-handoff`; handoffs satisfying neither are rejected as `needs_info`.
 
-## Drift
+## 6. Drift
 
-The graph is generated, not hand-edited. If you find code the graph does not know about, regenerate (`yarn graphify`). If a query returns wrong answers, the bug is in `tools/graphify/extract.js` — fix it and re-run, don't paper over with grep.
+a. The graph is generated, never hand-edited.
+b. Unknown code → regenerate (`yarn graphify`).
+c. Wrong answers → fix `tools/graphify/extract.js` and re-run; never paper over with grep.

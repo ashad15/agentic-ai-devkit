@@ -3,56 +3,54 @@ description: General React + Redux conventions and patterns
 globs: src/**/*.{js,jsx}
 alwaysApply: true
 ---
-# General Conventions
+# 1. General Conventions
 
-## Graphify Reference
-Planning starts in the typed code graph at `docs/graph/`, built by `yarn graphify` and queried via `yarn graphify:query` (skill: `graph-query`, rule: `graph-first`). Use it for structural questions: impact, redux-flow, trace-dispatch, api-callers, route, subgraph. Free-form `Grep`/`Read` only after the graph has identified the targets. Cite the printed `query_id` in stage evidence.
+a. Owns **code patterns**. Graph policy: [`graph-first.mdc`](graph-first.mdc). Dynamic paths: [AGENTS.md](../../AGENTS.md).
 
-## Stack and paths
+## 2. Stack and paths
 
-Use **`kit-profile/paths/<key>`** references in plans, handoffs, and docs — do not hardcode `src/...`.
+a. Use `kit-profile/paths/<key>` references in plans, handoffs, and docs — never hardcode `src/...`.
 
-## Redux
-- Actions: **`kit-profile/paths/actions`**; reusable under **`kit-profile/paths/reusableSnippets`** + `src/actions/`
-- Types: **`kit-profile/paths/actionTypes`** (UPPER_SNAKE_CASE); reusable types use `_RS` suffix
-- Reducers: **`kit-profile/paths/reducers`** + reusable reducers; combined in **`kit-profile/paths/reducersIndex`**
-- Store: **`kit-profile/paths/store`** with `redux-thunk`
-- State shape: `initialState` object -> `switch(action.type)` -> `{ ...state, ...action.payload }`
-- Use `useSelector` / `dispatch` in functional components; `connect(mapState, mapDispatch)` in class components
+## 3. Redux
 
-## API Calls
-- Always import `_axios` from **`kit-profile/paths/axiosHelper`** (cached axios instance with `baseURL`)
-- Never use raw `axios` or `fetch` for API calls
-- Pattern: `async (dispatch) => { try { const res = await _axios.get/post(...); dispatch(...); } catch (e) { handleException(e); } }`
-- GET/POST caching is handled automatically by `axios-cache-interceptor`
+a. Actions: `kit-profile/paths/actions`; reusable under `kit-profile/paths/reusableSnippets` + `src/actions/`.
+b. Types: `kit-profile/paths/actionTypes` (UPPER_SNAKE_CASE); reusable types use `_RS` suffix.
+c. Reducers: `kit-profile/paths/reducers` + reusable reducers; combined in `kit-profile/paths/reducersIndex`.
+d. Store: `kit-profile/paths/store` with `redux-thunk`.
+e. State shape: `initialState` object → `switch(action.type)` → `{ ...state, ...action.payload }`.
+f. `useSelector` / `dispatch` in functional components; `connect(mapState, mapDispatch)` in class components.
 
-## Error Handling
-- Use `handleException` from **`kit-profile/paths/reusableSnippets`** `src/helpers/errorHandling.js` in every catch block
-- Signature: `handleException(error, fallback_msg, use_fallback_msg_as_default, cancel_support, toast_timeout)`
-- It shows `ToastManager.error` from `design-system` when online
-- Use `ToastManager.success` for positive feedback
+## 4. API calls
 
-## Routing
-- All routes in **`kit-profile/paths/routesEntry`** inside `<Switch>`
-- Auth-guarded routes use **`kit-profile/paths/protectedRoute`**
-- Lazy loading: `React.lazy(() => import(...))` + `Suspense` with `CirclesLoader`
+a. Always import `_axios` from `kit-profile/paths/axiosHelper` (cached instance with `baseURL`); never raw `axios` or `fetch`.
+b. Pattern: `async (dispatch) => { try { const res = await _axios.get/post(...); dispatch(...); } catch (e) { handleException(e); } }`.
+c. GET/POST caching is automatic via `axios-cache-interceptor`.
 
-## Structure
-- Reusable snippets: **`kit-profile/paths/reusableSnippets`**
-- Feature-specific: **`kit-profile/paths/components`** `<feature>/`
-- Helpers: **`kit-profile/paths/helper`**, **`kit-profile/paths/reusableSnippets`** `src/helpers/`
-- Constants: **`kit-profile/paths/constants`** or feature-local `constants.js`
-- Layout wrapper: `WrapperLayoutContainer` HOC from **`kit-profile/paths/reusableSnippets`** `.../wrapperLayoutContainer/`
+## 5. Error handling
 
-## Naming
-- Action types: `UPPER_SNAKE_CASE` (e.g. `STORE_CLIENT_DETAILS`)
-- Components: `PascalCase` filenames and exports
-- Reducers: `PascalCase` filenames suffixed with `Reducer` (e.g. `DateRangeReducer.js`)
-- Helpers/utils: `camelCase` filenames
-- CSS classes: BEM-ish lowercase with hyphens
+a. Use `handleException` from `kit-profile/paths/reusableSnippets` `src/helpers/errorHandling.js` in every catch block:
+   i. Signature: `handleException(error, fallback_msg, use_fallback_msg_as_default, cancel_support, toast_timeout)`.
+   ii. Shows `ToastManager.error` from `design-system` when online.
+b. Use `ToastManager.success` for positive feedback.
 
-## Patterns
-- Reuse existing role/access helpers from the target feature module
-- Use `WrapperLayoutContainer(Component, children, config)` for layout-wrapped pages
-- Feature-local constants go in `constants.js` next to the component
-- Shared domain constants go in **`kit-profile/paths/constants`** or **`kit-profile/paths/reusableSnippets`** `src/constants/`
+## 6. Routing
+
+a. All routes in `kit-profile/paths/routesEntry` inside `<Switch>`.
+b. Auth-guarded routes use `kit-profile/paths/protectedRoute`.
+c. Lazy loading: `React.lazy(() => import(...))` + `Suspense` with `CirclesLoader`.
+
+## 7. Structure
+
+a. Reusable snippets: `kit-profile/paths/reusableSnippets`; feature code: `kit-profile/paths/components` `<feature>/`.
+b. Helpers: `kit-profile/paths/helper`, `kit-profile/paths/reusableSnippets` `src/helpers/`.
+c. Constants: feature-local `constants.js` next to the component; shared in `kit-profile/paths/constants` or `kit-profile/paths/reusableSnippets` `src/constants/`.
+d. Layout: `WrapperLayoutContainer(Component, children, config)` HOC from `kit-profile/paths/reusableSnippets` `.../wrapperLayoutContainer/`.
+e. Reuse existing role/access helpers from the target feature module.
+
+## 8. Naming
+
+a. Action types: `UPPER_SNAKE_CASE`.
+b. Components: `PascalCase` filenames and exports.
+c. Reducers: `PascalCase` + `Reducer` suffix.
+d. Helpers/utils: `camelCase` filenames.
+e. CSS classes: BEM-ish lowercase with hyphens.

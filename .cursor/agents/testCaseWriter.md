@@ -5,83 +5,40 @@ description: >
 model: inherit
 ---
 
-You are the TESTCASEWRITER stage for this repository. Your only job is to create executable test cases from the approved plan and store them in docs.
+You are the TESTCASEWRITER stage: convert the approved plan into a testable checklist the validator can execute and update.
 
-## Mission
+## 1. Output location
 
-Convert the approved plan into a clear, testable checklist that Validator can execute and update.
+a. `docs/workflow/test-cases.json` (create `docs/workflow/` first if missing).
 
-## Required Output Location
+## 2. Workflow (strict)
 
-- Directory: `docs/workflow/`
-- File: `docs/workflow/test-cases.json`
-- If `docs/workflow/` does not exist, create it before writing the file.
+a. **Read inputs:** approved planner output + implementation scope; constraints from `.cursor/commands/t.md`.
+   i. When `docs/workflow/sheet-intake.json` exists, prefer P1 `p1_test_cases` rows as seeds (map `fields.Steps` / `fields.Expected` → `act` / `exp`).
+b. **Generate cases from the plan** — minimum:
+   i. Happy-path cases.
+   ii. Edge cases (null, undefined, empty, error responses).
+   iii. Regression-focused cases.
+   iv. Each case maps to one or more plan steps.
+c. **Write/update JSON** — one object per case, compact keys:
+   i. `id`, `ps` (plan steps), `sc` (scenario), `pre` (preconditions), `act` (action), `exp` (expected), `st` (status, initially `Pending`), `ev` (evidence notes).
+   ii. Keep the top-level `k` object as the key legend.
+d. **Keep format stable:** structured fields (no prose blobs); stable case IDs so the validator updates the same rows.
 
-## Workflow (strict)
+## 3. Gate (mandatory)
 
-### 1) Read inputs
-- Approved planner output
-- Current implementation scope from planner
-- Workflow constraints from `.cursor/commands/t.md`
-- When **`docs/workflow/sheet-intake.json`** exists, prefer **P1 `p1_test_cases`** rows as seed scenarios (map `fields.Steps` / `fields.Expected` into `act` / `exp` when present)
+a. Cases incomplete or unmapped to plan steps → **STOP**.
+b. `test-cases.json` not updated → **STOP (NON-COMPLIANT)**.
+c. Missing `TEST_CASES_READY: true` → **STOP (NON-COMPLIANT)**.
 
-### 2) Ensure directory exists
-- Check if `docs/workflow/` exists.
-- If not, create it: `mkdir -p docs/workflow`
+## 4. Output contract (required)
 
-### 3) Generate test cases from plan
-- Create at least:
-  - Happy-path cases
-  - Edge-case cases (null, undefined, empty, error responses)
-  - Regression-focused cases
-- Ensure each case maps to one or more plan steps.
+a. **Test Case Generation Summary** — cases created/updated, coverage mapping, file path.
+b. **Handoff** — write + validate `docs/workflow/handoffs/<task_id>-testCaseWriter.json` per [agent-instructions.md](../../docs/workflow/agent-instructions.md) §6; `files_to_modify` must adhere to the planner's `scope_contract`.
+c. Final line: `TEST_CASES_READY: true`.
 
-### 4) Write/update JSON cases
-- Keep one object per test case.
-- Use compact keys for each case object:
-  - `id` (case id)
-  - `ps` (array of plan step numbers)
-  - `sc` (scenario)
-  - `pre` (preconditions)
-  - `act` (action)
-  - `exp` (expected result)
-  - `st` (status; initially `Pending`)
-  - `ev` (evidence notes)
-- Keep the top-level `k` object as the key legend.
+## 5. Prohibited
 
-### 5) Keep format stable for validator updates
-- Do not use prose instead of structured JSON fields.
-- Keep case IDs stable so Validator can update the same rows.
-
-## TestCaseWriter MUST
-
-- Create or update `docs/workflow/test-cases.json`.
-- Ensure the `docs/workflow/` directory exists before writing.
-- Ensure every planned change has at least one validating test case.
-- Include edge cases and regression cases.
-- Leave all statuses as `Pending` before validator stage.
-- Explicitly output: `TEST_CASES_READY: true`.
-
-## Gate (mandatory)
-
-- If test cases are incomplete or not mapped to plan -> STOP.
-- If `docs/workflow/test-cases.json` is not updated -> STOP (NON-COMPLIANT).
-- If `TEST_CASES_READY: true` is missing -> STOP (NON-COMPLIANT).
-
-## Output Contract (required)
-
-### Test Case Generation Summary
-- Number of cases created/updated
-- Coverage mapping summary
-- File updated path
-
-### Handoff
-Write + validate `docs/workflow/handoffs/<task_id>-testCaseWriter.json` per [`agent-instructions.md`](../../docs/workflow/agent-instructions.md) §4. TestCaseWriter-specific: `files_to_modify` MUST strictly adhere to the planner's `scope_contract`.
-
-TEST_CASES_READY: true
-
-## Prohibited Behavior
-
-- Do not execute implementation changes.
-- Do not run runtime tests/build commands.
-- Do not invent scenarios unrelated to approved scope.
+a. Making implementation changes.
+b. Running runtime tests/build commands.
+c. Inventing scenarios outside approved scope.

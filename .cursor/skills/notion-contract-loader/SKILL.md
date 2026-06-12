@@ -6,38 +6,33 @@ description: >-
   the user links a Notion RFC, contract, scope page, or general doc.
 ---
 
-# notion-contract-loader
+# 1. notion-contract-loader
 
-## Preconditions
+## 2. Preconditions
 
-- [docs/workflow/mcp-allowlist.md](docs/workflow/mcp-allowlist.md) — Notion **read-only**; no page writes.
-- [docs/workflow/intake-readonly-contract.md](docs/workflow/intake-readonly-contract.md).
+a. [mcp-allowlist.md](../../../docs/workflow/mcp-allowlist.md) — Notion read-only; no page writes.
+b. [intake-readonly-contract.md](../../../docs/workflow/intake-readonly-contract.md).
 
-## Steps
+## 3. Steps
 
-1. Resolve **page URL or page id** from user input.
-2. Read page via **Notion MCP (read-only)**. Record `fetched_at` and, if visible, **last_edited_time** as `doc_version_or_last_edited_at`.
-3. **Classify doc kind** (required before extraction). Set `doc_kind` to exactly one of:
-   - `scope` — product scope, PRD, RFC, requirements, acceptance criteria, in/out of scope.
-   - `api_contract` — HTTP/API surface: method + path, request/response shapes, auth, status/error payloads.
-   - `mixed` — strong signals for **both** scope and API contract on the same page.
-   - `other` — status/ops/wiki content that is not primary scope or API contract (e.g. scrum updates, meeting notes, runbooks, team calendars).
-4. **Classification heuristics** (use title + purified body; do not guess from URL alone):
-   - **`api_contract`:** patterns like `GET|POST|PUT|PATCH|DELETE` + path (`/api/`, `/v1/`), OpenAPI/Swagger, request body, response schema, status codes, auth headers, error shapes.
-   - **`scope`:** acceptance criteria, user stories, requirements, milestones/deliverables, in scope / out of scope, RFC/PRD/spec language, must/should requirement lists.
-   - **`other`:** scrum, standup, sprint, release cadence, weekly updates, meeting notes, retros, POD updates, operational runbooks without product/API contract structure.
-   - **`mixed`:** page has substantive sections for both scope/requirements **and** API endpoints/schemas.
-   - If ambiguous, prefer `other` and add a bullet under `risks_and_unknowns`; set `doc_kind_confidence: low`.
-5. **Freshness rule:** if `last_edited_time` (or equivalent) is older than the task’s stated freshness window (default **7 days** unless task specifies), flag `stale_doc: true` and recommend re-fetch or human confirmation. For `other` docs (e.g. rolling scrum logs), freshness applies to the **latest dated section**, not the page root alone.
-6. **Purify** per [docs/workflow/intake-tooling-appendix.md](docs/workflow/intake-tooling-appendix.md) §1 patterns (emails, tokens, long tables → short bullet extractions).
-7. **Extract by doc kind** (short bullets only — never paste full page):
-   - **`scope` or `mixed`:** `scope_bullets` — requirements, AC, in/out of scope, deliverables.
-   - **`api_contract` or `mixed`:** `api_surface_bullets` — endpoints (method + path), auth, error shapes (one line each).
-   - **`other`:** `summary_bullets` — operational/status facts from the latest relevant section (e.g. most recent dated toggle).
-   - **All kinds:** `open_questions` when the page leaves decisions unresolved.
-8. Propose **`suggested_graph_queries`** when scope or API hints map to repo features (e.g. `yarn graphify:query find <keyword>`, `api-callers GET /path`).
+a. Resolve the **page URL or id** from user input.
+b. Read via Notion MCP (read-only); record `fetched_at` and, when visible, `last_edited_time` as `doc_version_or_last_edited_at`.
+c. **Classify `doc_kind`** (required before extraction; use title + purified body, never URL alone):
+   i. `scope` — PRD, RFC, requirements, AC, in/out of scope, user stories, milestones.
+   ii. `api_contract` — HTTP method + path, OpenAPI/Swagger, request/response shapes, status codes, auth headers, error shapes.
+   iii. `mixed` — substantive sections for both scope and API contract.
+   iv. `other` — scrum/standup updates, meeting notes, retros, runbooks, calendars.
+   v. Ambiguous → prefer `other`, add a `risks_and_unknowns` bullet, set `doc_kind_confidence: low`.
+d. **Freshness:** `last_edited_time` older than the task's window (default **7 days**) → `stale_doc: true`; recommend re-fetch or human confirmation. For `other` docs (rolling logs), apply to the latest dated section.
+e. **Purify** via `intakePurify.js` patterns (emails, tokens; long tables → short bullets).
+f. **Extract by kind** (short bullets only — never the full page):
+   i. `scope` / `mixed` → `scope_bullets`.
+   ii. `api_contract` / `mixed` → `api_surface_bullets` (one line each).
+   iii. `other` → `summary_bullets` from the latest relevant section.
+   iv. All kinds → `open_questions` when decisions are unresolved.
+g. Propose `suggested_graph_queries` when scope/API hints map to repo features.
 
-## Output template
+## 4. Output template
 
 ```yaml
 intake_command: from-notion
@@ -47,12 +42,12 @@ fetched_at: "<ISO>"
 doc_version_or_last_edited_at: "<from Notion when available>"
 doc_kind: scope | api_contract | mixed | other
 doc_kind_confidence: high | low
-doc_kind_rationale: "<one line — why this classification>"
+doc_kind_rationale: "<one line>"
 stale_doc: false
 purification_applied: true
-scope_bullets: []          # when doc_kind is scope or mixed
-api_surface_bullets: []    # when doc_kind is api_contract or mixed
-summary_bullets: []        # when doc_kind is other (or high-level page summary for any kind)
+scope_bullets: []          # scope or mixed
+api_surface_bullets: []    # api_contract or mixed
+summary_bullets: []        # other (or high-level summary)
 open_questions: []
 risks_and_unknowns: []
 suggested_graph_queries: []
@@ -61,7 +56,7 @@ forbidden_actions:
   - "No Notion writes."
 ```
 
-## MUST NOT
+## 5. MUST NOT
 
-- Create or update Notion pages from the agent.
-- Assume every Notion page is an API contract or scope doc — always run step 3 classification first.
+a. Create or update Notion pages from the agent.
+b. Assume every page is a contract or scope doc — always classify first (step 3c).

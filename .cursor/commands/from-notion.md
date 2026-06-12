@@ -1,19 +1,16 @@
-# `/from-notion` — read-only Notion intake
+# 1. `/from-notion` — read-only Notion intake
 
-## Input
+## 2. Input
 
 {{input}}
 
-Expect **Notion page URL** or id.
+Expect a **Notion page URL** or id.
 
-## Contract
+## 3. Contract
 
-- **Read-only** Notion.
-- Skill: [`.cursor/skills/notion-contract-loader/SKILL.md`](../skills/notion-contract-loader/SKILL.md)
+a. Follow [`notion-contract-loader`](../skills/notion-contract-loader/SKILL.md) end-to-end — it owns classification, freshness, and the output template.
 
-## Actions
+## 4. Actions
 
-1. Fetch page; record `fetched_at` and `doc_version_or_last_edited_at` when available.
-2. **Classify** `doc_kind`: `scope`, `api_contract`, `mixed`, or `other` (see skill heuristics).
-3. Purify; extract bullets by kind (`scope_bullets`, `api_surface_bullets`, or `summary_bullets`) plus open questions.
-4. Emit notion-contract-loader **output template** with `intake_command: from-notion`.
+a. Run the skill (fetch → classify `doc_kind` → purify → extract bullets by kind).
+b. Emit the skill's output template with `intake_command: from-notion`.

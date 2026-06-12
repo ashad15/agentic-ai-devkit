@@ -1,27 +1,22 @@
-# `/from-figma` — Priority-1 deep design intake
+# 1. `/from-figma` — Priority-1 deep design intake
 
-## Input
+## 2. Input
 
 {{input}}
 
-Expect a **Figma frame URL** (or file + node reference). If missing, ask once.
+Expect a **Figma frame URL** (or file + node reference); if missing, ask once.
 
-## Contract
+## 3. Contract
 
-- **Priority 1** — Figma is authoritative over Jira, Notion, and other text sources for all UI/UX facts.
-- **Read-only** Figma. No canvas/file writes.
-- **Deep fetch mandatory** — every in-scope section and frame must be fetched; shallow root-only pass is non-compliant.
-- Skill: [`.cursor/skills/figma-design-spec-loader/SKILL.md`](../skills/figma-design-spec-loader/SKILL.md) (follow end-to-end).
-- Policies: [docs/workflow/mcp-allowlist.md](../../docs/workflow/mcp-allowlist.md)
-- **MCP:** [AGENTS.md](../../AGENTS.md) — **Framelink-Figma** + `FIGMA_API_KEY` in `~/.cursor/mcp.json`.
+a. Follow [`figma-design-spec-loader`](../skills/figma-design-spec-loader/SKILL.md) end-to-end — it owns Priority 1, read-only, and deep-fetch rules.
+b. Policy: [mcp-allowlist.md](../../docs/workflow/mcp-allowlist.md). MCP setup: [AGENTS.md](../../AGENTS.md).
 
-## Actions
+## 4. Actions
 
-1. Run **figma-design-spec-loader** (Phase A → B → C).
-2. Write **`docs/workflow/figma-intake.json`** (schema: `docs/workflow/schemas/figma-intake.schema.json`).
-3. Map to `design-system` / SCSS conventions per `.cursor/rules/general-conventions.mdc`.
-4. Suggest `yarn graphify:query find <Name>` for likely components.
+a. Run the skill (Phase A → B → C); it writes `docs/workflow/figma-intake.json`.
+b. Map findings to `design-system` / SCSS conventions per `general-conventions.mdc`.
+c. Suggest `yarn graphify:query find <Name>` for likely components.
 
-## Stop conditions
+## 5. Stop conditions
 
-- Missing MCP / API key → `figma_status: needs_info`; do not substitute Jira or screenshots.
+a. Missing MCP / API key → `figma_status: needs_info`; never substitute Jira or screenshots.

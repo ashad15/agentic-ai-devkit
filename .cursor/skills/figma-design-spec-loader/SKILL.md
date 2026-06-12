@@ -6,66 +6,56 @@ description: >-
   figma.com URL appears in /from-figma, /t, /intake, or Jira-linked UI work.
 ---
 
-# figma-design-spec-loader
+# 1. figma-design-spec-loader
 
-## Priority 1
+Owns the **Figma intake rules**: Priority 1, authoritative-for-UI, mandatory deep fetch. Other files reference this; they never restate it.
 
-When a Figma URL exists: fetch Figma **before** Jira/Notion for UI facts. On conflict, **Figma wins**. Deep fetch every in-scope section/frame — root-only pass is not enough.
+## 2. Priority 1 (owned here)
 
-## Artifact (planner / implementer)
+a. When a Figma URL exists, fetch Figma **before** Jira/Notion for UI facts.
+b. On conflict with Jira/Notion prose, **Figma wins** — authoritative for all UI/UX facts.
+c. Deep fetch every in-scope section/frame; a shallow root-only pass is **non-compliant**.
+
+## 3. Artifact (read by planner / implementer)
 
 | | Path |
 |---|------|
-| **Schema (committed)** | `docs/workflow/schemas/figma-intake.schema.json` |
-| **Example (committed)** | `docs/workflow/figma-intake.example.json` |
-| **Output (generated, gitignored)** | `docs/workflow/figma-intake.json` |
+| Schema (committed) | `docs/workflow/schemas/figma-intake.schema.json` |
+| Example (committed) | `docs/workflow/figma-intake.example.json` |
+| Output (generated, gitignored) | `docs/workflow/figma-intake.json` |
 
-After intake, **write** `figma-intake.json` matching the schema. Planner and implementer should **read this file** for UI context (in addition to chat/handoff).
+## 4. MCP
 
-## MCP
+a. **Framelink** `get_figma_data` — read-only; setup: [AGENTS.md](../../../AGENTS.md).
+b. Never pass `depth` unless a node refetch fails (then `depth: 3` once).
 
-- **Framelink** `get_figma_data` — read-only; [AGENTS.md](../../../AGENTS.md) + `FIGMA_API_KEY`
-- Do not pass `depth` unless a node refetch fails (then `depth: 3` once)
+## 5. Deep fetch
 
-## Deep fetch
+a. **Phase A — Scope:**
+   i. Parse URL → `fileKey`, `nodeId` (`0-1` → `0:1`).
+   ii. Fetch root (no `depth`); build `figma_scope_tree` (in-scope sections/frames).
+   iii. Copy `metadata.components` / `componentSets` into `component_catalog[]`.
+b. **Phase B — Per in-scope `SECTION` / `FRAME` (required):**
+   i. `get_figma_data({ fileKey, nodeId })`.
+   ii. Fill `figma_frames_fetched[]`: `copy_strings`, `components_used`, `states`, `interaction_notes`.
+   iii. Add `layout_spec` when MCP provides layout (mode, direction, gap, width, height).
+   iv. Append every `INSTANCE` to `instances_flat[]`: `frame_node_id`, `instance_node_id`, `component_set_name`, `component_name`, `variant_properties`, `layer_path`.
+   v. Retry with `depth: 3` if children are empty.
+c. **Phase C — Synthesis:**
+   i. `flows_inventory` + `acceptance_criteria_from_figma` (cite `node_id`); optional `state_matrix[]` for time-based UI.
+   ii. `design_tokens_and_components` from `globalVars` / style names.
+   iii. `react_candidates[]`: per unique `component_set_name`, suggest `yarn graphify:query find <Name>`; note matches.
+   iv. `jira_figma_diffs[]` after Jira read (if any).
+   v. Write `docs/workflow/figma-intake.json` with `schema_version: "1.0.0"`, `figma_deep_fetch_complete: true`.
+d. Cap: **40** MCP calls per file; overflow → `figma_frames_pending[]`.
 
-### Phase A — Scope
+## 6. Purification + chat
 
-1. Parse URL → `fileKey`, `nodeId` (`0-1` → `0:1`).
-2. Fetch root (no `depth`). Build `figma_scope_tree` (sections/frames in scope for the ticket).
-3. Copy `metadata.components` / `componentSets` into **`component_catalog[]`**.
+a. Strip secrets, emails, blob URLs; no raw MCP dumps in chat — JSON artifact + short summary only.
+b. Optional short YAML chat summary (file name, frame count, top flows).
 
-### Phase B — Per frame (required)
+## 7. MUST NOT
 
-For each in-scope `SECTION` / `FRAME`:
-
-1. `get_figma_data({ fileKey, nodeId })`.
-2. Fill **`figma_frames_fetched[]`**: `copy_strings`, `components_used`, `states`, `interaction_notes`.
-3. **`layout_spec`** on the frame when MCP provides layout (mode, direction, gap, width, height).
-4. Append every **`INSTANCE`** to **`instances_flat[]`**: `frame_node_id`, `instance_node_id`, `component_set_name`, `component_name`, `variant_properties`, `layer_path`.
-5. Retry with `depth: 3` if children are empty.
-
-### Phase C — Synthesis
-
-1. `flows_inventory`, `acceptance_criteria_from_figma` (cite `node_id` where useful).
-2. `state_matrix[]` when the ticket has time-based UI (optional).
-3. `design_tokens_and_components` from `globalVars` / style names.
-4. **`react_candidates[]`**: per unique `component_set_name`, suggest `yarn graphify:query find <Name>` and note any matches.
-5. `jira_figma_diffs[]` after Jira read (if any).
-6. **Write** `docs/workflow/figma-intake.json` with `schema_version: "1.0.0"`, `figma_deep_fetch_complete: true`.
-
-Cap: **40** MCP calls per file; overflow → `figma_frames_pending[]`.
-
-## Purification
-
-Strip secrets, emails, blob URLs. No raw MCP dumps in chat — only the JSON artifact + short summary.
-
-## Chat summary (optional)
-
-After writing JSON, you may paste a **short** YAML summary (file name, frame count, top flows) — full data lives in `figma-intake.json`.
-
-## MUST NOT
-
-- Figma writes.
-- Shallow root-only fetch.
-- Skip `instances_flat` or `figma_frames_fetched` for in-scope frames.
+a. Figma writes.
+b. Shallow root-only fetch.
+c. Skip `instances_flat` or `figma_frames_fetched` for in-scope frames.
