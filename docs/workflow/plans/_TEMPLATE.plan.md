@@ -56,9 +56,9 @@ overview: "<One sentence outcome>"
 
 ## Per-file intent
 
-| Path | Action | Change | Pattern to follow | Edge cases |
-|------|--------|--------|-------------------|------------|
-| `src/...` | modify | … | … | … |
+| Path | Action | Change | Why / intent | Pattern to follow | Edge cases |
+|------|--------|--------|--------------|-------------------|------------|
+| `src/...` | modify | … | … | … | … |
 
 ## Files
 
@@ -68,7 +68,20 @@ overview: "<One sentence outcome>"
 
 ## Data flow
 
-- User … → component → dispatch → `_axios` → reducer → UI
+<!-- Full trace with real symbol names, including loading + error branches. -->
+
+- User <action> → `<Component>` → `dispatch(<actionCreator>)` → `_axios.<method>('<path>')` → `<Reducer>` slice `<key>` → `useSelector(<selector>)` → UI <effect>
+- Loading branch: … · Error branch: …
+
+## Behavioral notes & gotchas
+
+<!-- What the planner learned reading source that a diff-only reader would miss.
+     Required when ≥2 non-trivial source files were read. This is the implementer's
+     context channel — it lives in .plan.md, NOT in plan-brief.md (user-only). -->
+
+- <Non-obvious flow / side effect to respect>
+- <Surrounding-code convention in this module>
+- <Edge case found in source, not stated in the ticket>
 
 ## Implementation todos
 

@@ -10,7 +10,6 @@ c. `.plan.md` is the **dense execution spec** (graph snapshot, per-file intent, 
 |------|-------|
 | Dense plan | `docs/workflow/plans/<task_id>.plan.md` (`.plan.md` extension required) |
 | Human review brief | `docs/workflow/plans/<task_id>.plan-brief.md` |
-| Flow graph | `docs/workflow/plans/<task_id>.flow.html` |
 | Handoff | `docs/workflow/handoffs/<task_id>-planner.json` |
 | `task_id` | Short kebab slug from ticket or task |
 
@@ -36,13 +35,14 @@ d. **## Scope** — in / out; **Scope gaps** subsection when intake items are ex
 e. **## Graph context (planning snapshot)** — required when graph used (template in §5).
 f. **## Intake & context** — artifact paths + key AC / Figma frame IDs / sheet P1 references.
 g. **## Approach** — only the chosen path after decisions resolve; conditional subsections while `awaiting_decisions`.
-h. **## Per-file intent** — table: Path | Action | Change | Pattern to follow | Edge cases.
+h. **## Per-file intent** — table: Path | Action | Change | Why / intent | Pattern to follow | Edge cases. **Why / intent** = the constraint/behavior the change exists to satisfy (not a restatement of Change).
 i. **## Files** — modify / create; **RS** column when the RS gate ran; must match handoff `files_to_modify`.
-j. **## Data flow** — user → component → dispatch → API → reducer → UI.
-k. **## Optional enhancements** — out of scope; not in `files_to_modify`.
-l. **## Implementation todos** — mirror frontmatter `todos`.
-m. **## Validation** — checklist tied to AC / Figma / sheet P1.
-n. **## Risks & assumptions** — no Continue block stamping approval on the file.
+j. **## Data flow** — full trace with real symbol names: user → component → `dispatch(<creator>)` → `_axios` → reducer slice → `useSelector(<selector>)` → UI; include loading + error branches.
+k. **## Behavioral notes & gotchas** — non-obvious flows, side effects, module conventions, and source-discovered edge cases a diff-only reader would miss. This is the implementer's context channel; required when handoff `files_read` lists ≥2 non-trivial source files. Lives in `.plan.md` only — never duplicated for consumption from `plan-brief.md`.
+l. **## Optional enhancements** — out of scope; not in `files_to_modify`.
+m. **## Implementation todos** — mirror frontmatter `todos`.
+n. **## Validation** — checklist tied to AC / Figma / sheet P1.
+o. **## Risks & assumptions** — no Continue block stamping approval on the file.
 
 ## 5. Graph context template (when graph used)
 
@@ -73,26 +73,23 @@ b. Required sections (order):
    vi. **## Suggested review points** — what to verify visually/behaviorally.
    vii. **## Optional suggestions (not in scope unless approved)**.
    viii. **## Reviewer notes (editable)** — freeform for the human.
-c. End with the review choices block: **Proceed** / **Revise** / **Reject**.
+c. End with the review choices block: **Implement** / **Update plan** / **Cancel**.
 
-## 7. Flow graph (`.flow.html`) — required
-
-a. Visual flow graph of the plan's data + UI flow (user → UI → dispatch → `_axios` → state → UI effects) — not an import graph.
-b. Renders without network calls, as an **inline SVG flowchart** (no ASCII `<pre>`), matching the plan's **Data flow** section.
-
-## 8. RS gate
+## 7. RS gate
 
 a. Draft scope includes `kit-profile/paths/reusableSnippets` → [planner.md step 6b](../../.cursor/agents/planner.md); mark approved RS rows `RS: yes` in Files.
 
-## 9. Dense plan quality bar (handoff incomplete when)
+## 8. Dense plan quality bar (handoff incomplete when)
 
 a. **Implementation invariant** missing or generic.
-b. **Per-file intent** lacks **Change** + **Pattern to follow**.
+b. **Per-file intent** lacks **Change**, **Why / intent**, or **Pattern to follow**.
 c. **Graph context** empty while the handoff has graph `evidence_refs`.
 d. **Approach** generic with no per-file detail.
 e. Handoff `files_read` = every source file in **Per-file intent** + **Graph context**.
+f. **Behavioral notes & gotchas** empty while the handoff `files_read` lists ≥2 non-trivial source files.
+g. **Data flow** is a single line / lacks real symbol names + loading/error branches when the change touches dispatch → API → reducer.
 
-## 10. STEP 1.5 and simple tasks
+## 9. STEP 1.5 and simple tasks
 
-a. The orchestrator (`t.md` STEP 1.5) owns the AskQuestion gate and revise loop.
-b. SIMPLE tasks with no forks: omit **## Decisions**; still produce `.plan.md` + `plan-brief.md` + `flow.html` + AskQuestion.
+a. The orchestrator (`t.md` STEP 1.5) owns the AskQuestion gate (**Implement** / **Update plan** / **Cancel**) and the update-plan loop.
+b. SIMPLE tasks with no forks: omit **## Decisions**; still produce `.plan.md` + `plan-brief.md` + AskQuestion.

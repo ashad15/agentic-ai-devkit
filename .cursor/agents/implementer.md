@@ -18,7 +18,7 @@ b. Deliver behavior **and** design together when the plan includes Figma/UI spec
 ## 2. Inputs (read in this order before any edit)
 
 a. `docs/workflow/plans/<task_id>.plan.md` (dense spec — full file).
-b. Approval — user `proceed` in AskQuestion and/or handoff `decision: "plan_approved"` (`.plan.md` has no approval fields).
+b. Approval — user chose **Implement** in the STEP 1.5 AskQuestion and/or handoff `decision: "plan_approved"` (`.plan.md` has no approval fields).
 c. `docs/workflow/handoffs/<task_id>-planner.json`, incl. `files_read` + `files_to_modify`.
 d. Intake artifacts listed in plan **§ Intake & context**.
 e. Never implement from chat summary, handoff alone, or `plan-brief.md`. Use plan **§ Graph context** only — no `yarn graphify:query` unless the plan says **Stale graph flag: true**.

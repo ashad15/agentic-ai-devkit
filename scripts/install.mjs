@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 /**
- * Install ai-devkit into a consumer repo: copy trees, merge package.json scripts,
- * select repo profile, write .cursor/kit-profile.json, graph build.
+ * Install ai-devkit into a consumer repo: sync kit trees (add missing paths, replace
+ * existing paths — consumer-only files at other paths are untouched), merge package.json
+ * scripts, select repo profile, write .cursor/kit-profile.json, graph build.
  *
  * Usage: node scripts/install.mjs [consumerRoot] [--repo dashboard|adminPanel|chat]
  * Env: AI_DEVKIT_ROOT, AI_DEVKIT_REPO
@@ -60,7 +61,25 @@ function resolveKitRoot(consumerRoot) {
   return path.join(consumerRoot, "ai-devkit");
 }
 
-function copyDir(src, dest) {
+function createSyncStats() {
+  return { added: 0, replaced: 0 };
+}
+
+function syncKitFile(from, to, consumerRoot, stats) {
+  fs.mkdirSync(path.dirname(to), { recursive: true });
+  const rel = path.relative(consumerRoot, to);
+  const existed = fs.existsSync(to);
+  fs.copyFileSync(from, to);
+  if (existed) {
+    stats.replaced += 1;
+    console.log(`[ai-devkit:install] replaced ${rel}`);
+  } else {
+    stats.added += 1;
+    console.log(`[ai-devkit:install] added ${rel}`);
+  }
+}
+
+function syncDir(src, dest, consumerRoot, stats) {
   if (!fs.existsSync(src)) die(`missing kit path: ${src}`);
   if (path.resolve(src) === path.resolve(dest)) {
     console.log(`[ai-devkit:install] skip sync (kit root equals consumer): ${src}`);
@@ -71,8 +90,8 @@ function copyDir(src, dest) {
     if (ent.name === ".git") continue;
     const from = path.join(src, ent.name);
     const to = path.join(dest, ent.name);
-    if (ent.isDirectory()) copyDir(from, to);
-    else fs.copyFileSync(from, to);
+    if (ent.isDirectory()) syncDir(from, to, consumerRoot, stats);
+    else syncKitFile(from, to, consumerRoot, stats);
   }
 }
 
@@ -116,23 +135,26 @@ function stripLegacyConsumerScripts(consumerRoot) {
   }
 }
 
-function syncAgentsMdFromKit(kitRoot, consumerRoot) {
+function syncAgentsMdFromKit(kitRoot, consumerRoot, stats) {
   if (path.resolve(kitRoot) === path.resolve(consumerRoot)) {
-    console.log("[ai-devkit:install] skip AGENTS.md copy (kit root equals consumer)");
+    console.log("[ai-devkit:install] skip AGENTS.md sync (kit root equals consumer)");
     return;
   }
   const src = path.join(kitRoot, "AGENTS.md");
   const dest = path.join(consumerRoot, "AGENTS.md");
   if (!fs.existsSync(src)) die(`kit missing AGENTS.md: ${src}`);
-  fs.copyFileSync(src, dest);
-  console.log("[ai-devkit:install] copied AGENTS.md from kit");
+  syncKitFile(src, dest, consumerRoot, stats);
 }
 
-function ensureHandoffs(consumerRoot) {
+function ensureHandoffs(consumerRoot, stats) {
   const d = path.join(consumerRoot, "docs/workflow/handoffs");
   fs.mkdirSync(d, { recursive: true });
   const keep = path.join(d, ".gitkeep");
-  if (!fs.existsSync(keep)) fs.writeFileSync(keep, "", "utf8");
+  if (!fs.existsSync(keep)) {
+    fs.writeFileSync(keep, "", "utf8");
+    stats.added += 1;
+    console.log(`[ai-devkit:install] added ${path.relative(consumerRoot, keep)}`);
+  }
 }
 
 function runGraphBuild(consumerRoot) {
@@ -201,24 +223,29 @@ async function main() {
 
   console.log(`[ai-devkit:install] repo profile: ${profile.repoName}`);
 
+  const syncStats = createSyncStats();
+
   for (const [relKit, relConsumer] of KIT_DIRS) {
     const src = path.join(kitRoot, relKit);
     const dest = path.join(resolvedConsumer, relConsumer);
-    copyDir(src, dest);
-    console.log(`[ai-devkit:install] synced ${relKit} -> ${relConsumer}`);
+    console.log(`[ai-devkit:install] syncing ${relKit} -> ${relConsumer}`);
+    syncDir(src, dest, resolvedConsumer, syncStats);
   }
 
   const profilePath = writeKitProfile(resolvedConsumer, profile);
   console.log(`[ai-devkit:install] wrote ${path.relative(resolvedConsumer, profilePath)}`);
 
-  ensureHandoffs(resolvedConsumer);
+  ensureHandoffs(resolvedConsumer, syncStats);
   mergePackageJson(resolvedConsumer, path.join(kitRoot, "scripts", "package-merge.json"));
   stripLegacyConsumerScripts(resolvedConsumer);
 
-  syncAgentsMdFromKit(kitRoot, resolvedConsumer);
+  syncAgentsMdFromKit(kitRoot, resolvedConsumer, syncStats);
 
   runGraphBuild(resolvedConsumer);
 
+  console.log(
+    `[ai-devkit:install] file sync summary: ${syncStats.added} added, ${syncStats.replaced} replaced`
+  );
   console.log("[ai-devkit:install] done");
 }
 

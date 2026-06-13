@@ -75,11 +75,11 @@ Track throughout (Status: Pending / Completed / Skipped / Failed):
 a. Read `.cursor/agents/planner.md` first and apply it — else **STOP (NON-COMPLIANT)**.
 b. Execute with STEP 0 context; handoff must satisfy graph-or-skip (graph-first §5) — else **STOP (NON-COMPLIANT)**.
 c. Planner outputs (shape: [plan-format.md](../../docs/workflow/plan-format.md)):
-   i. `docs/workflow/plans/<task_id>.plan.md` + `.plan-brief.md` + `.flow.html`.
+   i. `docs/workflow/plans/<task_id>.plan.md` + `.plan-brief.md`.
    ii. Complexity (`SIMPLE` / `MEDIUM` / `COMPLEX`) + recommended pipeline.
    iii. **Decisions** (options, unselected) when forks exist.
    iv. Chat: short summary only — never the full plan body.
-d. Same turn: open `plan-brief.md` + `flow.html` in editor (`cursor -g -r …`), write + validate the planner handoff (§15 EXECUTION RULES), run STEP 1.5, **STOP**. Never run STEP 2.
+d. Same turn: open `plan-brief.md` in editor (`cursor -g -r …`) for the human, write + validate the planner handoff (§15 EXECUTION RULES), run STEP 1.5, **STOP**. Never run STEP 2.
 e. **RS pre-gate:** draft scope touches `kit-profile/paths/reusableSnippets` → planner AskQuestion (`rs_allow` / `rs_deny`) and stop before artifacts — `planner.md` step 6b.
 f. Stage-skip (planner is authoritative):
    i. `IMPLEMENT -> REVIEW` recommended (SIMPLE) → skip testCaseWriter + validator.
@@ -88,10 +88,15 @@ f. Stage-skip (planner is authoritative):
 ## 10. STEP 1.5: HUMAN PLAN REVIEW
 
 a. **Stop and wait for the user** — same turn as STEP 1; no implementation this turn.
-b. Point to `plan-brief.md` + `flow.html` (review) and `.plan.md` (dense spec); summary ≤5 bullets.
-c. Mandatory `AskQuestion` — `proceed` | `revise` | `reject` (text-only is non-compliant); one extra question per open **Decisions** fork.
-d. `proceed` → handoff `decision: "plan_approved"` → STEP 2+. Never edit `.plan.md` to stamp approval.
-e. `revise` → update `.plan.md` + `plan-brief.md` + `flow.html`; re-AskQuestion.
+b. Auto-open `plan-brief.md` (`cursor -g -r …`) and ask the user to read it; it is the only human review artifact. `.plan.md` remains the dense spec for the implementer. Summary ≤5 bullets.
+c. Mandatory `AskQuestion` (in-prompt only — text-only / chat-listed options are non-compliant) with exactly three options:
+   i. **Implement** — approve the plan and execute it.
+   ii. **Update plan** — revise the plan before implementing.
+   iii. **Cancel** — stop the workflow entirely.
+   One extra question per open **Decisions** fork may accompany it.
+d. **Implement** → handoff `decision: "plan_approved"` → STEP 2+. Never edit `.plan.md` to stamp approval.
+e. **Update plan** → post one plain chat line asking what the user wants to change, then **STOP and end the turn** (no second AskQuestion yet). When the user replies with the requested changes, re-run STEP 1 to **overwrite** the same `.plan.md` + `.plan-brief.md` (same `<task_id>`; not a new versioned file), re-open `plan-brief.md`, then re-ask the STEP 1.5 AskQuestion (§10c). Loop until **Implement** or **Cancel**.
+f. **Cancel** → stop the workflow immediately: no handoff, no further questions, no execution.
 
 ## 11. STEP 2: PARALLEL EXECUTION (IMPLEMENTER + TESTCASEWRITER)
 
@@ -162,7 +167,7 @@ b. After STEP 1.5 (plan only, waiting for user):
 | Stage | Status | Notes |
 | Context | Completed | … |
 | Planner | Completed | `docs/workflow/plans/<task_id>.plan.md` |
-| Plan review | **Awaiting user** | Resolve Decisions → Build or Approve |
+| Plan review | **Awaiting user** | Resolve Decisions → Implement / Update plan / Cancel |
 
 ### Plan Summary
 <max 5 bullets>
@@ -171,7 +176,7 @@ b. After STEP 1.5 (plan only, waiting for user):
 <unresolved decision ids, or "None">
 
 ### Next step
-Review `plan-brief.md` + `flow.html`, then answer AskQuestion: **Build** / **Approve** / **Revise** / **Reject**.
+Review `plan-brief.md`, then answer AskQuestion: **Implement** / **Update plan** / **Cancel**.
 
 c. After full pipeline (STEP 2–4):
 

@@ -25,7 +25,7 @@
 
 - …
 
-## Revise focus options
+## Update-plan focus options
 
 | id | Label |
 |----|--------|
@@ -33,6 +33,10 @@
 
 ## Reviewer notes (editable)
 
-<Type feedback for **Revise**.>
+<Type what you want changed if you choose **Update plan**.>
 
-> Dense spec: `docs/workflow/plans/<task_id>.plan.md`
+---
+
+**Next step:** answer the prompt — **Implement** / **Update plan** / **Cancel**.
+
+> Dense spec (implementer-only): `docs/workflow/plans/<task_id>.plan.md`

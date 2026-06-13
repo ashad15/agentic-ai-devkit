@@ -2,13 +2,13 @@
 
 Portable **Cursor agent workflow** for infeedo-style apps: `.cursor` (agents, commands, skills, rules), `docs/workflow`, **`tools/graphify`** + committed **`docs/graph/`** (schemas, `index.json`, `graphInfo.md`), `tools/intake`, `tools/agent-guardrails`.
 
-Install copies `tools/graphify` and `docs/graph/` into the **consumer repo root** (same layout as a first-party app), so `lib.js` resolves `ROOT` to that app. After install, run **`yarn graphify`** once to regenerate `docs/graph/` for that repo’s `src/` (JSONL bodies stay gitignored per your consumer `.gitignore`).
+Install syncs `tools/graphify` and `docs/graph/` into the **consumer repo root** (same layout as a first-party app), so `lib.js` resolves `ROOT` to that app. After install, run **`yarn graphify`** once to regenerate `docs/graph/` for that repo’s `src/` (JSONL bodies stay gitignored per your consumer `.gitignore`). Per-path behavior: kit files **add** when missing, **replace** when the same path already exists; consumer-only files at other paths are left untouched.
 
 ## Const + AGENTS (A3)
 
 - **`const/learnings-config.json`** — fixed **`generalLearning`** path (kit-wide).
 - **`const/kit-const.json`** — per-repo profiles (`dashboard`, `adminPanel`, `chat`): **paths**, **stackSummary**, **repoLearning**.
-- **`ai-devkit install --repo <name>`** — copies kit trees, writes **`.cursor/kit-profile.json`** (paths, stack, learnings). § DYNAMIC PATHS in **`AGENTS.md`** is the single read-once contract.
+- **`ai-devkit install --repo <name>`** — syncs kit trees (add or replace per path), writes **`.cursor/kit-profile.json`** (paths, stack, learnings). § DYNAMIC PATHS in **`AGENTS.md`** is the single read-once contract.
 - Interactive install prompts: `Repo profile? (adminPanel, chat, dashboard):` when TTY and no `--repo` / `AI_DEVKIT_REPO`.
 - Tools (graphify, guardrails, pr-review scan) read **`.cursor/kit-profile.json`** — no hardcoded `src/...` in kit code.
 
@@ -24,7 +24,7 @@ node ./ai-devkit/scripts/install.mjs .
 AI_DEVKIT_ROOT=/path/to/ai-devkit node /path/to/ai-devkit/scripts/install.mjs /path/to/consumer
 ```
 
-This copies kit trees into the consumer (`.cursor`, `docs/workflow`, `docs/graph`, `tools/intake`, `tools/agent-guardrails`, `tools/graphify`, `tools/kit`, `const`), merges **`scripts/package-merge.json`** into `package.json` (graphify + guardrails scripts only — **not** `ai-devkit:install`), removes a legacy **`ai-devkit:install`** script if present, writes **`.cursor/kit-profile.json`**, copies **`AGENTS.md`** from the kit (§ DYNAMIC PATHS is the read-once contract), ensures `docs/workflow/handoffs/.gitkeep`, and runs **`yarn graphify`** (or `node tools/graphify/index.js`) when `src/` exists.
+This syncs kit trees into the consumer (`.cursor`, `docs/workflow`, `docs/graph`, `tools/intake`, `tools/agent-guardrails`, `tools/graphify`, `tools/kit`, `const`): each kit file **adds** when missing at that path or **replaces** when it already exists (logged per file). Consumer-only files at other paths are untouched. Also merges **`scripts/package-merge.json`** into `package.json` (graphify + guardrails scripts only — **not** `ai-devkit:install`), removes a legacy **`ai-devkit:install`** script if present, writes **`.cursor/kit-profile.json`**, syncs **`AGENTS.md`** from the kit (§ DYNAMIC PATHS is the read-once contract), ensures `docs/workflow/handoffs/.gitkeep`, and runs **`yarn graphify`** (or `node tools/graphify/index.js`) when `src/` exists.
 
 ## Global CLI (`ai-devkit`)
 
@@ -89,7 +89,7 @@ git submodule add git@bitbucket.org:YOUR_ORG/ai-devkit.git ai-devkit
 node ./ai-devkit/scripts/install.mjs .
 ```
 
-`install.mjs` copies kit assets (including **`AGENTS.md`**) into the consumer repo and runs a **graph build** at the end (`yarn graphify`), so `docs/graph/` matches that app’s `src/` (schemas ship with the kit; JSONL bodies stay gitignored per consumer `.gitignore`). Use the **`ai-devkit`** global CLI instead if you are not using a submodule.
+`install.mjs` syncs kit assets (including **`AGENTS.md`**) into the consumer repo — add when missing, replace when the path exists — and runs a **graph build** at the end (`yarn graphify`), so `docs/graph/` matches that app’s `src/` (schemas ship with the kit; JSONL bodies stay gitignored per consumer `.gitignore`). Use the **`ai-devkit`** global CLI instead if you are not using a submodule.
 
 ## OSS Audit Agent (`oss-audit-agent`)
 

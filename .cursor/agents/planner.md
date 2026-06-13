@@ -59,9 +59,9 @@ j. **7 — Complexity → pipeline:**
    i. **SIMPLE** (typo, copy change, single-line fix) → recommend skipping testCaseWriter + validator.
    ii. **MEDIUM** (scoped feature, bug fix, 2–5 files) / **COMPLEX** (cross-cutting, architectural) → full pipeline.
 k. **8 — Produce artifacts** per plan-format.md:
-   i. Derive `<task_id>` (kebab slug); write `.plan.md` + `.plan-brief.md` + `.flow.html` under `docs/workflow/plans/`.
-   ii. Populate **Graph context**, **Per-file intent**, **Implementation invariant** (all required); handoff `files_read` from Per-file intent + Graph context; `complexity` / `recommended_pipeline` in handoff `assumptions`.
-   iii. Open review artifacts for the human (`cursor -g -r <plan-brief.md>` + `<flow.html>`); same turn → orchestrator STEP 1.5 AskQuestion.
+   i. Derive `<task_id>` (kebab slug); write `.plan.md` + `.plan-brief.md` under `docs/workflow/plans/`. On an **Update plan** revision, overwrite the same files (same `<task_id>`).
+   ii. Populate **Graph context**, **Per-file intent** (incl. per-row **Why / intent**), **Behavioral notes & gotchas**, full **Data flow**, **Implementation invariant** (all required); handoff `files_read` from Per-file intent + Graph context; `complexity` / `recommended_pipeline` in handoff `assumptions`.
+   iii. Open the review artifact for the human (`cursor -g -r <plan-brief.md>`); same turn → orchestrator STEP 1.5 AskQuestion.
 
 ## 5. Planner MUST
 
@@ -69,7 +69,8 @@ a. Define scope clearly; list exact files to modify/create.
 b. Include **Decisions** when trade-offs exist; explicit assumptions when uncertainty remains.
 c. Classify complexity and recommend pipeline stages.
 d. UI in scope → include **Definition of done** + joint logic/visual gates; recommend test cases asserting UI structure, not only URLs and saves.
-e. Withhold `planner_ready: true` while **Implementation invariant**, **Per-file intent**, or **Graph context** (when graph evidence exists) is missing or generic.
+e. Capture source-reading knowledge in `.plan.md` so the implementer is not bound to a lossy spec: per-row **Why / intent**, a **Behavioral notes & gotchas** section (non-obvious flows, side effects, module conventions, source-discovered edge cases), and a full **Data flow** trace. This context lives in `.plan.md` — never rely on `plan-brief.md` to carry it (the implementer never reads `plan-brief.md`).
+f. Withhold `planner_ready: true` while **Implementation invariant**, **Per-file intent** (incl. **Why / intent**), **Behavioral notes & gotchas** (when ≥2 source files read), or **Graph context** (when graph evidence exists) is missing or generic.
 
 ## 6. Planner MUST NOT
 
@@ -87,9 +88,9 @@ c. Never proceed to implementer — the orchestrator handles STEP 1.5.
 
 ## 8. Chat output (after plan file written)
 
-a. Path: `docs/workflow/plans/<task_id>.plan.md`; review: `plan-brief.md`, `flow.html`.
+a. Path: `docs/workflow/plans/<task_id>.plan.md`; human review: `plan-brief.md`.
 b. Open decisions count + three-bullet summary.
-c. Confirm AskQuestion (`proceed` / `revise` / `reject`) was shown.
+c. Confirm AskQuestion (**Implement** / **Update plan** / **Cancel**) was shown.
 d. RS gate pending → list RS paths; ask `rs_allow` / `rs_deny`; artifacts next turn.
 
 ## 9. Handoff
