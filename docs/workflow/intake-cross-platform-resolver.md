@@ -14,7 +14,7 @@ b. **Fetch primary** via the correct read-only MCP ([mcp-allowlist.md](mcp-allow
 c. **Extract links** from the purified summary (Notion, Confluence, Sentry, Datadog, Google Sheets); Bitbucket PR URLs → `links` only, no MCP.
 d. **Fetch each remaining linked artifact** read-only + purify:
    i. Never shallow-fetch Figma again.
-   ii. Sheets → [google-sheet-context-loader](../../.cursor/skills/google-sheet-context-loader/SKILL.md) (tier-capped `sheet-intake.json` only).
+   ii. Sheets → [google-sheet-context-loader](../../.cursor/skills/google-sheet-context-loader/SKILL.md) (tier-capped `intake/<task_id>-sheet-intake.json` only; **section-first** when orchestrated context is present).
 e. **Emit `planner_brief`** with:
    i. `figma_priority: 1` when Figma ran; `acceptance_criteria_from_figma` / `figma_frames_fetched` required when linked.
    ii. `sheet_fetch_complete` / `priority_extracted` summary when Sheets linked.

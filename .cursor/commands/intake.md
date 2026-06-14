@@ -14,7 +14,7 @@ b. Follow [`intake-loader`](../skills/intake-loader/SKILL.md) end-to-end (allowl
 ## 4. Behavior (summary — detail owned by the skill)
 
 a. Figma URL anywhere → [figma-design-spec-loader](../skills/figma-design-spec-loader/SKILL.md) deep fetch first (Priority 1).
-b. Sheet URL anywhere → [google-sheet-context-loader](../skills/google-sheet-context-loader/SKILL.md) → `docs/workflow/sheet-intake.json`.
+b. Sheet URL anywhere → [google-sheet-context-loader](../skills/google-sheet-context-loader/SKILL.md) → `docs/workflow/intake/<task_id>-sheet-intake.json` (section headings discovered; orchestrated context selects one section).
 c. Fetch + purify the root; extract outbound links from the **root only**; fetch each child once (max 15).
 d. Emit the intake-loader output template merged with Figma/Sheet fields when linked.
 

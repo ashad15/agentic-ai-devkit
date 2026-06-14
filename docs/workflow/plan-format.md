@@ -11,6 +11,8 @@ c. `.plan.md` is the **dense execution spec** (graph snapshot, per-file intent, 
 | Dense plan | `docs/workflow/plans/<task_id>.plan.md` (`.plan.md` extension required) |
 | Human review brief | `docs/workflow/plans/<task_id>.plan-brief.md` |
 | Handoff | `docs/workflow/handoffs/<task_id>-planner.json` |
+| Test cases | `docs/workflow/test-cases/<task_id>-test-case.json` (shape: [test-case-format.md](../test-case-format.md)) |
+| Intake (when present) | `docs/workflow/intake/<task_id>-figma-intake.json`, `docs/workflow/intake/<task_id>-sheet-intake.json` |
 | `task_id` | Short kebab slug from ticket or task |
 
 ## 3. YAML frontmatter (optional — minimal only)
@@ -72,8 +74,7 @@ b. Required sections (order):
    v. **## Risks & mitigations**.
    vi. **## Suggested review points** — what to verify visually/behaviorally.
    vii. **## Optional suggestions (not in scope unless approved)**.
-   viii. **## Reviewer notes (editable)** — freeform for the human.
-c. End with the review choices block: **Implement** / **Update plan** / **Cancel**.
+c. End with a one-line pointer to `.plan.md` only. **Never** include HTML comments, “type here” placeholders, **## Reviewer notes**, or **Update-plan focus options** — human review feedback and **Implement** / **Update plan** / **Cancel** run exclusively via STEP 1.5 `AskQuestion` in chat (and plain chat on **Update plan** follow-up).
 
 ## 7. RS gate
 

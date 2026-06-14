@@ -12,12 +12,14 @@ Every cross-cutting rule has **one** home; everywhere else only points there. Ne
 | Stage order, gates, STOP conditions, retries, intake order (STEP 0a) | [`.cursor/commands/t.md`](../../.cursor/commands/t.md) |
 | Precedence, scope contract, guardrails, fresh-conversation | **This file** (§3–§6) |
 | Plan file shape + review artifacts | [`plan-format.md`](plan-format.md) |
+| Test-case file shape + `sheet_origin` | [`test-case-format.md`](test-case-format.md) |
+| Workflow folder layout | [`README.md`](README.md) |
 | Graph usage policy, `query_id` evidence, skip rule, "code is truth" | [`graph-first.mdc`](../../.cursor/rules/graph-first.mdc) |
 | Graph query mechanics | [`graph-query` skill](../../.cursor/skills/graph-query/SKILL.md) |
 | Dynamic paths, graph inventory, MCP setup, intake-skill → artifact map | [`AGENTS.md`](../../AGENTS.md) |
 | Code patterns | [`general-conventions.mdc`](../../.cursor/rules/general-conventions.mdc) |
 | Figma Priority 1 + deep fetch | [`figma-design-spec-loader` skill](../../.cursor/skills/figma-design-spec-loader/SKILL.md) |
-| Sheet tiers, caps, modes | [`google-sheet-context-loader` skill](../../.cursor/skills/google-sheet-context-loader/SKILL.md) |
+| Sheet tiers, caps, modes, **section-first heading selection** | [`google-sheet-context-loader` skill](../../.cursor/skills/google-sheet-context-loader/SKILL.md) |
 | Read-only intake contract | [`intake-readonly-contract.md`](intake-readonly-contract.md) |
 | Visual parity = logic parity; RS gate (step 6b) | [`planner.md`](../../.cursor/agents/planner.md) |
 | Per-stage behavior + verdict flags | [`.cursor/agents/<role>.md`](../../.cursor/agents/) |
@@ -39,7 +41,7 @@ c. Handoff evidence: graph citation or `graphify_skip_reason` (graph-first §5),
 
 ## 4. Scope contract (orchestrator)
 
-a. Each stage handoff must list `files_to_modify` + `forbidden_actions` (`stage-handoff.schema.json`). Optional `scope_contract` adds `forbidden_prefixes` + `allowed_write_roots`, enforced by the guardrail script for implementer / testCaseWriter handoffs.
+a. Each stage handoff must list `files_to_modify` + `forbidden_actions` (`schemas/stage-handoff.schema.json`). Optional `scope_contract` adds `forbidden_prefixes` + `allowed_write_roots`, enforced by the guardrail script for implementer / testCaseWriter handoffs.
 b. Treat as deny / non-compliant:
    i. Edits outside `files_to_modify` without an updated planner-approved scope.
    ii. Overlapping contradictory writes to the same file from parallel steps without a merge plan.
@@ -71,6 +73,8 @@ b. Commands:
 
 ## 7. Related paths
 
-a. `docs/workflow/stage-handoff.schema.json` / `.example.json` — handoff contract + smoke example.
+a. `docs/workflow/schemas/stage-handoff.schema.json` / `stage-handoff.example.json` — handoff contract + smoke example.
 b. `docs/workflow/handoffs/<task_id>-<stage_id>.json` — per-stage outputs from `/t`.
-c. Intake commands + loader skills map: [`AGENTS.md`](../../AGENTS.md) §4.
+c. `docs/workflow/test-cases/<task_id>-test-case.json` — per-build validation checklist.
+d. `docs/workflow/intake/<task_id>-{figma,sheet}-intake.json` — purified intake artifacts.
+e. Intake commands + loader skills map: [`AGENTS.md`](../../AGENTS.md) §4.

@@ -146,14 +146,22 @@ function syncAgentsMdFromKit(kitRoot, consumerRoot, stats) {
   syncKitFile(src, dest, consumerRoot, stats);
 }
 
-function ensureHandoffs(consumerRoot, stats) {
-  const d = path.join(consumerRoot, "docs/workflow/handoffs");
-  fs.mkdirSync(d, { recursive: true });
-  const keep = path.join(d, ".gitkeep");
-  if (!fs.existsSync(keep)) {
-    fs.writeFileSync(keep, "", "utf8");
-    stats.added += 1;
-    console.log(`[ai-devkit:install] added ${path.relative(consumerRoot, keep)}`);
+function ensureWorkflowDirs(consumerRoot, stats) {
+  const dirs = [
+    "docs/workflow/handoffs",
+    "docs/workflow/intake",
+    "docs/workflow/test-cases",
+    "docs/workflow/writeback",
+  ];
+  for (const rel of dirs) {
+    const d = path.join(consumerRoot, rel);
+    fs.mkdirSync(d, { recursive: true });
+    const keep = path.join(d, ".gitkeep");
+    if (!fs.existsSync(keep)) {
+      fs.writeFileSync(keep, "", "utf8");
+      stats.added += 1;
+      console.log(`[ai-devkit:install] added ${path.relative(consumerRoot, keep)}`);
+    }
   }
 }
 
@@ -235,7 +243,7 @@ async function main() {
   const profilePath = writeKitProfile(resolvedConsumer, profile);
   console.log(`[ai-devkit:install] wrote ${path.relative(resolvedConsumer, profilePath)}`);
 
-  ensureHandoffs(resolvedConsumer, syncStats);
+  ensureWorkflowDirs(resolvedConsumer, syncStats);
   mergePackageJson(resolvedConsumer, path.join(kitRoot, "scripts", "package-merge.json"));
   stripLegacyConsumerScripts(resolvedConsumer);
 

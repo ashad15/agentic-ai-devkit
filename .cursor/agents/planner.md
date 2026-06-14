@@ -25,8 +25,9 @@ b. Graph usage + "code is truth": [graph-first.mdc](../rules/graph-first.mdc); v
 
 a. User task + workflow constraints from `.cursor/commands/t.md`.
 b. `docs/graph/` queries ([`graph-query` skill](../skills/graph-query/SKILL.md)) + existing codebase structure.
-c. Intake artifacts when present: `docs/workflow/figma-intake.json`, `docs/workflow/sheet-intake.json` — never chat summaries alone.
+c. Intake artifacts when present: `docs/workflow/intake/<task_id>-figma-intake.json`, `docs/workflow/intake/<task_id>-sheet-intake.json` — never chat summaries alone.
    i. Figma in scope → run `figma-design-spec-loader` deep fetch on in-scope frames before finalizing layout AC.
+   ii. Sheet in scope → use P1 rows from `selected_sections` only; cite the matched heading in **Scope** / validation when acceptance cases come from the sheet.
 d. Template: `docs/workflow/plans/_TEMPLATE.plan.md`.
 
 ## 4. Strict planning workflow
@@ -61,7 +62,7 @@ j. **7 — Complexity → pipeline:**
 k. **8 — Produce artifacts** per plan-format.md:
    i. Derive `<task_id>` (kebab slug); write `.plan.md` + `.plan-brief.md` under `docs/workflow/plans/`. On an **Update plan** revision, overwrite the same files (same `<task_id>`).
    ii. Populate **Graph context**, **Per-file intent** (incl. per-row **Why / intent**), **Behavioral notes & gotchas**, full **Data flow**, **Implementation invariant** (all required); handoff `files_read` from Per-file intent + Graph context; `complexity` / `recommended_pipeline` in handoff `assumptions`.
-   iii. Open the review artifact for the human (`cursor -g -r <plan-brief.md>`); same turn → orchestrator STEP 1.5 AskQuestion.
+   iii. Open the review artifact for the human (`yarn agent:open-plan-brief docs/workflow/plans/<task_id>.plan-brief.md`); same turn → orchestrator STEP 1.5 AskQuestion.
 
 ## 5. Planner MUST
 

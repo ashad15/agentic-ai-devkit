@@ -25,18 +25,12 @@
 
 - …
 
-## Update-plan focus options
+## Optional suggestions (not in scope unless approved)
 
-| id | Label |
-|----|--------|
-| `example_narrow_scope` | … |
-
-## Reviewer notes (editable)
-
-<Type what you want changed if you choose **Update plan**.>
+- …
 
 ---
 
-**Next step:** answer the prompt — **Implement** / **Update plan** / **Cancel**.
+Dense spec (implementer-only): `docs/workflow/plans/<task_id>.plan.md`
 
-> Dense spec (implementer-only): `docs/workflow/plans/<task_id>.plan.md`
+Review choices (**Implement** / **Update plan** / **Cancel**) are in the chat AskQuestion only — not typed into this file.

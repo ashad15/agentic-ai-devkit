@@ -9,7 +9,7 @@ import { loadConsumerProfile } from "../kit/loadConsumerProfile.cjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, "../..");
-const SCHEMA_PATH = path.join(ROOT, "docs", "workflow", "stage-handoff.schema.json");
+const SCHEMA_PATH = path.join(ROOT, "docs", "workflow", "schemas", "stage-handoff.schema.json");
 const HANDOFFS_DIR = path.join(ROOT, "docs", "workflow", "handoffs");
 const CONSISTENCY_LOG = path.join(HANDOFFS_DIR, "consistency-log.jsonl");
 const QUERY_ID_RE = /^q:[a-z0-9:-]+\([^)]*\)@[a-f0-9]{8,}$/i;

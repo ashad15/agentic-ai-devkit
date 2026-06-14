@@ -35,8 +35,9 @@ b. When a URL appears, run the matching loader skill (it writes a purified artif
 
 | URL type | Loader skill | Output artifact |
 |----------|--------------|-----------------|
-| Figma (**Priority 1** — authoritative for UI) | [figma-design-spec-loader](.cursor/skills/figma-design-spec-loader/SKILL.md) | `docs/workflow/figma-intake.json` |
-| Google Sheet | [google-sheet-context-loader](.cursor/skills/google-sheet-context-loader/SKILL.md) | `docs/workflow/sheet-intake.json` |
+| Figma (**Priority 1** — authoritative for UI) | [figma-design-spec-loader](.cursor/skills/figma-design-spec-loader/SKILL.md) | `docs/workflow/intake/<task_id>-figma-intake.json` |
+| Google Sheet | [google-sheet-context-loader](.cursor/skills/google-sheet-context-loader/SKILL.md) | `docs/workflow/intake/<task_id>-sheet-intake.json` (orchestrated: **section-first** — discover heading rows, match TASK context, store only that block's P1–P4) |
+| Test cases (per build) | testCaseWriter / validator | `docs/workflow/test-cases/<task_id>-test-case.json` (includes `sheet_origin` — see [test-case-format.md](docs/workflow/test-case-format.md)) |
 | Jira | [jira-context-loader](.cursor/skills/jira-context-loader/SKILL.md) | planner brief |
 | Notion | [notion-contract-loader](.cursor/skills/notion-contract-loader/SKILL.md) | purified summary |
 | Single entry link (depth-1) | [intake-loader](.cursor/skills/intake-loader/SKILL.md) | merged intake brief |
@@ -45,7 +46,7 @@ c. Slash-command wrappers under `.cursor/commands/`: `intake.md`, `from-jira.md`
 d. Intake order during `/t`: [`t.md`](.cursor/commands/t.md) STEP 0a. Precedence + scope contracts: [agent-instructions.md](docs/workflow/agent-instructions.md).
 e. MCP setup (this file is the home):
    i. **Figma** — `FIGMA_API_KEY` in `~/.cursor/mcp.json` for **Framelink-Figma** (`figma-developer-mcp@0.11.0`, `--stdio`). Browser fallback: same URL → Dev Mode (`Shift+D` / `m=dev`).
-   ii. **Google Sheets** — read-only Sheets MCP in `~/.cursor/mcp.json` (`spreadsheets.readonly`). Public-sheet fallback: `node tools/intake/sheetIntake.js --url "<sheet-url>" [--context "<task>"]`.
+   ii. **Google Sheets** — read + **human-gated write** Sheets MCP (`@xmqywxkris/google-sheets-mcp`) in `~/.cursor/mcp.json`. Auth via service account JSON at `~/.cursor/secrets/google-sheets-sa.json` (local machine, not in repo — see [.cursor/secrets/README.md](.cursor/secrets/README.md)). Set `GOOGLE_SERVICE_ACCOUNT_KEY` in MCP to that file's absolute path. Share the target sheet with the service-account `client_email` (Editor for write-back). Public-sheet read fallback: `node tools/intake/sheetIntake.js --url "<sheet-url>" [--context "<task>"]`. Write-back is never automatic: validator → `node tools/intake/sheetWriteback.js --plan --task-id <task_id>` → human approves the plan's `approval_token` → MCP write tools apply. Policy: [mcp-allowlist.md](docs/workflow/mcp-allowlist.md) §5; flow: [google-sheet-writeback skill](.cursor/skills/google-sheet-writeback/SKILL.md).
 
 ## 5. AGENT PIPELINE
 

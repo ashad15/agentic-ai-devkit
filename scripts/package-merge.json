@@ -4,7 +4,12 @@
   "graphify:query": "node ./tools/graphify/query.js",
   "graphify:validate": "node ./tools/graphify/validate.js",
   "graphify:enrich": "node ./tools/graphify/enrich.js",
-  "agent:guardrails": "node ./tools/agent-guardrails/validate-handoff.js docs/workflow/stage-handoff.example.json",
+  "agent:guardrails": "node ./tools/agent-guardrails/validate-handoff.js docs/workflow/schemas/stage-handoff.example.json",
   "agent:guardrails:validate-handoff": "node ./tools/agent-guardrails/validate-handoff.js",
+  "agent:open-plan-brief": "node ./tools/agent-guardrails/open-plan-brief.js",
+  "sheet:intake": "node ./tools/intake/sheetIntake.js",
+  "sheet:writeback:plan": "node ./tools/intake/sheetWriteback.js --plan",
+  "sheet:writeback:check": "node ./tools/intake/sheetWriteback.js --check",
+  "sheet:selftest": "node ./tools/intake/sheetIntake.js --self-test && node ./tools/intake/sheetWriteback.js --self-test",
   "ai-devkit:update-learnings": "node ./ai-devkit/scripts/update-learnings.mjs"
 }

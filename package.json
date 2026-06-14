@@ -9,9 +9,14 @@
     "pr-review-agent": "./bin/pr-review-agent.js"
   },
   "scripts": {
-    "agent:guardrails": "node ./tools/agent-guardrails/validate-handoff.js docs/workflow/stage-handoff.example.json",
+    "agent:guardrails": "node ./tools/agent-guardrails/validate-handoff.js docs/workflow/schemas/stage-handoff.example.json",
     "agent:guardrails:validate-handoff": "node ./tools/agent-guardrails/validate-handoff.js",
     "agent:guardrails:consistency-report": "node ./tools/agent-guardrails/consistency-report.js",
+    "agent:open-plan-brief": "node ./tools/agent-guardrails/open-plan-brief.js",
+    "sheet:intake": "node ./tools/intake/sheetIntake.js",
+    "sheet:writeback:plan": "node ./tools/intake/sheetWriteback.js --plan",
+    "sheet:writeback:check": "node ./tools/intake/sheetWriteback.js --check",
+    "sheet:selftest": "node ./tools/intake/sheetIntake.js --self-test && node ./tools/intake/sheetWriteback.js --self-test",
     "oss-audit-agent": "node ./bin/oss-audit-agent.js",
     "pr-review-agent": "node ./bin/pr-review-agent.js",
     "update-learnings": "node ./scripts/update-learnings.mjs",

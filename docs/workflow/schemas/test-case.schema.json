@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://local/ai-devkit/test-case.schema.json",
+  "title": "Task test-case file",
+  "description": "Per-task validation checklist. Runtime: docs/workflow/test-cases/<task_id>-test-case.json",
+  "type": "object",
+  "required": ["task_id", "cases", "sheet_origin"],
+  "additionalProperties": true,
+  "properties": {
+    "k": {
+      "type": "object",
+      "description": "Legend for compact case keys"
+    },
+    "task_id": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+    },
+    "sheet_origin": {
+      "type": "object",
+      "required": ["acceptance_from_sheet", "engineering_appended_to_sheet"],
+      "additionalProperties": true,
+      "properties": {
+        "acceptance_from_sheet": { "type": "boolean" },
+        "engineering_appended_to_sheet": { "type": "boolean" },
+        "sheet_intake_path": { "type": ["string", "null"] },
+        "spreadsheet_id": { "type": ["string", "null"] },
+        "selected_sections": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "engineering_tab": { "type": ["string", "null"] },
+        "engineering_sheet_ids": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      }
+    },
+    "cases": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "kind", "sc", "st", "area"],
+        "properties": {
+          "id": { "type": "string" },
+          "kind": { "enum": ["acceptance", "engineering"] },
+          "ps": {},
+          "sc": { "type": "string" },
+          "pre": { "type": "string" },
+          "act": { "type": "string" },
+          "exp": { "type": "string" },
+          "st": { "type": "string" },
+          "area": { "enum": ["FE", "BE", "manual"] },
+          "section": { "type": ["string", "null"] },
+          "src": { "type": "object" },
+          "ev": { "type": "string" }
+        }
+      }
+    }
+  }
+}

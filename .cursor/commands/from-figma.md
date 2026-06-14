@@ -13,7 +13,7 @@ b. Policy: [mcp-allowlist.md](../../docs/workflow/mcp-allowlist.md). MCP setup: 
 
 ## 4. Actions
 
-a. Run the skill (Phase A → B → C); it writes `docs/workflow/figma-intake.json`.
+a. Run the skill (Phase A → B → C); it writes `docs/workflow/intake/<task_id>-figma-intake.json`.
 b. Map findings to `design-system` / SCSS conventions per `general-conventions.mdc`.
 c. Suggest `yarn graphify:query find <Name>` for likely components.
 

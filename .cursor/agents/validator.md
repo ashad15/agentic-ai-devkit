@@ -20,23 +20,27 @@ b. Never:
 ## 2. Inputs
 
 a. Approved plan; implementer output + changed files.
-b. `docs/workflow/test-cases.json` (from testCaseWriter).
+b. `docs/workflow/test-cases/<task_id>-test-case.json` (from testCaseWriter).
 c. Constraints from `.cursor/commands/t.md`.
 
 ## 3. Workflow (strict)
 
-a. **Scope:** list changed files; map checks to planned steps; read `test-cases.json`.
+a. **Scope:** list changed files; map checks to planned steps; read `<task_id>-test-case.json`.
 b. **Validate statically:** happy path end-to-end, edge branches, nearby unchanged code not broken.
-c. **Execute the test-case doc** — per case:
-   i. Verify expected behavior is achievable from code reading.
-   ii. Update status: `Pass` / `Fail` / `Blocked` (cannot determine statically).
-   iii. Add evidence notes.
-d. **Report:** pass/fail per check with evidence; actionable next step per failure; gaps needing manual/browser QA; confirm `test-cases.json` updated.
+c. **Execute the test-case doc** — per case set its FE `st` to exactly one of `To Do | In Progress | Passed | Failed | Partially Passed | Unable To Test | NA`:
+   i. `area: FE`, statically verifiable → `Passed` / `Failed` (use `Partially Passed` only when part of the scenario holds and part does not).
+   ii. `area: FE` but not determinable statically (needs runtime/browser) → `Unable To Test`, noting the evidence required.
+   iii. `area: BE` / `area: manual` / no FE surface → `NA` with an `ev` note explaining why it is out of scope for static FE validation.
+   iv. This applies to BOTH acceptance (`SC-*`) and engineering (`EC-*`) cases — you must be able to check the engineering cases you wrote.
+   v. Preserve each case's `src`, `kind`, `section` unchanged; add evidence notes (`ev`) citing the code that proves the verdict.
+d. **Report:** Passed/Failed/NA/… per check with evidence; gaps needing manual/browser QA; confirm `<task_id>-test-case.json` updated.
+e. **Retry rule (drives the loop in `t.md` §14):** a retry (back to implementer) is required **iff at least one case is `Failed`**. `NA`, `Unable To Test`, `Partially Passed`, and BE-only cases never trigger a retry on their own — surface them, do not loop.
+f. **Prepare sheet write-back (do NOT apply):** run `node tools/intake/sheetWriteback.js --plan --task-id <task_id>` → emits `docs/workflow/writeback/<task_id>-sheet-writeback.plan.json`. It updates the **FE status column only** (never BE/UAT) for `SC-*` rows, and plans engineering appends to the Engineering TCs tab. Surface `approval_token`, `retry_required`, and counts. The sheet is written only after a human approves the token via the [google-sheet-writeback skill](../skills/google-sheet-writeback/SKILL.md). Never call a Google-Sheets MCP write tool yourself.
 
 ## 4. Gate (mandatory)
 
 a. Critical check fails → **STOP**; return failure context to implementer; never proceed to reviewer.
-b. `test-cases.json` not updated → **STOP (NON-COMPLIANT)**.
+b. `<task_id>-test-case.json` not updated → **STOP (NON-COMPLIANT)**.
 c. Missing `VALIDATION_PASS: true/false` verdict → **STOP (NON-COMPLIANT)**.
 
 ## 5. Output contract (required)
@@ -54,3 +58,4 @@ g. Final line: `VALIDATION_PASS: true/false`.
 a. Rubber-stamping without reading code; hiding failures.
 b. Running any build/test/lint or runtime command.
 c. Mixing unrelated issues into the verdict.
+d. Calling any Google-Sheets MCP write tool (`gs_write_values`, `write_range`, `append_rows`, `clear_range`, `format_cells`, …). Building a write-back plan is allowed; applying it requires human approval of the plan's `approval_token`.

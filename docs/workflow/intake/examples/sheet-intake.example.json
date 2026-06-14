@@ -1,0 +1,93 @@
+{
+  "schema_version": "1.0.0",
+  "intake_command": "from-sheet",
+  "intake_subject": "https://docs.google.com/spreadsheets/d/1abcExample/edit#gid=468854295",
+  "intake_mode": "orchestrated",
+  "orchestration_context_present": true,
+  "spreadsheet_id": "1abcExample",
+  "gid": "468854295",
+  "sheet_name": "Acceptance Test Cases",
+  "sources_read": ["sheet:https://docs.google.com/spreadsheets/d/1abcExample/edit#gid=468854295"],
+  "fetched_at": "2026-06-14T12:00:00.000Z",
+  "purification_applied": true,
+  "sheet_fetch_complete": true,
+  "headers": ["TC ID", "Scenario", "Steps", "Expected", "FE", "BE", "UAT"],
+  "total_rows_scanned": 210,
+  "context_tokens_used": ["filter", "manual", "audience", "one", "time", "campaign", "acme-101"],
+  "sections_discovered": [
+    {
+      "label": "SMTP, spoofing and multiple options for campaign send",
+      "row_index": 177,
+      "relevance_score": 0.08,
+      "matched_context_tokens": ["campaign"]
+    },
+    {
+      "label": "Feature block B — scoped acceptance cases",
+      "row_index": 187,
+      "relevance_score": 0.91,
+      "matched_context_tokens": ["filter", "manual", "audience", "one", "time", "campaign"]
+    }
+  ],
+  "selected_sections": ["Feature block B — scoped acceptance cases"],
+  "section_selection_ambiguous": false,
+  "section_selection_reason": "top_section",
+  "priority_extracted": {
+    "p1_test_cases": [
+      {
+        "row_index": 188,
+        "tier": "p1_test_cases",
+        "section": "Feature block B — scoped acceptance cases",
+        "summary": "TC_01: Apply dynamic filter (e.g., country = India) | Expected: Filtered audience shown",
+        "fields": {
+          "TC ID": "TC_01",
+          "Scenario": "Apply dynamic filter (e.g., country = India)",
+          "Expected": "Filtered audience shown in Dynamic tab"
+        },
+        "relevance_score": 0.88,
+        "matched_context_tokens": ["filter", "audience"]
+      },
+      {
+        "row_index": 189,
+        "tier": "p1_test_cases",
+        "section": "Feature block B — scoped acceptance cases",
+        "summary": "TC_02: Add employees via Additional Audience | Expected: Employees listed with overlap dedupe",
+        "fields": {
+          "TC ID": "TC_02",
+          "Scenario": "Add employees via Additional Audience picker",
+          "Expected": "Employees listed; overlap counts shown"
+        },
+        "relevance_score": 0.86,
+        "matched_context_tokens": ["manual", "audience"]
+      }
+    ],
+    "p2_scope_points": [],
+    "p3_concepts_reasons": [],
+    "p4_bug_status": []
+  },
+  "rows_skipped": {
+    "p1_test_cases": 0,
+    "p2_scope_points": 0,
+    "p3_concepts_reasons": 0,
+    "p4_bug_status": 0
+  },
+  "section_filtered": {
+    "p1_test_cases": 10,
+    "p2_scope_points": 0,
+    "p3_concepts_reasons": 0,
+    "p4_bug_status": 0
+  },
+  "context_filtered": {
+    "p1_test_cases": 0,
+    "p2_scope_points": 0,
+    "p3_concepts_reasons": 0,
+    "p4_bug_status": 0
+  },
+  "suggested_graph_queries": [
+    "yarn graphify:query find AudienceFilter",
+    "yarn graphify:query subgraph campaigns"
+  ],
+  "fetch_notes": [
+    "Section-first selection: only P1 rows under matched heading stored.",
+    "TC ids reset per section — disambiguate with section + row_index."
+  ]
+}

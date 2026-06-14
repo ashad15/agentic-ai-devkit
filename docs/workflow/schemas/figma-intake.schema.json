@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://local/ai-devkit/figma-intake.schema.json",
   "title": "FigmaIntake",
-  "description": "Deep Figma intake for planner/implementer. Runtime: docs/workflow/figma-intake.json",
+  "description": "Deep Figma intake for planner/implementer. Runtime: docs/workflow/intake/<task_id>-figma-intake.json",
   "type": "object",
   "additionalProperties": false,
   "required": [

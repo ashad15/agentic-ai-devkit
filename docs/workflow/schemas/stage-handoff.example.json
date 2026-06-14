@@ -10,7 +10,7 @@
   "inputs": ["Jira FE-12345", "Figma link (read-only)"],
   "assumptions": ["No API contract change"],
   "files_read": [
-    "docs/workflow/stage-handoff.schema.json",
+    "docs/workflow/schemas/stage-handoff.schema.json",
     "docs/graph/index.json"
   ],
   "files_to_modify": [],

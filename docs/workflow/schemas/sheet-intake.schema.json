@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://local/ai-devkit/sheet-intake.schema.json",
   "title": "SheetIntake",
-  "description": "Priority-filtered Google Sheet intake for planner/testCaseWriter. Runtime: docs/workflow/sheet-intake.json",
+  "description": "Priority-filtered Google Sheet intake for planner/testCaseWriter. Runtime: docs/workflow/intake/<task_id>-sheet-intake.json",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -61,7 +61,54 @@
     },
     "context_filtered": {
       "type": "object",
-      "description": "Rows removed by TASK context filter in orchestrated mode (before cap)",
+      "description": "Rows removed by per-row TASK context filter when section-first selection did not apply",
+      "additionalProperties": false,
+      "properties": {
+        "p1_test_cases": { "type": "integer", "minimum": 0 },
+        "p2_scope_points": { "type": "integer", "minimum": 0 },
+        "p3_concepts_reasons": { "type": "integer", "minimum": 0 },
+        "p4_bug_status": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "sections_discovered": {
+      "type": "array",
+      "description": "All section heading rows found in the sheet, scored against orchestration context",
+      "items": {
+        "type": "object",
+        "required": ["label", "row_index"],
+        "properties": {
+          "label": { "type": "string" },
+          "row_index": { "type": "integer", "minimum": 1 },
+          "relevance_score": { "type": "number", "minimum": 0, "maximum": 1 },
+          "matched_context_tokens": {
+            "type": "array",
+            "items": { "type": "string" }
+          }
+        }
+      }
+    },
+    "selected_sections": {
+      "type": "array",
+      "description": "Section heading label(s) chosen for this build (orchestrated mode)",
+      "items": { "type": "string" }
+    },
+    "section_selection_ambiguous": { "type": "boolean" },
+    "section_selection_reason": {
+      "type": ["string", "null"],
+      "enum": [
+        "top_section",
+        "ambiguous_top_two",
+        "no_section_match",
+        "no_sections",
+        "no_context_all_sections",
+        "full_mode",
+        "pending",
+        null
+      ]
+    },
+    "section_filtered": {
+      "type": "object",
+      "description": "Rows removed because they belong to a non-selected section heading",
       "additionalProperties": false,
       "properties": {
         "p1_test_cases": { "type": "integer", "minimum": 0 },
@@ -91,6 +138,10 @@
             ]
           },
           "summary": { "type": "string" },
+          "section": {
+            "type": ["string", "null"],
+            "description": "Nearest preceding divider/section label for this row"
+          },
           "fields": { "type": "object" },
           "relevance_score": { "type": "number", "minimum": 0, "maximum": 1 },
           "matched_context_tokens": {

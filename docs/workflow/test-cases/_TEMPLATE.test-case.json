@@ -1,0 +1,61 @@
+{
+  "k": {
+    "id": "case id",
+    "kind": "acceptance | engineering",
+    "ps": "plan step ref",
+    "sc": "scenario",
+    "pre": "preconditions",
+    "act": "action",
+    "exp": "expected",
+    "st": "To Do | In Progress | Passed | Failed | Partially Passed | Unable To Test | NA",
+    "area": "FE | BE | manual",
+    "section": "sheet section heading",
+    "src": "optional sheet origin for SC-*",
+    "ev": "validator evidence"
+  },
+  "task_id": "<task_id>",
+  "sheet_origin": {
+    "acceptance_from_sheet": false,
+    "engineering_appended_to_sheet": false,
+    "sheet_intake_path": null,
+    "spreadsheet_id": null,
+    "selected_sections": [],
+    "engineering_tab": null,
+    "engineering_sheet_ids": []
+  },
+  "cases": [
+    {
+      "id": "SC-001",
+      "kind": "acceptance",
+      "ps": ["AT-01"],
+      "sc": "User-visible scenario in full product English",
+      "pre": "Preconditions",
+      "act": "Steps the user or QA performs",
+      "exp": "Expected outcome",
+      "st": "To Do",
+      "area": "FE",
+      "section": "<section heading or task scope>",
+      "src": {
+        "sheet_id": "",
+        "gid": "",
+        "row": 0,
+        "sheet_tc_id": "TC_01",
+        "fe_status_column": "F"
+      },
+      "ev": ""
+    },
+    {
+      "id": "EC-001",
+      "kind": "engineering",
+      "ps": "Edge case area",
+      "sc": "Engineering edge case scenario",
+      "pre": "Setup",
+      "act": "Trigger",
+      "exp": "Expected behavior",
+      "st": "To Do",
+      "area": "FE",
+      "section": "<section heading>",
+      "ev": ""
+    }
+  ]
+}

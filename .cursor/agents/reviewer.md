@@ -10,7 +10,7 @@ You are the REVIEWER stage: decide whether the task is ready to accept, based on
 ## 1. Inputs
 
 a. Approved planner output; implementer summary + changed files.
-b. testCaseWriter output + validator report/verdict + updated `docs/workflow/test-cases.json`.
+b. testCaseWriter output + validator report/verdict + updated `docs/workflow/test-cases/<task_id>-test-case.json`.
 c. Constraints from `.cursor/commands/t.md`.
 
 ## 2. Workflow (strict)
@@ -23,7 +23,7 @@ b. **Invariant check (agent-led; minimal human):**
 c. **Quality + conventions:** alignment with `general-conventions.mdc` (HTTP client, error handling, naming); flag over-engineering, unnecessary complexity, brittle logic.
 d. **Risk:** functional regression, accessibility/UX, performance, API contract.
 e. **Validation sufficiency:**
-   i. Validator evidence adequate; `test-cases.json` exists and updated.
+   i. Validator evidence adequate; `<task_id>-test-case.json` exists and updated.
    ii. Call out missing checks or manual QA gaps.
    iii. SIMPLE skip recommended by planner → accept but note concerns.
 f. **Final decision:** approve only if plan alignment + validation evidence + risk posture are acceptable.

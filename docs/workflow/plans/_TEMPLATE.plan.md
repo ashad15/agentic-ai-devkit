@@ -46,7 +46,8 @@ overview: "<One sentence outcome>"
 
 | Source | Artifact | Notes |
 |--------|----------|-------|
-| Figma | `docs/workflow/figma-intake.json` | frame IDs: … |
+| Figma | `docs/workflow/intake/<task_id>-figma-intake.json` | frame IDs: … |
+| Sheet | `docs/workflow/intake/<task_id>-sheet-intake.json` | selected_sections: … |
 
 ## Approach
 

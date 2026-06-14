@@ -2,7 +2,7 @@
 name: figma-design-spec-loader
 description: >-
   Priority-1 read-only Figma deep fetch via Framelink MCP. Writes rich intake to
-  docs/workflow/figma-intake.json (schema in docs/workflow/schemas/). Use when any
+  docs/workflow/intake/<task_id>-figma-intake.json (schema in docs/workflow/schemas/). Use when any
   figma.com URL appears in /from-figma, /t, /intake, or Jira-linked UI work.
 ---
 
@@ -21,8 +21,8 @@ c. Deep fetch every in-scope section/frame; a shallow root-only pass is **non-co
 | | Path |
 |---|------|
 | Schema (committed) | `docs/workflow/schemas/figma-intake.schema.json` |
-| Example (committed) | `docs/workflow/figma-intake.example.json` |
-| Output (generated, gitignored) | `docs/workflow/figma-intake.json` |
+| Example (committed) | `docs/workflow/intake/examples/figma-intake.example.json` |
+| Output (generated, gitignored) | `docs/workflow/intake/<task_id>-figma-intake.json` |
 
 ## 4. MCP
 
@@ -46,7 +46,7 @@ c. **Phase C — Synthesis:**
    ii. `design_tokens_and_components` from `globalVars` / style names.
    iii. `react_candidates[]`: per unique `component_set_name`, suggest `yarn graphify:query find <Name>`; note matches.
    iv. `jira_figma_diffs[]` after Jira read (if any).
-   v. Write `docs/workflow/figma-intake.json` with `schema_version: "1.0.0"`, `figma_deep_fetch_complete: true`.
+   v. Write `docs/workflow/intake/<task_id>-figma-intake.json` with `schema_version: "1.0.0"`, `figma_deep_fetch_complete: true`.
 d. Cap: **40** MCP calls per file; overflow → `figma_frames_pending[]`.
 
 ## 6. Purification + chat

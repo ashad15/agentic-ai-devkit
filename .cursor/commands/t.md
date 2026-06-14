@@ -26,9 +26,11 @@ b. **0a-F — Figma Priority 1** (run before other intake when any Figma URL exi
    i. Include Figma links surfaced only by a Jira fetch — if TASK is Jira-only, fetch Jira read-only first **only** to extract Figma links.
    ii. Per distinct Figma URL → run [figma-design-spec-loader](../skills/figma-design-spec-loader/SKILL.md) (owns deep-fetch rules). Set `figma_priority: 1`, `figma_authoritative: true`, `figma_deep_fetch_complete: true`.
 c. **0a-S — Google Sheets** (when any sheet URL exists):
-   i. Per distinct sheet URL → run [google-sheet-context-loader](../skills/google-sheet-context-loader/SKILL.md) in `orchestrated` mode with full TASK text (owns caps + storage).
-   ii. Reuse if thread already has `sheet_fetch_complete: true` for the same `spreadsheet_id` + TASK context.
-   iii. testCaseWriter stage prefers P1 rows from `sheet-intake.json`.
+   i. Per distinct sheet URL → run [google-sheet-context-loader](../skills/google-sheet-context-loader/SKILL.md) in `orchestrated` mode with full TASK text (owns caps + **section-first** heading selection + storage).
+   ii. Reuse if thread already has `sheet_fetch_complete: true` for the same `spreadsheet_id` + context hash.
+   iii. Intake must populate `selected_sections` when the acceptance tab uses in-between heading rows; testCaseWriter uses **only** that section's P1 rows.
+   iv. If `section_selection_ambiguous: true` → planner/testCaseWriter AskQuestion before generating `<task_id>-test-case.json`.
+   v. Write intake to `docs/workflow/intake/<task_id>-sheet-intake.json` once `<task_id>` is known (planner may finalize slug).
 d. **General intake:**
    i. Matching completed intake brief already in thread (incl. prior `/intake <url>`) → reuse; skip re-fetch.
    ii. Else first remaining in-scope URL = intake root → run [`intake.md`](intake.md) + [intake-loader](../skills/intake-loader/SKILL.md); extras → `other_in_scope_urls_seen` (Figma/Sheet URLs always get 0a-F / 0a-S).
@@ -79,7 +81,7 @@ c. Planner outputs (shape: [plan-format.md](../../docs/workflow/plan-format.md))
    ii. Complexity (`SIMPLE` / `MEDIUM` / `COMPLEX`) + recommended pipeline.
    iii. **Decisions** (options, unselected) when forks exist.
    iv. Chat: short summary only — never the full plan body.
-d. Same turn: open `plan-brief.md` in editor (`cursor -g -r …`) for the human, write + validate the planner handoff (§15 EXECUTION RULES), run STEP 1.5, **STOP**. Never run STEP 2.
+d. Same turn: open `plan-brief.md` in editor (`yarn agent:open-plan-brief docs/workflow/plans/<task_id>.plan-brief.md`) for the human, write + validate the planner handoff (§15 EXECUTION RULES), run STEP 1.5, **STOP**. Never run STEP 2.
 e. **RS pre-gate:** draft scope touches `kit-profile/paths/reusableSnippets` → planner AskQuestion (`rs_allow` / `rs_deny`) and stop before artifacts — `planner.md` step 6b.
 f. Stage-skip (planner is authoritative):
    i. `IMPLEMENT -> REVIEW` recommended (SIMPLE) → skip testCaseWriter + validator.
@@ -88,14 +90,14 @@ f. Stage-skip (planner is authoritative):
 ## 10. STEP 1.5: HUMAN PLAN REVIEW
 
 a. **Stop and wait for the user** — same turn as STEP 1; no implementation this turn.
-b. Auto-open `plan-brief.md` (`cursor -g -r …`) and ask the user to read it; it is the only human review artifact. `.plan.md` remains the dense spec for the implementer. Summary ≤5 bullets.
+b. Auto-open `plan-brief.md` (`yarn agent:open-plan-brief docs/workflow/plans/<task_id>.plan-brief.md`) and ask the user to read it; it is the only human review artifact. `.plan.md` remains the dense spec for the implementer. Summary ≤5 bullets. Plan-brief must not contain editable placeholders or review-choice instructions — those live only in `AskQuestion`.
 c. Mandatory `AskQuestion` (in-prompt only — text-only / chat-listed options are non-compliant) with exactly three options:
    i. **Implement** — approve the plan and execute it.
    ii. **Update plan** — revise the plan before implementing.
    iii. **Cancel** — stop the workflow entirely.
    One extra question per open **Decisions** fork may accompany it.
 d. **Implement** → handoff `decision: "plan_approved"` → STEP 2+. Never edit `.plan.md` to stamp approval.
-e. **Update plan** → post one plain chat line asking what the user wants to change, then **STOP and end the turn** (no second AskQuestion yet). When the user replies with the requested changes, re-run STEP 1 to **overwrite** the same `.plan.md` + `.plan-brief.md` (same `<task_id>`; not a new versioned file), re-open `plan-brief.md`, then re-ask the STEP 1.5 AskQuestion (§10c). Loop until **Implement** or **Cancel**.
+e. **Update plan** → post one plain chat line asking what the user wants to change, then **STOP and end the turn** (no second AskQuestion yet). When the user replies with the requested changes, re-run STEP 1 to **overwrite** the same `.plan.md` + `.plan-brief.md` (same `<task_id>`; not a new versioned file), re-open via `yarn agent:open-plan-brief …`, then re-ask the STEP 1.5 AskQuestion (§10c). Loop until **Implement** or **Cancel**.
 f. **Cancel** → stop the workflow immediately: no handoff, no further questions, no execution.
 
 ## 11. STEP 2: PARALLEL EXECUTION (IMPLEMENTER + TESTCASEWRITER)
@@ -104,7 +106,7 @@ a. Requires STEP 1.5 approval — else **STOP**.
 b. Read `.cursor/agents/implementer.md` first and apply it — else **STOP (NON-COMPLIANT)**. It owns inputs + no-re-query rule.
 c. Full pipeline:
    i. Also read `.cursor/agents/testCaseWriter.md`; run both concurrently.
-   ii. testCaseWriter must create/update `docs/workflow/test-cases.json` and output `TEST_CASES_READY: true`.
+   ii. testCaseWriter must create/update `docs/workflow/test-cases/<task_id>-test-case.json` (with `sheet_origin`) and output `TEST_CASES_READY: true`.
    iii. Wait for BOTH before validator.
 d. SIMPLE: implementer only; skip testCaseWriter; go to STEP 4.
 
@@ -112,7 +114,7 @@ d. SIMPLE: implementer only; skip testCaseWriter; go to STEP 4.
 
 a. Skip if planner recommended SIMPLE.
 b. Read `.cursor/agents/validator.md` first and apply it — else **STOP (NON-COMPLIANT)**.
-c. Validator must validate against `docs/workflow/test-cases.json`, update those entries, and never run build/test commands. Missing update → **STOP (NON-COMPLIANT)**.
+c. Validator must validate against `docs/workflow/test-cases/<task_id>-test-case.json`, update those entries, and never run build/test commands. Missing update → **STOP (NON-COMPLIANT)**.
 
 ## 13. STEP 4: REVIEWER
 
@@ -121,21 +123,29 @@ b. Execute the reviewer stage.
 
 ## 14. FEEDBACK LOOP
 
-a. Validator fails or Reviewer rejects → back to STEP 2.
+a. Retry (back to STEP 2) is required **only when** the validator marks at least one FE case `Failed`, or the Reviewer rejects. `NA`, `Unable To Test`, `Partially Passed`, and BE-only cases do **not** trigger a retry — report them and continue.
 b. Max retries: **2**. Still failing → STOP and report: attempts summary, remaining failures, suggested manual resolution.
+
+## 14b. STEP 5: SHEET WRITE-BACK (human-gated, when sheet-seeded)
+
+a. Only when test cases carry a sheet `src` (acceptance tab was used). After validation passes:
+   i. The validator already produced `docs/workflow/writeback/<task_id>-sheet-writeback.plan.json` via `node tools/intake/sheetWriteback.js --plan --task-id <task_id>` (FE status column only; engineering appends to the Engineering TCs tab — created if no tab name includes "engineering tc", under a section divider, deduped against existing rows).
+   ii. Surface the plan summary + `approval_token`; ask the human to approve.
+   iii. On explicit approval only, apply via Google-Sheets MCP write tools per [google-sheet-writeback skill](../skills/google-sheet-writeback/SKILL.md). No approval → stay read-only.
+b. Never auto-apply; never write BE/UAT columns.
 
 ## 15. EXECUTION RULES
 
 a. Flow: `CONTEXT -> PLAN -> HUMAN REVIEW -> PARALLEL(IMPLEMENT + TEST-CASES) -> VALIDATE -> REVIEW`; SIMPLE: `CONTEXT -> PLAN -> HUMAN REVIEW -> IMPLEMENT -> REVIEW`.
 b. Load the stage profile before each stage; never skip/reorder without planner recommendation.
 c. After each stage:
-   i. Write `docs/workflow/handoffs/<task_id>-<stage_id>.json` matching `docs/workflow/stage-handoff.schema.json`.
+   i. Write `docs/workflow/handoffs/<task_id>-<stage_id>.json` matching `docs/workflow/schemas/stage-handoff.schema.json`.
    ii. Run `yarn agent:guardrails:validate-handoff <that file>`; proceed only on Exit 0.
 d. Hard stops (any → return only the non-compliance report):
    i. Coding before STEP 1.5 approval, or STEP 2 in the same turn as plan creation.
    ii. Stage without its profile loaded, or proceeding past a failing handoff validation.
    iii. Validating before BOTH implementer + testCaseWriter complete (full pipeline), or build/test in validator.
-   iv. Missing/not-updated `test-cases.json` (full pipeline), or review before successful validation.
+   iv. Missing/not-updated `<task_id>-test-case.json` (full pipeline), or review before successful validation.
    v. Missing verdict flags; exceeding 2 retries without human escalation.
 
 ## 16. NON-COMPLIANCE RESPONSE FORMAT
