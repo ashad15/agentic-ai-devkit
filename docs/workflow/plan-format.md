@@ -11,7 +11,7 @@ c. `.plan.md` is the **dense execution spec** (graph snapshot, per-file intent, 
 | Dense plan | `docs/workflow/plans/<task_id>.plan.md` (`.plan.md` extension required) |
 | Human review brief | `docs/workflow/plans/<task_id>.plan-brief.md` |
 | Handoff | `docs/workflow/handoffs/<task_id>-planner.json` |
-| Test cases | `docs/workflow/test-cases/<task_id>-test-case.json` (shape: [test-case-format.md](../test-case-format.md)) |
+| Test cases | `docs/workflow/test-cases/<task_id>-test-case.json` (shape: [test-case-format.md](test-cases/test-case-format.md)) |
 | Intake (when present) | `docs/workflow/intake/<task_id>-figma-intake.json`, `docs/workflow/intake/<task_id>-sheet-intake.json` |
 | `task_id` | Short kebab slug from ticket or task |
 

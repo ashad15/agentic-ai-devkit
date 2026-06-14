@@ -1,7 +1,7 @@
 # 1. Cross-platform link resolver (read-only)
 
 a. Given a primary external key (usually a **Jira issue key**), produce one planner-oriented bundle of linked design, contracts, observability signals, and opaque PR links — all purified.
-b. For a single URL with depth-1 crawl use `/intake` + [intake-loader](../../.cursor/skills/intake-loader/SKILL.md); this doc stays Jira-primary.
+b. For a single URL with depth-1 crawl use `/intake` + [intake-loader](../../../.cursor/skills/intake-loader/SKILL.md); this doc stays Jira-primary.
 
 ## 2. Inputs
 
@@ -9,12 +9,12 @@ a. `primary_key` — Jira key, or a Notion/Figma URL when that command is primar
 
 ## 3. Steps (agents)
 
-a. **Discover Figma links** from the primary (or a minimal read just to extract links); each Figma URL → [figma-design-spec-loader](../../.cursor/skills/figma-design-spec-loader/SKILL.md) first (owns Priority 1 + deep fetch).
+a. **Discover Figma links** from the primary (or a minimal read just to extract links); each Figma URL → [figma-design-spec-loader](../../../.cursor/skills/figma-design-spec-loader/SKILL.md) first (owns Priority 1 + deep fetch).
 b. **Fetch primary** via the correct read-only MCP ([mcp-allowlist.md](mcp-allowlist.md)) — Jira/Notion after Figma when linked.
 c. **Extract links** from the purified summary (Notion, Confluence, Sentry, Datadog, Google Sheets); Bitbucket PR URLs → `links` only, no MCP.
 d. **Fetch each remaining linked artifact** read-only + purify:
    i. Never shallow-fetch Figma again.
-   ii. Sheets → [google-sheet-context-loader](../../.cursor/skills/google-sheet-context-loader/SKILL.md) (tier-capped `intake/<task_id>-sheet-intake.json` only; **section-first** when orchestrated context is present).
+   ii. Sheets → [google-sheet-context-loader](../../../.cursor/skills/google-sheet-context-loader/SKILL.md) (tier-capped `intake/<task_id>-sheet-intake.json` only; **section-first** when orchestrated context is present).
 e. **Emit `planner_brief`** with:
    i. `figma_priority: 1` when Figma ran; `acceptance_criteria_from_figma` / `figma_frames_fetched` required when linked.
    ii. `sheet_fetch_complete` / `priority_extracted` summary when Sheets linked.

@@ -9,7 +9,7 @@ Expect a **Figma frame URL** (or file + node reference); if missing, ask once.
 ## 3. Contract
 
 a. Follow [`figma-design-spec-loader`](../skills/figma-design-spec-loader/SKILL.md) end-to-end — it owns Priority 1, read-only, and deep-fetch rules.
-b. Policy: [mcp-allowlist.md](../../docs/workflow/mcp-allowlist.md). MCP setup: [AGENTS.md](../../AGENTS.md).
+b. Policy: [mcp-allowlist.md](../../docs/workflow/intake/mcp-allowlist.md). MCP setup: [AGENTS.md](../../AGENTS.md).
 
 ## 4. Actions
 

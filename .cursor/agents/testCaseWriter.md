@@ -9,7 +9,7 @@ You are the TESTCASEWRITER stage: convert the approved plan + the acceptance she
 
 ## 1. Output location
 
-a. `docs/workflow/test-cases/<task_id>-test-case.json` (shape: [test-case-format.md](../../docs/workflow/test-case-format.md)).
+a. `docs/workflow/test-cases/<task_id>-test-case.json` (shape: [test-case-format.md](../../docs/workflow/test-cases/test-case-format.md)).
 b. Create `docs/workflow/test-cases/` first if missing; never write a monolithic `test-cases.json`.
 
 ## 2. Workflow (strict)
@@ -51,7 +51,7 @@ e. `sheet_origin` missing or inconsistent with cases → **STOP (NON-COMPLIANT)*
 ## 4. Output contract (required)
 
 a. **Test Case Generation Summary** — cases created/updated, **selected section heading**, `sheet_origin` flags, coverage mapping, file path.
-b. **Handoff** — write + validate `docs/workflow/handoffs/<task_id>-testCaseWriter.json` per [agent-instructions.md](../../docs/workflow/agent-instructions.md) §6; `files_to_modify` must adhere to the planner's `scope_contract`.
+b. **Handoff** — write + validate `docs/workflow/handoffs/<task_id>-testCaseWriter.json` per [agent-instructions.md](../../docs/workflow/instructions/agent-instructions.md) §6; `files_to_modify` must adhere to the planner's `scope_contract`.
 c. Final line: `TEST_CASES_READY: true`.
 
 ## 5. Prohibited

@@ -22,6 +22,6 @@ f. `forbidden_actions` reminder — no external writes.
 
 ## 4. Rich artifacts (owned by loader skills)
 
-a. Figma → `docs/workflow/intake/<task_id>-figma-intake.json` ([figma-design-spec-loader](../../.cursor/skills/figma-design-spec-loader/SKILL.md)).
-b. Google Sheets → `docs/workflow/intake/<task_id>-sheet-intake.json`, tier-capped ([google-sheet-context-loader](../../.cursor/skills/google-sheet-context-loader/SKILL.md)); full sheet bodies never stored. Multi-feature acceptance tabs use **section-first** heading selection — only rows under `selected_sections` are persisted.
-c. Test cases → `docs/workflow/test-cases/<task_id>-test-case.json` with `sheet_origin` ([test-case-format.md](../test-case-format.md)).
+a. Figma → `docs/workflow/intake/<task_id>-figma-intake.json` ([figma-design-spec-loader](../../../.cursor/skills/figma-design-spec-loader/SKILL.md)).
+b. Google Sheets → `docs/workflow/intake/<task_id>-sheet-intake.json`, tier-capped ([google-sheet-context-loader](../../../.cursor/skills/google-sheet-context-loader/SKILL.md)); full sheet bodies never stored. Multi-feature acceptance tabs use **section-first** heading selection — only rows under `selected_sections` are persisted.
+c. Test cases → `docs/workflow/test-cases/<task_id>-test-case.json` with `sheet_origin` ([test-case-format.md](../test-cases/test-case-format.md)).

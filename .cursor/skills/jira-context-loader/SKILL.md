@@ -10,8 +10,8 @@ description: >-
 
 ## 2. Preconditions
 
-a. [mcp-allowlist.md](../../../docs/workflow/mcp-allowlist.md) — Jira read-only: no transitions, comments, edits, creates.
-b. [intake-readonly-contract.md](../../../docs/workflow/intake-readonly-contract.md).
+a. [mcp-allowlist.md](../../../docs/workflow/intake/mcp-allowlist.md) — Jira read-only: no transitions, comments, edits, creates.
+b. [intake-readonly-contract.md](../../../docs/workflow/intake/intake-readonly-contract.md).
 
 ## 3. Steps
 
@@ -19,7 +19,7 @@ a. Normalize input to an **issue key**; ambiguous → `needs_info`.
 b. **Figma first:** scan issue fields for Figma URLs before writing Jira summaries; any found → run [figma-design-spec-loader](../figma-design-spec-loader/SKILL.md) in full (owns Priority 1 + deep fetch). UI AC and flows come from its outputs, not the Jira description.
 c. Fetch the issue via read-only MCP (Atlassian Rovo), or ask for a pasted export if MCP unavailable — after Figma deep fetch when linked.
 d. **Purify** Jira text (`intakePurify.js` patterns); collapse whitespace; cap Jira narrative ~4k chars when Figma present (Figma carries UI detail).
-e. Extract **outbound links** (Notion, Confluence, Sentry, Datadog, Google Sheets) per [intake-cross-platform-resolver.md](../../../docs/workflow/intake-cross-platform-resolver.md):
+e. Extract **outbound links** (Notion, Confluence, Sentry, Datadog, Google Sheets) per [intake-cross-platform-resolver.md](../../../docs/workflow/intake/intake-cross-platform-resolver.md):
    i. Bitbucket PR URLs — list only, no MCP fetch.
    ii. Figma URLs — already handled in step b; never shallow-fetch again.
    iii. Sheet URLs → [google-sheet-context-loader](../google-sheet-context-loader/SKILL.md).

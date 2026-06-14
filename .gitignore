@@ -5,7 +5,7 @@
 docs/graph/nodes.jsonl
 docs/graph/edges.jsonl
 
-# Per-task intake artifacts (generated at runtime; schemas + examples are committed)
+# Per-task intake artifacts (generated at runtime; schemas are committed)
 docs/workflow/intake/*-figma-intake.json
 docs/workflow/intake/*-sheet-intake.json
 

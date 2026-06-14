@@ -10,7 +10,7 @@ description: >-
 
 # 1. google-sheet-writeback
 
-Owns the **write path** to Google Sheets. Reads are owned by [google-sheet-context-loader](../google-sheet-context-loader/SKILL.md). Writes are **never** autonomous — every mutation passes through a human-approved plan. Policy: [mcp-allowlist.md](../../../docs/workflow/mcp-allowlist.md) §5.
+Owns the **write path** to Google Sheets. Reads are owned by [google-sheet-context-loader](../google-sheet-context-loader/SKILL.md). Writes are **never** autonomous — every mutation passes through a human-approved plan. Policy: [mcp-allowlist.md](../../../docs/workflow/intake/mcp-allowlist.md) §5.
 
 ## 2. When this fires
 

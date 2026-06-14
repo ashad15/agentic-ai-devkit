@@ -17,7 +17,7 @@ b. Preflight — confirm before any planning or coding:
 ## 3. STEP 0: CONTEXT LOADING (INTAKE + GRAPHIFY)
 
 a. Product context (STEP 0a) before structural context (STEP 0b).
-b. All intake is read-only per [intake-readonly-contract.md](../../docs/workflow/intake-readonly-contract.md) + [mcp-allowlist.md](../../docs/workflow/mcp-allowlist.md).
+b. All intake is read-only per [intake-readonly-contract.md](../../docs/workflow/intake/intake-readonly-contract.md) + [mcp-allowlist.md](../../docs/workflow/intake/mcp-allowlist.md).
 
 ## 4. STEP 0a — AUTO-INTAKE FROM TASK URLS
 
@@ -48,7 +48,7 @@ d. Redux / API / route touches: `redux-flow`, `api-callers`, `route`.
 ## 6. CONTEXT MUST INCLUDE
 
 a. Architecture: `AGENTS.md` + `general-conventions.mdc`.
-b. Workflow contract: [agent-instructions.md](../../docs/workflow/agent-instructions.md).
+b. Workflow contract: [agent-instructions.md](../../docs/workflow/instructions/agent-instructions.md).
 c. Feature locations + impact set (STEP 0b) and intake artifacts (STEP 0a).
 
 ## 7. EVIDENCE + GATE

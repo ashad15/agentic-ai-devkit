@@ -50,7 +50,7 @@ b. **Checks and Results** — check → Pass/Fail/Blocked → evidence.
 c. **Failures** — failure, impact, suggested fix.
 d. **Validation Gaps** — manual/browser QA items, or `None`.
 e. **Updated Test Case Doc** — updated: Yes/No + notes.
-f. **Handoff** — write + validate `docs/workflow/handoffs/<task_id>-validator.json` per [agent-instructions.md](../../docs/workflow/agent-instructions.md) §6.
+f. **Handoff** — write + validate `docs/workflow/handoffs/<task_id>-validator.json` per [agent-instructions.md](../../docs/workflow/instructions/agent-instructions.md) §6.
 g. Final line: `VALIDATION_PASS: true/false`.
 
 ## 6. Prohibited

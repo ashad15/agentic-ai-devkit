@@ -147,20 +147,20 @@ function syncAgentsMdFromKit(kitRoot, consumerRoot, stats) {
 }
 
 function ensureWorkflowDirs(consumerRoot, stats) {
-  const dirs = [
-    "docs/workflow/handoffs",
-    "docs/workflow/intake",
-    "docs/workflow/test-cases",
-    "docs/workflow/writeback",
-  ];
-  for (const rel of dirs) {
+  const stubs = {
+    "docs/workflow/handoffs": "# Handoffs\n\nStage handoff JSON per `/t` pipeline stage. See kit `docs/workflow/handoffs/README.md`.\n",
+    "docs/workflow/intake": "# Intake\n\nPurified intake artifacts and contracts. See kit `docs/workflow/intake/README.md`.\n",
+    "docs/workflow/test-cases": "# Test cases\n\nPer-build validation checklist JSON. See kit `docs/workflow/test-cases/README.md`.\n",
+    "docs/workflow/writeback": "# Writeback\n\nHuman-gated sheet write-back plans. See kit `docs/workflow/writeback/README.md`.\n",
+  };
+  for (const [rel, body] of Object.entries(stubs)) {
     const d = path.join(consumerRoot, rel);
     fs.mkdirSync(d, { recursive: true });
-    const keep = path.join(d, ".gitkeep");
-    if (!fs.existsSync(keep)) {
-      fs.writeFileSync(keep, "", "utf8");
+    const readme = path.join(d, "README.md");
+    if (!fs.existsSync(readme)) {
+      fs.writeFileSync(readme, body, "utf8");
       stats.added += 1;
-      console.log(`[ai-devkit:install] added ${path.relative(consumerRoot, keep)}`);
+      console.log(`[ai-devkit:install] added ${path.relative(consumerRoot, readme)}`);
     }
   }
 }

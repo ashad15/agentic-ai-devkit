@@ -1,7 +1,7 @@
 # 1. Agent framework — workflow contracts
 
 a. The **single workflow contract** for agent pipeline work: instruction precedence, scope contracts, fresh-conversation policy, executable guardrails (§3–§6).
-b. The `/t` command ([t.md](../../.cursor/commands/t.md)) is the orchestrator and sits at the top of the precedence stack when invoked.
+b. The `/t` command ([t.md](../../../.cursor/commands/t.md)) is the orchestrator and sits at the top of the precedence stack when invoked.
 
 ## 2. Where each rule lives (source of truth)
 
@@ -9,20 +9,20 @@ Every cross-cutting rule has **one** home; everywhere else only points there. Ne
 
 | Topic | Source of truth |
 |-------|-----------------|
-| Stage order, gates, STOP conditions, retries, intake order (STEP 0a) | [`.cursor/commands/t.md`](../../.cursor/commands/t.md) |
+| Stage order, gates, STOP conditions, retries, intake order (STEP 0a) | [`.cursor/commands/t.md`](../../../.cursor/commands/t.md) |
 | Precedence, scope contract, guardrails, fresh-conversation | **This file** (§3–§6) |
-| Plan file shape + review artifacts | [`plan-format.md`](plan-format.md) |
-| Test-case file shape + `sheet_origin` | [`test-case-format.md`](test-case-format.md) |
-| Workflow folder layout | [`README.md`](README.md) |
-| Graph usage policy, `query_id` evidence, skip rule, "code is truth" | [`graph-first.mdc`](../../.cursor/rules/graph-first.mdc) |
-| Graph query mechanics | [`graph-query` skill](../../.cursor/skills/graph-query/SKILL.md) |
-| Dynamic paths, graph inventory, MCP setup, intake-skill → artifact map | [`AGENTS.md`](../../AGENTS.md) |
-| Code patterns | [`general-conventions.mdc`](../../.cursor/rules/general-conventions.mdc) |
-| Figma Priority 1 + deep fetch | [`figma-design-spec-loader` skill](../../.cursor/skills/figma-design-spec-loader/SKILL.md) |
-| Sheet tiers, caps, modes, **section-first heading selection** | [`google-sheet-context-loader` skill](../../.cursor/skills/google-sheet-context-loader/SKILL.md) |
-| Read-only intake contract | [`intake-readonly-contract.md`](intake-readonly-contract.md) |
-| Visual parity = logic parity; RS gate (step 6b) | [`planner.md`](../../.cursor/agents/planner.md) |
-| Per-stage behavior + verdict flags | [`.cursor/agents/<role>.md`](../../.cursor/agents/) |
+| Plan file shape + review artifacts | [`plan-format.md`](../plan-format.md) |
+| Test-case file shape + `sheet_origin` | [`test-case-format.md`](../test-cases/test-case-format.md) |
+| Workflow folder layout | [`README.md`](../README.md) |
+| Graph usage policy, `query_id` evidence, skip rule, "code is truth" | [`graph-first.mdc`](../../../.cursor/rules/graph-first.mdc) |
+| Graph query mechanics | [`graph-query` skill](../../../.cursor/skills/graph-query/SKILL.md) |
+| Dynamic paths, graph inventory, MCP setup, intake-skill → artifact map | [`AGENTS.md`](../../../AGENTS.md) |
+| Code patterns | [`general-conventions.mdc`](../../../.cursor/rules/general-conventions.mdc) |
+| Figma Priority 1 + deep fetch | [`figma-design-spec-loader` skill](../../../.cursor/skills/figma-design-spec-loader/SKILL.md) |
+| Sheet tiers, caps, modes, **section-first heading selection** | [`google-sheet-context-loader` skill](../../../.cursor/skills/google-sheet-context-loader/SKILL.md) |
+| Read-only intake contract | [`intake-readonly-contract.md`](../intake/intake-readonly-contract.md) |
+| Visual parity = logic parity; RS gate (step 6b) | [`planner.md`](../../../.cursor/agents/planner.md) |
+| Per-stage behavior + verdict flags | [`.cursor/agents/<role>.md`](../../../.cursor/agents/) |
 
 ## 3. Instruction precedence (highest wins)
 
@@ -67,14 +67,14 @@ e. Guides humans and agents; not auto-enforced in CI.
 
 a. Handoffs are validated by `tools/agent-guardrails/validate-handoff.js` (full check list: `tools/agent-guardrails/README.md` — secrets, schema shape, `evidence_refs`, graph-or-skip, drift, scope vs `files_to_modify`).
 b. Commands:
-   i. Smoke (committed example): `yarn agent:guardrails`.
+   i. Smoke: `yarn agent:guardrails`.
    ii. Per stage (required after each handoff): `yarn agent:guardrails:validate-handoff docs/workflow/handoffs/<task_id>-<stage_id>.json`.
    iii. Trend report: `yarn agent:guardrails:consistency-report`.
 
 ## 7. Related paths
 
-a. `docs/workflow/schemas/stage-handoff.schema.json` / `stage-handoff.example.json` — handoff contract + smoke example.
+a. `docs/workflow/schemas/stage-handoff.schema.json` — handoff contract; smoke fixture: `tools/agent-guardrails/fixtures/stage-handoff.smoke.json`.
 b. `docs/workflow/handoffs/<task_id>-<stage_id>.json` — per-stage outputs from `/t`.
 c. `docs/workflow/test-cases/<task_id>-test-case.json` — per-build validation checklist.
 d. `docs/workflow/intake/<task_id>-{figma,sheet}-intake.json` — purified intake artifacts.
-e. Intake commands + loader skills map: [`AGENTS.md`](../../AGENTS.md) §4.
+e. Intake commands + loader skills map: [`AGENTS.md`](../../../AGENTS.md) §4.

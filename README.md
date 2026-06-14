@@ -24,7 +24,7 @@ node ./ai-devkit/scripts/install.mjs .
 AI_DEVKIT_ROOT=/path/to/ai-devkit node /path/to/ai-devkit/scripts/install.mjs /path/to/consumer
 ```
 
-This syncs kit trees into the consumer (`.cursor`, `docs/workflow`, `docs/graph`, `tools/intake`, `tools/agent-guardrails`, `tools/graphify`, `tools/kit`, `const`): each kit file **adds** when missing at that path or **replaces** when it already exists (logged per file). Consumer-only files at other paths are untouched. Also merges **`scripts/package-merge.json`** into `package.json` (graphify + guardrails scripts only — **not** `ai-devkit:install`), removes a legacy **`ai-devkit:install`** script if present, writes **`.cursor/kit-profile.json`**, syncs **`AGENTS.md`** from the kit (§ DYNAMIC PATHS is the read-once contract), ensures `docs/workflow/handoffs/.gitkeep`, and runs **`yarn graphify`** (or `node tools/graphify/index.js`) when `src/` exists.
+This syncs kit trees into the consumer (`.cursor`, `docs/workflow`, `docs/graph`, `tools/intake`, `tools/agent-guardrails`, `tools/graphify`, `tools/kit`, `const`): each kit file **adds** when missing at that path or **replaces** when it already exists (logged per file). Consumer-only files at other paths are untouched. Also merges **`scripts/package-merge.json`** into `package.json` (graphify + guardrails scripts only — **not** `ai-devkit:install`), removes a legacy **`ai-devkit:install`** script if present, writes **`.cursor/kit-profile.json`**, syncs **`AGENTS.md`** from the kit (§ DYNAMIC PATHS is the read-once contract), ensures workflow artifact dirs have `README.md` stubs when missing, and runs **`yarn graphify`** (or `node tools/graphify/index.js`) when `src/` exists.
 
 ## Global CLI (`ai-devkit`)
 

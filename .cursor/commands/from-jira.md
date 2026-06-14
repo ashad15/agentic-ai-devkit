@@ -9,12 +9,12 @@ Expect a **Jira issue key**; if missing, ask once.
 ## 3. Contract
 
 a. Follow [`jira-context-loader`](../skills/jira-context-loader/SKILL.md) end-to-end — it owns the Figma-first order, purification, and the planner-brief template.
-b. Policies: [mcp-allowlist.md](../../docs/workflow/mcp-allowlist.md), [intake-readonly-contract.md](../../docs/workflow/intake-readonly-contract.md).
+b. Policies: [mcp-allowlist.md](../../docs/workflow/intake/mcp-allowlist.md), [intake-readonly-contract.md](../../docs/workflow/intake/intake-readonly-contract.md).
 
 ## 4. Actions
 
 a. Run the skill (Figma deep fetch first when linked, then Jira read + purify).
-b. Run the cross-platform resolver for linked Notion/PRs per [intake-cross-platform-resolver.md](../../docs/workflow/intake-cross-platform-resolver.md).
+b. Run the cross-platform resolver for linked Notion/PRs per [intake-cross-platform-resolver.md](../../docs/workflow/intake/intake-cross-platform-resolver.md).
 c. Orient with the suggested `yarn graphify:query` lines; cite `query_id`s if continuing to `/t`.
 d. Emit the planner-brief YAML block from the skill.
 

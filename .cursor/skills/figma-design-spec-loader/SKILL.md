@@ -21,7 +21,6 @@ c. Deep fetch every in-scope section/frame; a shallow root-only pass is **non-co
 | | Path |
 |---|------|
 | Schema (committed) | `docs/workflow/schemas/figma-intake.schema.json` |
-| Example (committed) | `docs/workflow/intake/examples/figma-intake.example.json` |
 | Output (generated, gitignored) | `docs/workflow/intake/<task_id>-figma-intake.json` |
 
 ## 4. MCP

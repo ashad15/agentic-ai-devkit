@@ -9,7 +9,7 @@ Expect a **Google Sheet URL**; optional second line: orchestration context text 
 ## 3. Contract
 
 a. Follow [`google-sheet-context-loader`](../skills/google-sheet-context-loader/SKILL.md) end-to-end — it owns read-only, tier caps (P1–P4), **section-first selection**, modes, and storage rules.
-b. Policies: [mcp-allowlist.md](../../docs/workflow/mcp-allowlist.md), [intake-readonly-contract.md](../../docs/workflow/intake-readonly-contract.md). MCP setup + fallback CLI: [AGENTS.md](../../AGENTS.md).
+b. Policies: [mcp-allowlist.md](../../docs/workflow/intake/mcp-allowlist.md), [intake-readonly-contract.md](../../docs/workflow/intake/intake-readonly-contract.md). MCP setup + fallback CLI: [AGENTS.md](../../AGENTS.md).
 
 ## 4. Actions
 

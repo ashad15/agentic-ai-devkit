@@ -21,4 +21,4 @@ Status vocabulary (FE dropdown): `To Do | In Progress | Passed | Failed | Partia
 
 **Graph enrichment:** `yarn graphify:enrich` is a **stub** (see `tools/graphify/enrich.js`) until MCP merge is wired; use **`yarn graphify`** for the code-only typed graph.
 
-See [docs/workflow/intake-tooling-appendix.md](../../docs/workflow/intake-tooling-appendix.md).
+See [docs/workflow/intake/intake-tooling-appendix.md](../../docs/workflow/intake/intake-tooling-appendix.md).

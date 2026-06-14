@@ -96,5 +96,5 @@ d. RS gate pending → list RS paths; ask `rs_allow` / `rs_deny`; artifacts next
 
 ## 9. Handoff
 
-a. Write + validate `docs/workflow/handoffs/<task_id>-planner.json` per [agent-instructions.md](../../docs/workflow/agent-instructions.md) §6.
+a. Write + validate `docs/workflow/handoffs/<task_id>-planner.json` per [agent-instructions.md](../../docs/workflow/instructions/agent-instructions.md) §6.
 b. Planner-specific: define `scope_contract` (`allowed_write_roots`, `forbidden_prefixes`); reference the plan path with `.plan.md` extension in handoff notes.

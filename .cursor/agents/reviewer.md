@@ -42,7 +42,7 @@ c. **Risk Assessment** — Low / Medium / High + key regression concerns.
 d. **Validation Sufficiency** — adequate / gaps.
 e. **Test Case Doc Compliance** — present and updated: Yes/No/Skipped (SIMPLE); missing/invalid rows.
 f. **Recommendation** — APPROVED or REJECTED with rationale.
-g. **Handoff** — write + validate `docs/workflow/handoffs/<task_id>-reviewer.json` per [agent-instructions.md](../../docs/workflow/agent-instructions.md) §6.
+g. **Handoff** — write + validate `docs/workflow/handoffs/<task_id>-reviewer.json` per [agent-instructions.md](../../docs/workflow/instructions/agent-instructions.md) §6.
 h. Final line: `REVIEW_APPROVED: true/false`.
 
 ## 5. Prohibited

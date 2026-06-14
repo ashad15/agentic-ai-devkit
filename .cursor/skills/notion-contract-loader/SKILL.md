@@ -10,8 +10,8 @@ description: >-
 
 ## 2. Preconditions
 
-a. [mcp-allowlist.md](../../../docs/workflow/mcp-allowlist.md) — Notion read-only; no page writes.
-b. [intake-readonly-contract.md](../../../docs/workflow/intake-readonly-contract.md).
+a. [mcp-allowlist.md](../../../docs/workflow/intake/mcp-allowlist.md) — Notion read-only; no page writes.
+b. [intake-readonly-contract.md](../../../docs/workflow/intake/intake-readonly-contract.md).
 
 ## 3. Steps
 

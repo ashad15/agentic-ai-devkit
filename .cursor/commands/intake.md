@@ -8,7 +8,7 @@ Expect **one HTTP(S) URL**. Multiple URLs or none → ask once or return `needs_
 
 ## 3. Contract
 
-a. Read-only per [intake-readonly-contract.md](../../docs/workflow/intake-readonly-contract.md) + [mcp-allowlist.md](../../docs/workflow/mcp-allowlist.md).
+a. Read-only per [intake-readonly-contract.md](../../docs/workflow/intake/intake-readonly-contract.md) + [mcp-allowlist.md](../../docs/workflow/intake/mcp-allowlist.md).
 b. Follow [`intake-loader`](../skills/intake-loader/SKILL.md) end-to-end (allowlist, depth rule, caps, purification, output template).
 
 ## 4. Behavior (summary — detail owned by the skill)

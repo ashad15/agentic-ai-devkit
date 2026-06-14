@@ -31,14 +31,13 @@ b. **`full`** — `/from-sheet` standalone: all rows up to per-tier caps, no con
 | | Path |
 |---|------|
 | Schema (committed) | `docs/workflow/schemas/sheet-intake.schema.json` |
-| Example (committed) | `docs/workflow/intake/examples/sheet-intake.example.json` |
 | Output (generated, gitignored) | `docs/workflow/intake/<task_id>-sheet-intake.json` |
 | Extraction logic (committed) | `tools/intake/sheetIntake.js` |
 
 ## 5. Fetch (read-only)
 
 a. Parse URL → `spreadsheet_id`, optional `gid`.
-b. Preferred: Google Sheets MCP **read** tools (`read_range` / `list_sheets` / `get_values`) — `@xmqywxkris/google-sheets-mcp`, [mcp-allowlist.md](../../../docs/workflow/mcp-allowlist.md).
+b. Preferred: Google Sheets MCP **read** tools (`read_range` / `list_sheets` / `get_values`) — `@xmqywxkris/google-sheets-mcp`, [mcp-allowlist.md](../../../docs/workflow/intake/mcp-allowlist.md).
    i. MCP path: read the acceptance tab (e.g. `Acceptance Test Cases!A:Z`) → pass rows to `buildSheetIntakeArtifact()` in `sheetIntake.js`.
 c. Fallback (public sheets only): `node tools/intake/sheetIntake.js --url "<sheet-url>" [--context "<task text>"] [--full]`.
 d. Both fail → `sheet_status: needs_info`; ask for sanitized CSV paste or MCP credentials (service account shared with the sheet).

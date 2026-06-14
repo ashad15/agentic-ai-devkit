@@ -2,7 +2,7 @@
 
 /**
  * Shared text/object purification for MCP / intake outputs (`intakePurify.js`).
- * See docs/workflow/intake-tooling-appendix.md for the human-readable spec.
+ * See docs/workflow/intake/intake-tooling-appendix.md for the human-readable spec.
  */
 
 const DEFAULT_MAX_CHARS = 8000;

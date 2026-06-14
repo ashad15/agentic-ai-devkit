@@ -1,12 +1,12 @@
 # Agent handoff guardrails
 
-Machine-runnable checks for **stage handoff JSON**, aligned with `docs/workflow/schemas/stage-handoff.schema.json` and `docs/workflow/agent-instructions.md`.
+Machine-runnable checks for **stage handoff JSON**, aligned with `docs/workflow/schemas/stage-handoff.schema.json` and `docs/workflow/instructions/agent-instructions.md`.
 
 ## Commands
 
 | Command | Purpose |
 |---------|---------|
-| `yarn agent:guardrails` | Smoke: runs `validate-handoff.js` on `docs/workflow/schemas/stage-handoff.example.json`. |
+| `yarn agent:guardrails` | Smoke: runs `validate-handoff.js` on `tools/agent-guardrails/fixtures/stage-handoff.smoke.json`. |
 | `yarn agent:guardrails:validate-handoff <path>` | Validate one handoff file (repo-relative or absolute). Pipeline stages use this on `docs/workflow/handoffs/<task_id>-<stage>.json`. |
 | `yarn agent:guardrails:consistency-report` | Prints pass/fail trends from `docs/workflow/handoffs/consistency-log.jsonl`. |
 | `yarn agent:open-plan-brief <path>` | Opens a `.plan-brief.md` in the editor (Cursor CLI → macOS `open` fallbacks). Used at `/t` STEP 1.5. |

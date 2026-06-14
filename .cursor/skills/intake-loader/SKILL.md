@@ -9,9 +9,9 @@ description: >-
 
 ## 2. Preconditions
 
-a. [mcp-allowlist.md](../../../docs/workflow/mcp-allowlist.md) + [intake-readonly-contract.md](../../../docs/workflow/intake-readonly-contract.md) — read-only MCP only.
+a. [mcp-allowlist.md](../../../docs/workflow/intake/mcp-allowlist.md) + [intake-readonly-contract.md](../../../docs/workflow/intake/intake-readonly-contract.md) — read-only MCP only.
 b. Figma MCP setup: [AGENTS.md](../../../AGENTS.md).
-c. Purification patterns: `tools/intake/intakePurify.js` ([intake-tooling-appendix.md](../../../docs/workflow/intake-tooling-appendix.md)).
+c. Purification patterns: `tools/intake/intakePurify.js` ([intake-tooling-appendix.md](../../../docs/workflow/intake/intake-tooling-appendix.md)).
 
 ## 3. In-scope hosts (root or child)
 
@@ -72,4 +72,4 @@ c. Call write APIs on Jira, Notion, Figma, or Google Sheets.
 ## 9. Relation to other commands
 
 a. `/from-*` commands remain single-source shortcuts; `/intake` = one URL + one hop.
-b. [intake-cross-platform-resolver.md](../../../docs/workflow/intake-cross-platform-resolver.md) stays Jira-primary for `/from-jira`; this skill is URL-agnostic depth-1.
+b. [intake-cross-platform-resolver.md](../../../docs/workflow/intake/intake-cross-platform-resolver.md) stays Jira-primary for `/from-jira`; this skill is URL-agnostic depth-1.

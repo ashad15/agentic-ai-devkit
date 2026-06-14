@@ -10,7 +10,7 @@
  * The actual mutation is performed only AFTER a human approves the plan's
  * `approval_token` in chat, at which point the Google-Sheets MCP write tools
  * (gs_write_values / write_range / append_rows) are invoked against the listed
- * ranges. Policy: docs/workflow/mcp-allowlist.md, skill: google-sheet-writeback.
+ * ranges. Policy: docs/workflow/intake/mcp-allowlist.md, skill: google-sheet-writeback.
  *
  * No network access, no credentials required to build a plan.
  */

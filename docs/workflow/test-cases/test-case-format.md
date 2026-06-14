@@ -1,6 +1,6 @@
 # 1. Test-case file format (`/t` testCaseWriter + validator)
 
-a. Owns the **test-case JSON shape**. Stage behavior: [testCaseWriter.md](../../.cursor/agents/testCaseWriter.md), [validator.md](../../.cursor/agents/validator.md).
+a. Owns the **test-case JSON shape**. Stage behavior: [testCaseWriter.md](../../../.cursor/agents/testCaseWriter.md), [validator.md](../../../.cursor/agents/validator.md).
 
 ## 2. Files and naming
 

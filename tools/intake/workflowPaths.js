@@ -1,6 +1,6 @@
 /**
  * Canonical paths for docs/workflow artifacts (per task_id).
- * See docs/workflow/README.md and docs/workflow/test-case-format.md.
+ * See docs/workflow/README.md and docs/workflow/test-cases/test-case-format.md.
  */
 import path from "path";
 import { fileURLToPath } from "url";
