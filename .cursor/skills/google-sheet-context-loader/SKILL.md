@@ -34,6 +34,20 @@ b. **`full`** — `/from-sheet` standalone: all rows up to per-tier caps, no con
 | Output (generated, gitignored) | `docs/workflow/intake/<task_id>-sheet-intake.json` |
 | Extraction logic (committed) | `tools/intake/sheetIntake.js` |
 
+### 4b. Write-back-critical fields (must come from extraction — never hand-build)
+
+When the sheet is a test-case matrix, the intake artifact **must** include:
+
+| Field | Purpose |
+|-------|---------|
+| `headers` | Full header row — `detectStatusColumns()` / `detectTestCaseColumns()` need this for FE column letter |
+| `sheet_name` | Tab name for A1 ranges (e.g. `Acceptance Test Cases`) |
+| `spreadsheet_id`, `gid` | Target spreadsheet |
+| P1 `priority_extracted.p1_test_cases[].row_index` | 1-based row for each acceptance case |
+| `writeback_eligible`, `writeback_eligible_reason`, `sheet_content_profile` | STEP 5 gate — copied to test-case `sheet_origin` |
+
+Generate via Google Sheets MCP read → `buildSheetIntakeArtifact()`, or `node tools/intake/sheetIntake.js --url …`. Partial/manual JSON without `headers` + `row_index` causes write-back plans with **`updates: 0`** and mistaken Engineering tab appends.
+
 ## 5. Fetch (read-only)
 
 a. Parse URL → `spreadsheet_id`, optional `gid`.

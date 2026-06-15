@@ -30,9 +30,10 @@ b. User explicitly asks to push results back to the sheet outside `/t` (still re
 
 a. **Plan (no network):** `yarn sheet:writeback:plan --task-id <task_id>` → plan file (`approval_token` is audit metadata only — **not** the human gate).
    i. Run **after** validator has set terminal `st` on cases (regenerate if stale).
-   ii. **Acceptance (`SC-*`, has `src`):** FE status cell update on source tab — **FE column only**.
+   ii. **Acceptance (`SC-*`, has `src.row` + FE column):** FE status cell update on source tab — **FE column only**. Routing in `sheetWriteback.js`: `src.row` present → `updates[]`; **missing `src.row` → `appends[]` (Engineering tab)** even for `SC-*` — a common misconfiguration.
    iii. **Partially Passed:** also write `remark_column` when detected in sheet headers; value from case `remark` (required) or `ev` fallback. Plan sets `partial_remark_required` when remarks missing or no remark column on sheet.
-   iv. **Engineering (`EC-*`):** append to Engineering tab; dedupe by scenario.
+   iv. **Engineering (`EC-*`, no `src.row`):** append to Engineering tab; dedupe by scenario.
+   v. **Preflight (orchestrator + validator — before AskQuestion or MCP writes):** when `writeback_eligible === true` and `acceptance_from_sheet === true`, count `SC-*` cases with terminal `st`. Expect `plan.counts.updates` to match that count (minus any explicitly `skipped`). **STOP** when `updates === 0` but acceptance cases exist, or when `appends > 0` for cases that should be sheet-row updates — fix `<task_id>-sheet-intake.json` (`headers`, `sheet_name`, P1 `row_index`) and `<task_id>-test-case.json` (`src.row`, `src.fe_status_column` via `mapSheetCasesToTestCases()`), regenerate plan, then continue. CLI prints `warning: no FE status column detected; only engineering appends are planned` in this failure mode.
 b. **Read dropdown values** off live FE column via MCP when applying (fallback `recommended_dropdown_values`).
 c. **Mandatory AskQuestion (orchestrator — P1):** exactly two options:
    - **Update Google Sheet** (Recommended)
@@ -43,10 +44,11 @@ d. **Partially Passed remark gate:** when user chose **Update Google Sheet** and
    ii. AskQuestion: **Confirm remarks** / **Edit remarks** / **Cancel write-back**.
    iii. **Edit remarks** → user edits in chat → update `remark` in test-case JSON → regenerate plan → re-ask §4c–§4d.
    iv. Block apply while `plan.partial_remark_required === true`.
-e. **Apply (only after Update Google Sheet + remarks confirmed):**
-   i. Acceptance: `gs_write_values` / `write_range` per plan `range` (FE status) and `remark_range` when present.
+e. **Apply (only after Update Google Sheet + remarks confirmed + preflight §4a-v passes):**
+   i. Acceptance: `write_range` per plan `updates[].range` (FE status only) and `remark_range` when present. Batch writes (e.g. `Acceptance Test Cases!F188:F199`) are fine when contiguous.
    ii. Engineering: section divider → append rows → FE dropdown.
    iii. Set `sheet_origin.engineering_appended_to_sheet: true` after successful engineering appends.
+   iv. Set `sheet_origin.acceptance_fe_status_written: true` after successful acceptance FE updates.
 f. **Skip sheet update** → no MCP writes.
 
 ## 5. Validator / test-case contract (Partially Passed)

@@ -21,7 +21,7 @@ b. **Section-first acceptance selection (sheet is large — do NOT take all rows
    iii. **Ambiguous** (`section_selection_ambiguous: true`) → **AskQuestion** naming the top two `sections_discovered` labels and their approximate row ranges; do not guess.
    iv. **No match** (`selected_sections: []`) → AskQuestion listing `sections_discovered` headings and ask which section applies to this build.
    v. **No sheet intake** → derive acceptance cases from plan + Figma/Jira; set `section` to plan `task_id` or Jira key slug.
-   vi. Map selected rows via `mapSheetCasesToTestCases()` in `tools/intake/sheetIntake.js`: `<Scenario>`→`sc`, `<Steps>`→`act`, `<Expected/Outcome>`→`exp`; FE status → `st`; carry `src` `{sheet_id,gid,row,sheet_tc_id,fe_status_column}`, `section` (divider label), `kind: "acceptance"`. Use `SC-` id prefix.
+   vi. Map selected rows via `mapSheetCasesToTestCases()` in `tools/intake/sheetIntake.js`: `<Scenario>`→`sc`, `<Steps>`→`act`, `<Expected/Outcome>`→`exp`; FE status → `st`; carry `src` `{sheet_id,gid,row,sheet_tc_id,fe_status_column}`, `section` (divider label), `kind: "acceptance"`. Use `SC-` id prefix. **Never** emit `src` with only `sheet_tc_id` — `row` and `fe_status_column` are mandatory when `writeback_eligible === true`.
    vii. **TC ids reset per section** — sheet `TC_01` under different headings are different cases; disambiguate with `section` + `src.row`, not sheet id alone.
 c. **Set `sheet_origin` on the file** (required top-level key):
    i. Copy from sheet intake when present: `writeback_eligible`, `writeback_eligible_reason`, `sheet_content_profile` (`docs/workflow/intake/<task_id>-sheet-intake.json`).
@@ -48,6 +48,7 @@ b. `<task_id>-test-case.json` not updated → **STOP (NON-COMPLIANT)**.
 c. Missing `TEST_CASES_READY: true` → **STOP (NON-COMPLIANT)**.
 d. Sheet intake present but cases pulled from a **non-selected** section → **STOP (NON-COMPLIANT)**.
 e. `sheet_origin` missing or inconsistent with cases → **STOP (NON-COMPLIANT)**.
+f. `writeback_eligible === true` but any `SC-*` case lacks `src.row` or `src.fe_status_column` → **STOP (NON-COMPLIANT)** — regenerate from sheet intake via `mapSheetCasesToTestCases()`.
 
 ## 4. Output contract (required)
 

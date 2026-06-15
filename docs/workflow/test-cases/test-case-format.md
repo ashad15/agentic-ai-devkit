@@ -37,7 +37,8 @@ Set by testCaseWriter when sheet intake was in scope. Validator and write-back r
   "spreadsheet_id": "1abc…",
   "selected_sections": ["<matched section heading from sheet>"],
   "engineering_tab": "Engineering TCs (optional)",
-  "engineering_sheet_ids": ["ETC9", "ETC10"]
+  "engineering_sheet_ids": ["ETC9", "ETC10"],
+  "acceptance_fe_status_written": false
 }
 ```
 
@@ -52,6 +53,7 @@ Set by testCaseWriter when sheet intake was in scope. Validator and write-back r
 | `selected_sections` | Section heading(s) used for acceptance selection |
 | `engineering_tab` | Tab name where engineering rows live |
 | `engineering_sheet_ids` | Sheet-side IDs (e.g. `ETC9`) when appended |
+| `acceptance_fe_status_written` | `true` after orchestrator STEP 5 successfully writes acceptance FE status cells (optional audit flag) |
 
 When no sheet was in scope: `acceptance_from_sheet: false`, `engineering_appended_to_sheet: false`, `writeback_eligible: false`, omit or null `sheet_intake_path`.
 
@@ -60,6 +62,20 @@ When a sheet supplied **context only** (P2/P3, no test matrix): set `writeback_e
 ## 5. Case object keys
 
 See `k` in template. Each case: `id`, `kind`, `ps`, `sc`, `pre`, `act`, `exp`, `st`, `area`, `section`, optional `src` (sheet row pointer for `SC-*`), optional `ev` (validator evidence), optional **`remark`** (P1 — required when `st` is `Partially Passed`; written to the sheet remark column at STEP 5 write-back).
+
+### 5.1 `src` on acceptance cases (`SC-*`) — write-back contract
+
+When `sheet_origin.writeback_eligible === true` and the case came from sheet P1 rows, **`src` is required** and must be populated via `mapSheetCasesToTestCases()` in `tools/intake/sheetIntake.js` (not hand-typed partial objects):
+
+| Field | Required | Purpose |
+|-------|----------|---------|
+| `sheet_id` | yes | Spreadsheet id from sheet intake |
+| `gid` | yes | Tab gid when known |
+| `row` | yes | 1-based sheet row for this case (`row_index` from intake P1) |
+| `sheet_tc_id` | yes | Sheet-side id (e.g. `TC_01`) — disambiguates ids that reset per section |
+| `fe_status_column` | yes | Column letter for FE Test Status (e.g. `F`) |
+
+`sheetWriteback.js` routes cases **without** `src.row` to Engineering tab **appends**, not acceptance FE updates — even when `kind` is `acceptance`. Engineering cases (`EC-*`) omit `src`.
 
 ### Partially Passed + remark (P1)
 

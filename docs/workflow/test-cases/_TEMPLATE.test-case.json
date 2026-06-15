@@ -25,7 +25,8 @@
     "spreadsheet_id": null,
     "selected_sections": [],
     "engineering_tab": null,
-    "engineering_sheet_ids": []
+    "engineering_sheet_ids": [],
+    "acceptance_fe_status_written": false
   },
   "cases": [
     {

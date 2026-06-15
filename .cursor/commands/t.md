@@ -131,6 +131,7 @@ b. Max retries: **2**. Still failing → STOP and report: attempts summary, rema
 
 a. **When this step runs:** after STEP 4 (reviewer) completes **and** `docs/workflow/test-cases/<task_id>-test-case.json` has `sheet_origin.writeback_eligible === true`. That flag is set at sheet intake when the linked sheet is classified as an **acceptance / engineering test-case matrix** (P1 rows + test-case headers + FE status column) — see `tools/intake/sheetIntake.js` → `classifySheetWritebackEligibility`. **Skip STEP 5 entirely** when `writeback_eligible` is `false` or absent — even if a sheet URL supplied P2/P3 planner context, or the test-case file has `EC-*` engineering cases (every full pipeline has those). Do **not** infer write-back from a sheet URL alone.
 b. **Prepare plan (no writes):** run `yarn sheet:writeback:plan --task-id <task_id>` **after** validator has written terminal `st` values into `<task_id>-test-case.json` (regenerate if an earlier plan is stale). Output: `docs/workflow/writeback/<task_id>-sheet-writeback.plan.json`. When not eligible, the plan has `status: "SKIPPED_NOT_ELIGIBLE"` — do not show AskQuestion.
+b2. **Preflight (mandatory when §14b-a applies — before AskQuestion or MCP writes):** read plan stdout / `counts`. When `sheet_origin.acceptance_from_sheet === true`, count `SC-*` cases with terminal `st`. **STOP (needs_info)** if `plan.counts.updates === 0` while those cases exist, or if acceptance `SC-*` cases landed in `plan.appends` because `src.row` / `src.fe_status_column` is missing. Fix sheet intake (`headers`, `sheet_name`, P1 `row_index` — never hand-build without `sheetIntake.js` or MCP read) and test-case `src` (use `mapSheetCasesToTestCases()`), regenerate plan, re-run §14b-b2. Do **not** apply engineering appends as a substitute for missed acceptance FE updates.
 c. **Mandatory AskQuestion (same turn as STEP 5 — non-negotiable when §14b-a applies):** use the in-prompt `AskQuestion` tool only (chat-listed options are non-compliant). Exactly two options:
    i. **Update Google Sheet** — apply the write-back plan via Google Sheets MCP (Recommended when validation passed).
    ii. **Skip sheet update** — leave the live sheet unchanged; end workflow.
@@ -141,9 +142,9 @@ d. **Partially Passed remark gate (mandatory when applicable):** if the user cho
    iii. Mandatory second `AskQuestion`: **Confirm remarks** / **Edit remarks** / **Cancel write-back**.
       - **Edit remarks** → one plain chat line asking what to change; user replies; orchestrator updates `remark` fields, regenerates plan, re-asks §14b-c then §14b-d. **STOP** after the plain chat line (no second AskQuestion yet).
       - **Cancel write-back** → end workflow; no MCP writes.
-e. **Apply (Update Google Sheet + remarks confirmed):** only after §14b-c **and** §14b-d (when required) resolve affirmatively → apply via [google-sheet-writeback skill](../skills/google-sheet-writeback/SKILL.md) Google Sheets MCP write tools. Update FE status column only (never BE/UAT); write `remark_column` for Partially Passed rows when the plan lists `remark_range` / `remark_value`; append engineering `EC-*` rows to Engineering TCs tab per plan.
+e. **Apply (Update Google Sheet + remarks confirmed + §14b-b2 preflight passed):** only after §14b-c **and** §14b-d (when required) resolve affirmatively → apply via [google-sheet-writeback skill](../skills/google-sheet-writeback/SKILL.md) Google Sheets MCP write tools. Update FE status column only (never BE/UAT); write `remark_column` for Partially Passed rows when the plan lists `remark_range` / `remark_value`; append engineering `EC-*` rows to Engineering TCs tab per plan. Set `sheet_origin.acceptance_fe_status_written: true` after successful acceptance FE updates.
 f. **Skip sheet update** → no MCP writes; report workflow complete. When STEP 5 was skipped because `writeback_eligible !== true`, note in the final summary: *Sheet linked for context only — no test-case write-back.*
-g. Hard stops (non-compliance): `writeback_eligible === true` but pipeline ends without §14b-c AskQuestion; applying writes before **Update Google Sheet** answer; applying with `partial_remark_required` true; chat-only “type yes to write” instead of `AskQuestion`; showing STEP 5 AskQuestion when `writeback_eligible !== true`.
+g. Hard stops (non-compliance): `writeback_eligible === true` but pipeline ends without §14b-c AskQuestion; applying writes before **Update Google Sheet** answer or before §14b-b2 preflight passes; applying with `partial_remark_required` true; applying acceptance FE updates when `plan.counts.updates === 0` while sheet-seeded `SC-*` cases exist; chat-only “type yes to write” instead of `AskQuestion`; showing STEP 5 AskQuestion when `writeback_eligible !== true`.
 
 ## 15. EXECUTION RULES
 
@@ -158,7 +159,7 @@ d. Hard stops (any → return only the non-compliance report):
    iii. Validating before BOTH implementer + testCaseWriter complete (full pipeline), or build/test in validator.
    iv. Missing/not-updated `<task_id>-test-case.json` (full pipeline), or review before successful validation.
    v. Missing verdict flags; exceeding 2 retries without human escalation.
-   vi. `sheet_origin.writeback_eligible === true` but STEP 5 §14b-c AskQuestion not shown, or writes applied without **Update Google Sheet** selection; or STEP 5 AskQuestion shown when `writeback_eligible !== true`.
+   vi. `sheet_origin.writeback_eligible === true` but STEP 5 §14b-c AskQuestion not shown, writes applied without **Update Google Sheet** selection, §14b-b2 preflight bypassed, or STEP 5 AskQuestion shown when `writeback_eligible !== true`.
 
 ## 16. NON-COMPLIANCE RESPONSE FORMAT
 
