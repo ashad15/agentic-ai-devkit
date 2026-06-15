@@ -116,6 +116,19 @@ c. Each data row inherits the nearest preceding divider as `item.section`.
 a. `detectStatusColumns()` splits `FE` / `BE` / `UAT` (or a single generic) status columns. Write-back targets the **FE column only** (`src.fe_status_column`).
 b. Reads stay read-only here — mutations belong to [google-sheet-writeback](../google-sheet-writeback/SKILL.md) (human-gated).
 
+### 9d. Write-back eligibility vs context-only sheets
+
+Most linked sheets (~80%) are acceptance/engineering test-case matrices; some (~20%) carry **planner context only** (client notes, scope bullets, bug trackers without P1 test rows).
+
+a. After extraction, `buildSheetIntakeArtifact()` runs `classifySheetWritebackEligibility()` and sets:
+   i. `writeback_eligible: true` — P1 acceptance rows present **and** test-case headers detected **and** FE status column detected.
+   ii. `writeback_eligible: false` — otherwise (context-only, missing status column, no P1 rows, etc.).
+   iii. `sheet_content_profile`: `acceptance_test_matrix` | `context_only` | `mixed` | `incomplete_test_matrix`.
+   iv. `writeback_eligible_reason` — human-readable explanation for orchestrator summaries.
+b. **Context-only intake is valid** — P2/P3 still feed the planner; testCaseWriter may derive cases from plan/Figma instead of sheet P1.
+c. **Orchestrator STEP 5 AskQuestion** runs **only** when `writeback_eligible === true` (copied to `sheet_origin` on the test-case file). Never prompt “Update Google Sheet” for a client-info or scope-only sheet.
+d. testCaseWriter sets `acceptance_from_sheet: true` only when `writeback_eligible === true` **and** `SC-*` cases were mapped from P1 rows — not merely because a sheet URL was in the task.
+
 ## 10. MUST NOT
 
 a. Write to Google Sheets from this loader.

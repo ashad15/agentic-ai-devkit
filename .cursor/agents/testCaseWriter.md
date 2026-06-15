@@ -24,10 +24,11 @@ b. **Section-first acceptance selection (sheet is large — do NOT take all rows
    vi. Map selected rows via `mapSheetCasesToTestCases()` in `tools/intake/sheetIntake.js`: `<Scenario>`→`sc`, `<Steps>`→`act`, `<Expected/Outcome>`→`exp`; FE status → `st`; carry `src` `{sheet_id,gid,row,sheet_tc_id,fe_status_column}`, `section` (divider label), `kind: "acceptance"`. Use `SC-` id prefix.
    vii. **TC ids reset per section** — sheet `TC_01` under different headings are different cases; disambiguate with `section` + `src.row`, not sheet id alone.
 c. **Set `sheet_origin` on the file** (required top-level key):
-   i. `acceptance_from_sheet: true` when any `SC-*` case has `src` from sheet intake.
-   ii. `engineering_appended_to_sheet: true` only after engineering `EC-*` rows were written to the Engineering tab on the live sheet (testCaseWriter may do this when explicitly asked; otherwise `false` until write-back).
-   iii. `sheet_intake_path`: `docs/workflow/intake/<task_id>-sheet-intake.json` when sheet intake exists.
-   iv. `selected_sections`, `spreadsheet_id`, `engineering_tab`, `engineering_sheet_ids` (e.g. `ETC9`) when applicable.
+   i. Copy from sheet intake when present: `writeback_eligible`, `writeback_eligible_reason`, `sheet_content_profile` (`docs/workflow/intake/<task_id>-sheet-intake.json`).
+   ii. `acceptance_from_sheet: true` only when `writeback_eligible === true` **and** any `SC-*` case has `src` from sheet intake P1 rows. A sheet used for P2/P3 context alone must keep `acceptance_from_sheet: false` and `writeback_eligible: false`.
+   iii. `engineering_appended_to_sheet: true` only after engineering `EC-*` rows were written to the Engineering tab on the live sheet (testCaseWriter may do this when explicitly asked; otherwise `false` until write-back).
+   iv. `sheet_intake_path`: `docs/workflow/intake/<task_id>-sheet-intake.json` when sheet intake exists.
+   v. `selected_sections`, `spreadsheet_id`, `engineering_tab`, `engineering_sheet_ids` (e.g. `ETC9`) when applicable.
 d. **Rewrite every scenario in full product English** (like the reference sheet): a real user/QA sentence describing behavior and expected outcome — never meta checks like "inspect git diff".
 e. **Set `area` + initial `st`:**
    i. `area`: `FE` (statically verifiable from FE code), `BE` (backend-owned), or `manual` (visual/exploratory).
@@ -59,5 +60,5 @@ c. Final line: `TEST_CASES_READY: true`.
 a. Making implementation changes.
 b. Running runtime tests/build commands.
 c. Inventing scenarios outside approved scope.
-d. Writing to the Google Sheet unless the human explicitly requests engineering-tab seeding in this stage. Status write-back is validator → `yarn sheet:writeback:plan --task-id <task_id>` → human approval. See [google-sheet-writeback skill](../skills/google-sheet-writeback/SKILL.md).
+d. Writing to the Google Sheet unless the human explicitly requests engineering-tab seeding in this stage. Status write-back is orchestrator STEP 5 when `sheet_origin.writeback_eligible === true`: validator → `yarn sheet:writeback:plan --task-id <task_id>` → mandatory AskQuestion **Update Google Sheet** / **Skip sheet update**. See [google-sheet-writeback skill](../skills/google-sheet-writeback/SKILL.md).
 e. Merging `TC_01` rows from different section headings into one test run.

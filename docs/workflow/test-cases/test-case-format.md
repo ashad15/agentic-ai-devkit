@@ -30,6 +30,9 @@ Set by testCaseWriter when sheet intake was in scope. Validator and write-back r
 "sheet_origin": {
   "acceptance_from_sheet": true,
   "engineering_appended_to_sheet": false,
+  "writeback_eligible": true,
+  "writeback_eligible_reason": "12 acceptance test case(s); test-case headers and FE status column detected — write-back eligible",
+  "sheet_content_profile": "acceptance_test_matrix",
   "sheet_intake_path": "docs/workflow/intake/<task_id>-sheet-intake.json",
   "spreadsheet_id": "1abc…",
   "selected_sections": ["<matched section heading from sheet>"],
@@ -40,18 +43,30 @@ Set by testCaseWriter when sheet intake was in scope. Validator and write-back r
 
 | Field | Meaning |
 |-------|---------|
-| `acceptance_from_sheet` | `true` when `SC-*` cases were mapped from `intake/<task_id>-sheet-intake.json` P1 rows |
+| `writeback_eligible` | **Gate for STEP 5 AskQuestion.** `true` only when sheet intake classified the linked sheet as an acceptance test-case matrix (P1 rows + test headers + FE status column). Copy from intake artifact. |
+| `writeback_eligible_reason` | Human-readable eligibility explanation from intake |
+| `sheet_content_profile` | `acceptance_test_matrix` \| `context_only` \| `mixed` \| `incomplete_test_matrix` |
+| `acceptance_from_sheet` | `true` when `writeback_eligible === true` **and** `SC-*` cases were mapped from intake P1 rows — not merely because a sheet URL was in scope |
 | `engineering_appended_to_sheet` | `true` when engineering `EC-*` cases were appended to the Engineering tab on the live sheet (testCaseWriter or human-approved write-back) |
 | `sheet_intake_path` | Repo-relative path to the sheet intake artifact |
 | `selected_sections` | Section heading(s) used for acceptance selection |
 | `engineering_tab` | Tab name where engineering rows live |
 | `engineering_sheet_ids` | Sheet-side IDs (e.g. `ETC9`) when appended |
 
-When no sheet was in scope: `acceptance_from_sheet: false`, `engineering_appended_to_sheet: false`, omit or null `sheet_intake_path`.
+When no sheet was in scope: `acceptance_from_sheet: false`, `engineering_appended_to_sheet: false`, `writeback_eligible: false`, omit or null `sheet_intake_path`.
+
+When a sheet supplied **context only** (P2/P3, no test matrix): set `writeback_eligible: false`, `sheet_content_profile: "context_only"` — STEP 5 is skipped; no “Update Google Sheet” AskQuestion.
 
 ## 5. Case object keys
 
-See `k` in template. Each case: `id`, `kind`, `ps`, `sc`, `pre`, `act`, `exp`, `st`, `area`, `section`, optional `src` (sheet row pointer for `SC-*`), optional `ev` (validator evidence).
+See `k` in template. Each case: `id`, `kind`, `ps`, `sc`, `pre`, `act`, `exp`, `st`, `area`, `section`, optional `src` (sheet row pointer for `SC-*`), optional `ev` (validator evidence), optional **`remark`** (P1 — required when `st` is `Partially Passed`; written to the sheet remark column at STEP 5 write-back).
+
+### Partially Passed + remark (P1)
+
+a. Validator sets **`remark`** whenever `st: "Partially Passed"` — what passed, what did not, and why partial (1–3 sentences).
+b. STEP 5 orchestrator shows remarks for human **Confirm remarks** / **Edit remarks** before MCP writes — **only when** `sheet_origin.writeback_eligible === true`.
+c. Write-back plan maps `remark` → detected sheet remark column (`Remark`, `Comments`, `Notes`, etc.) via `tools/intake/sheetIntake.js` header detection.
+d. If `remark` is empty on a Partially Passed case, `partial_remark_required: true` on the plan blocks apply until fixed.
 
 ## 6. Related intake paths
 

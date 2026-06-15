@@ -118,7 +118,24 @@
       }
     },
     "suggested_graph_queries": { "type": "array", "items": { "type": "string" } },
-    "fetch_notes": { "type": "array", "items": { "type": "string" } }
+    "fetch_notes": { "type": "array", "items": { "type": "string" } },
+    "writeback_eligible": {
+      "type": "boolean",
+      "description": "True when sheet is an acceptance test-case matrix (P1 rows + test headers + FE status column)"
+    },
+    "writeback_eligible_reason": { "type": "string" },
+    "sheet_content_profile": {
+      "type": "string",
+      "enum": [
+        "acceptance_test_matrix",
+        "context_only",
+        "mixed",
+        "incomplete_test_matrix"
+      ]
+    },
+    "acceptance_test_case_count": { "type": "integer", "minimum": 0 },
+    "has_fe_status_column": { "type": "boolean" },
+    "has_test_case_headers": { "type": "boolean" }
   },
   "$defs": {
     "tierItems": {

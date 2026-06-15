@@ -26,6 +26,7 @@ import {
   detectStatusColumns,
   detectTestCaseColumns,
   matchDropdownValue,
+  isSheetWritebackEligible,
 } from "./sheetIntake.js";
 import {
   normalizeTaskId,
@@ -92,6 +93,44 @@ const norm = (s) => String(s || "").trim().toLowerCase();
  */
 function buildWritebackPlan(testCasesDoc, sheetIntake, opts = {}) {
   const cases = (testCasesDoc && testCasesDoc.cases) || [];
+  const sheetOriginEligible =
+    testCasesDoc?.sheet_origin?.writeback_eligible === true;
+  const intakeEligible = isSheetWritebackEligible(sheetIntake);
+  const writeback_eligible = sheetOriginEligible || intakeEligible;
+  const writeback_eligible_reason =
+    testCasesDoc?.sheet_origin?.writeback_eligible_reason ||
+    sheetIntake?.writeback_eligible_reason ||
+    (writeback_eligible
+      ? "Acceptance test-case matrix detected"
+      : "Sheet is context-only or not a test-case matrix — no write-back");
+
+  if (!writeback_eligible) {
+    return {
+      schema_version: PLAN_SCHEMA_VERSION,
+      generated_at: new Date().toISOString(),
+      status: "SKIPPED_NOT_ELIGIBLE",
+      approval_token: null,
+      writeback_eligible: false,
+      writeback_eligible_reason,
+      spreadsheet_id:
+        (sheetIntake && sheetIntake.spreadsheet_id) ||
+        testCasesDoc?.sheet_origin?.spreadsheet_id ||
+        "",
+      counts: { updates: 0, appends: 0, skipped: cases.length, unmapped: 0 },
+      updates: [],
+      appends: [],
+      skipped: cases.map((c) => ({
+        case_id: c.id,
+        reason: "sheet not a test-case matrix (context-only intake)",
+      })),
+      unmapped: [],
+      notes: [
+        "Write-back skipped: sheet lacks acceptance test-case matrix (P1 + test headers + FE status column).",
+        "Do not show STEP 5 Update Google Sheet AskQuestion for this build.",
+      ],
+    };
+  }
+
   const headers = (sheetIntake && sheetIntake.headers) || [];
   const cols = detectTestCaseColumns(headers);
   const statusCols = detectStatusColumns(headers);
@@ -99,6 +138,10 @@ function buildWritebackPlan(testCasesDoc, sheetIntake, opts = {}) {
     ? headers.indexOf(statusCols.fe)
     : statusCols.generic
       ? headers.indexOf(statusCols.generic)
+      : -1;
+  const remarkHeaderIdx =
+    cols.remark && headers.indexOf(cols.remark) >= 0
+      ? headers.indexOf(cols.remark)
       : -1;
 
   const sheetName = (sheetIntake && sheetIntake.sheet_name) || opts.sheetName || null;
@@ -110,6 +153,9 @@ function buildWritebackPlan(testCasesDoc, sheetIntake, opts = {}) {
   const detectedFeLetter =
     opts.feStatusColumnLetter ||
     (feHeaderIdx >= 0 ? columnIndexToLetter(feHeaderIdx) : null);
+  const detectedRemarkLetter =
+    opts.remarkColumnLetter ||
+    (remarkHeaderIdx >= 0 ? columnIndexToLetter(remarkHeaderIdx) : null);
 
   // Live dropdown values (read off the sheet by the agent) take precedence so the
   // written value matches the cell's data validation; else the canonical set.
@@ -125,20 +171,34 @@ function buildWritebackPlan(testCasesDoc, sheetIntake, opts = {}) {
   const appends = [];
   const skipped = [];
   const unmapped = [];
+  const partial_remark_cases = [];
   let retryTriggered = false;
+
+  const resolveRemark = (c, status) => {
+    if (status !== "Partially Passed") return null;
+    const text = String(c.remark || c.ev || "").trim();
+    if (!text) {
+      partial_remark_cases.push({
+        case_id: c.id,
+        reason: "Partially Passed requires remark (set remark or ev in test-case JSON)",
+      });
+    }
+    return text || null;
+  };
 
   for (const c of cases) {
     const status = c.st || "To Do";
     if (status === RETRY_TRIGGER_STATUS) retryTriggered = true;
     const row = c.src && c.src.row;
     const feLetter = (c.src && c.src.fe_status_column) || detectedFeLetter;
+    const remarkText = resolveRemark(c, status);
 
     if (row && feLetter) {
       if (!TERMINAL_STATUSES.includes(status)) {
         skipped.push({ case_id: c.id, reason: `non-terminal status (${status})` });
         continue;
       }
-      updates.push({
+      const updateOp = {
         case_id: c.id,
         sheet_tc_id: (c.src && c.src.sheet_tc_id) || null,
         target_sheet: sheetName,
@@ -148,8 +208,15 @@ function buildWritebackPlan(testCasesDoc, sheetIntake, opts = {}) {
         new_status: status,
         sheet_value: matchDropdownValue(status, dropdownValues),
         evidence: c.ev || "",
+        remark: remarkText,
         area: c.area || null,
-      });
+      };
+      if (status === "Partially Passed" && detectedRemarkLetter && remarkText) {
+        updateOp.remark_range = a1Range(sheetName, detectedRemarkLetter, row);
+        updateOp.remark_column = detectedRemarkLetter;
+        updateOp.remark_value = remarkText;
+      }
+      updates.push(updateOp);
     } else if (!row) {
       const isDup = existingEng.includes(norm(c.sc));
       const op = {
@@ -163,8 +230,12 @@ function buildWritebackPlan(testCasesDoc, sheetIntake, opts = {}) {
         expected: c.exp || "",
         status,
         sheet_value: matchDropdownValue(status, dropdownValues),
+        remark: remarkText,
         area: c.area || null,
       };
+      if (status === "Partially Passed" && remarkText) {
+        op.remark_value = remarkText;
+      }
       if (isDup) {
         skipped.push({ case_id: c.id, reason: "duplicate of existing engineering case" });
       } else {
@@ -191,10 +262,19 @@ function buildWritebackPlan(testCasesDoc, sheetIntake, opts = {}) {
     generated_at: new Date().toISOString(),
     status: "PENDING_HUMAN_APPROVAL",
     approval_token: approvalToken,
+    writeback_eligible: true,
+    writeback_eligible_reason,
     spreadsheet_id: spreadsheetId,
     gid,
     source_sheet: sheetName,
     fe_status_column: detectedFeLetter,
+    remark_column: detectedRemarkLetter,
+    remark_header: cols.remark || null,
+    partial_remark_cases,
+    partial_remark_required:
+      partial_remark_cases.length > 0 ||
+      (cases.some((c) => c.st === "Partially Passed") &&
+        !detectedRemarkLetter),
     other_status_columns_never_touched: {
       be: statusCols.be || null,
       uat: statusCols.uat || null,
@@ -221,8 +301,10 @@ function buildWritebackPlan(testCasesDoc, sheetIntake, opts = {}) {
     unmapped,
     notes: [
       "This plan is NOT applied. No sheet was modified.",
-      "An operator must approve `approval_token` in chat before any write tool runs.",
+      "Orchestrator STEP 5 AskQuestion (Update Google Sheet / Skip) applies only when writeback_eligible is true.",
       "Only the FE status column is updated; BE/UAT columns are never written.",
+      "Partially Passed rows also write remark_column when detected and remark/ev is set on the case.",
+      "partial_remark_required=true blocks apply until remarks are filled or user edits test-case JSON.",
       "retry_required=true means at least one FE case is Failed -> re-implement loop.",
       "Engineering appends: ensure a section divider row, set the FE-status dropdown, dedupe against existing rows.",
     ],
@@ -232,6 +314,8 @@ function buildWritebackPlan(testCasesDoc, sheetIntake, opts = {}) {
 function printSummary(plan) {
   const lines = [
     "sheet_writeback_plan:",
+    `  writeback_eligible: ${plan.writeback_eligible === true}`,
+    `  writeback_eligible_reason: ${plan.writeback_eligible_reason || "(none)"}`,
     `  status: ${plan.status}`,
     `  approval_token: ${plan.approval_token}`,
     `  spreadsheet_id: ${plan.spreadsheet_id || "(unknown — set sheet intake artifact)"}`,
@@ -259,6 +343,8 @@ function runSelfTest() {
     spreadsheet_id: "abc123",
     gid: "0",
     sheet_name: "Acceptance Test Cases",
+    writeback_eligible: true,
+    writeback_eligible_reason: "2 acceptance test case(s); test-case headers and FE status column detected",
     headers: [
       "Test Case ID",
       "Scenario to Test",
@@ -267,9 +353,11 @@ function runSelfTest() {
       "FE Test Status",
       "UAT Status",
     ],
+    priority_extracted: { p1_test_cases: [{ row_index: 5 }, { row_index: 6 }] },
   };
   const testCasesDoc = {
     task_id: "demo-task",
+    sheet_origin: { writeback_eligible: true },
     cases: [
       {
         id: "SC-01",
@@ -347,6 +435,25 @@ function runSelfTest() {
   if (plan.status !== "PENDING_HUMAN_APPROVAL" || !plan.approval_token) {
     throw new Error("self-test: plan must be gated with an approval token");
   }
+
+  const contextOnlyIntake = {
+    spreadsheet_id: "ctx-only",
+    writeback_eligible: false,
+    writeback_eligible_reason: "No acceptance test-case matrix",
+    headers: ["Client", "Notes"],
+    priority_extracted: { p1_test_cases: [] },
+  };
+  const skippedPlan = buildWritebackPlan(
+    { ...testCasesDoc, sheet_origin: { writeback_eligible: false } },
+    contextOnlyIntake
+  );
+  if (skippedPlan.status !== "SKIPPED_NOT_ELIGIBLE") {
+    throw new Error("self-test: context-only sheet must skip write-back plan");
+  }
+  if (skippedPlan.writeback_eligible !== false) {
+    throw new Error("self-test: skipped plan must set writeback_eligible false");
+  }
+
   return plan;
 }
 
@@ -408,7 +515,7 @@ function main(argv) {
   printSummary(plan);
   console.log(`\nplan_written: ${path.relative(REPO_ROOT, paths.plan)}`);
   console.log(
-    "next: review the plan, then approve the approval_token in chat to authorize MCP writes."
+    "next: orchestrator STEP 5 AskQuestion (Update Google Sheet / Skip) — only when plan.writeback_eligible is true."
   );
 }
 

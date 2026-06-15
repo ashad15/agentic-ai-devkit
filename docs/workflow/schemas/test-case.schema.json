@@ -18,11 +18,26 @@
     },
     "sheet_origin": {
       "type": "object",
-      "required": ["acceptance_from_sheet", "engineering_appended_to_sheet"],
+      "required": ["acceptance_from_sheet", "engineering_appended_to_sheet", "writeback_eligible"],
       "additionalProperties": true,
       "properties": {
         "acceptance_from_sheet": { "type": "boolean" },
         "engineering_appended_to_sheet": { "type": "boolean" },
+        "writeback_eligible": {
+          "type": "boolean",
+          "description": "True when linked sheet is a test-case matrix eligible for STEP 5 write-back"
+        },
+        "writeback_eligible_reason": { "type": ["string", "null"] },
+        "sheet_content_profile": {
+          "type": ["string", "null"],
+          "enum": [
+            "acceptance_test_matrix",
+            "context_only",
+            "mixed",
+            "incomplete_test_matrix",
+            null
+          ]
+        },
         "sheet_intake_path": { "type": ["string", "null"] },
         "spreadsheet_id": { "type": ["string", "null"] },
         "selected_sections": {
@@ -54,7 +69,11 @@
           "area": { "enum": ["FE", "BE", "manual"] },
           "section": { "type": ["string", "null"] },
           "src": { "type": "object" },
-          "ev": { "type": "string" }
+          "ev": { "type": "string" },
+          "remark": {
+            "type": "string",
+            "description": "Required when st is Partially Passed; written to sheet remark column at write-back"
+          }
         }
       }
     }

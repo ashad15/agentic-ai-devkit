@@ -11,12 +11,16 @@
     "area": "FE | BE | manual",
     "section": "sheet section heading",
     "src": "optional sheet origin for SC-*",
-    "ev": "validator evidence"
+    "ev": "validator evidence",
+    "remark": "required when st is Partially Passed — sheet remark column at write-back"
   },
   "task_id": "<task_id>",
   "sheet_origin": {
     "acceptance_from_sheet": false,
     "engineering_appended_to_sheet": false,
+    "writeback_eligible": false,
+    "writeback_eligible_reason": null,
+    "sheet_content_profile": null,
     "sheet_intake_path": null,
     "spreadsheet_id": null,
     "selected_sections": [],

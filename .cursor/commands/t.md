@@ -71,6 +71,7 @@ Track throughout (Status: Pending / Completed / Skipped / Failed):
 | Test Cases | Pending | testCaseWriter | - |
 | Validator | Pending | validator | - |
 | Reviewer | Pending | reviewer | - |
+| Sheet write-back | Pending | human | STEP 5 — **mandatory** AskQuestion only when `sheet_origin.writeback_eligible === true` |
 
 ## 9. STEP 1: PLANNER
 
@@ -126,13 +127,23 @@ b. Execute the reviewer stage.
 a. Retry (back to STEP 2) is required **only when** the validator marks at least one FE case `Failed`, or the Reviewer rejects. `NA`, `Unable To Test`, `Partially Passed`, and BE-only cases do **not** trigger a retry — report them and continue.
 b. Max retries: **2**. Still failing → STOP and report: attempts summary, remaining failures, suggested manual resolution.
 
-## 14b. STEP 5: SHEET WRITE-BACK (human-gated, when sheet-seeded)
+## 14b. STEP 5: SHEET WRITE-BACK (P1 — mandatory AskQuestion, test-case matrix only)
 
-a. Only when test cases carry a sheet `src` (acceptance tab was used). After validation passes:
-   i. The validator already produced `docs/workflow/writeback/<task_id>-sheet-writeback.plan.json` via `node tools/intake/sheetWriteback.js --plan --task-id <task_id>` (FE status column only; engineering appends to the Engineering TCs tab — created if no tab name includes "engineering tc", under a section divider, deduped against existing rows).
-   ii. Surface the plan summary + `approval_token`; ask the human to approve.
-   iii. On explicit approval only, apply via Google-Sheets MCP write tools per [google-sheet-writeback skill](../skills/google-sheet-writeback/SKILL.md). No approval → stay read-only.
-b. Never auto-apply; never write BE/UAT columns.
+a. **When this step runs:** after STEP 4 (reviewer) completes **and** `docs/workflow/test-cases/<task_id>-test-case.json` has `sheet_origin.writeback_eligible === true`. That flag is set at sheet intake when the linked sheet is classified as an **acceptance / engineering test-case matrix** (P1 rows + test-case headers + FE status column) — see `tools/intake/sheetIntake.js` → `classifySheetWritebackEligibility`. **Skip STEP 5 entirely** when `writeback_eligible` is `false` or absent — even if a sheet URL supplied P2/P3 planner context, or the test-case file has `EC-*` engineering cases (every full pipeline has those). Do **not** infer write-back from a sheet URL alone.
+b. **Prepare plan (no writes):** run `yarn sheet:writeback:plan --task-id <task_id>` **after** validator has written terminal `st` values into `<task_id>-test-case.json` (regenerate if an earlier plan is stale). Output: `docs/workflow/writeback/<task_id>-sheet-writeback.plan.json`. When not eligible, the plan has `status: "SKIPPED_NOT_ELIGIBLE"` — do not show AskQuestion.
+c. **Mandatory AskQuestion (same turn as STEP 5 — non-negotiable when §14b-a applies):** use the in-prompt `AskQuestion` tool only (chat-listed options are non-compliant). Exactly two options:
+   i. **Update Google Sheet** — apply the write-back plan via Google Sheets MCP (Recommended when validation passed).
+   ii. **Skip sheet update** — leave the live sheet unchanged; end workflow.
+   This gate mirrors STEP 1.5 plan review and planner RS gate (`rs_allow` / `rs_deny`). **Always** show this question when §14b-a applies — never silently skip, never bury behind an `approval_token` paste. **Never** show it for context-only sheets (`writeback_eligible !== true`).
+d. **Partially Passed remark gate (mandatory when applicable):** if the user chose **Update Google Sheet** and any case has `st: "Partially Passed"`:
+   i. Validator must have set `remark` on each Partially Passed case (defaults from `ev` explaining what passed vs what did not). If `plan.partial_remark_required` is true → **STOP**; ask the user to add `remark` to those cases in `<task_id>-test-case.json`, regenerate the plan, then re-run STEP 5c.
+   ii. Surface each Partially Passed case id + `remark` in chat (≤1 line each).
+   iii. Mandatory second `AskQuestion`: **Confirm remarks** / **Edit remarks** / **Cancel write-back**.
+      - **Edit remarks** → one plain chat line asking what to change; user replies; orchestrator updates `remark` fields, regenerates plan, re-asks §14b-c then §14b-d. **STOP** after the plain chat line (no second AskQuestion yet).
+      - **Cancel write-back** → end workflow; no MCP writes.
+e. **Apply (Update Google Sheet + remarks confirmed):** only after §14b-c **and** §14b-d (when required) resolve affirmatively → apply via [google-sheet-writeback skill](../skills/google-sheet-writeback/SKILL.md) Google Sheets MCP write tools. Update FE status column only (never BE/UAT); write `remark_column` for Partially Passed rows when the plan lists `remark_range` / `remark_value`; append engineering `EC-*` rows to Engineering TCs tab per plan.
+f. **Skip sheet update** → no MCP writes; report workflow complete. When STEP 5 was skipped because `writeback_eligible !== true`, note in the final summary: *Sheet linked for context only — no test-case write-back.*
+g. Hard stops (non-compliance): `writeback_eligible === true` but pipeline ends without §14b-c AskQuestion; applying writes before **Update Google Sheet** answer; applying with `partial_remark_required` true; chat-only “type yes to write” instead of `AskQuestion`; showing STEP 5 AskQuestion when `writeback_eligible !== true`.
 
 ## 15. EXECUTION RULES
 
@@ -147,6 +158,7 @@ d. Hard stops (any → return only the non-compliance report):
    iii. Validating before BOTH implementer + testCaseWriter complete (full pipeline), or build/test in validator.
    iv. Missing/not-updated `<task_id>-test-case.json` (full pipeline), or review before successful validation.
    v. Missing verdict flags; exceeding 2 retries without human escalation.
+   vi. `sheet_origin.writeback_eligible === true` but STEP 5 §14b-c AskQuestion not shown, or writes applied without **Update Google Sheet** selection; or STEP 5 AskQuestion shown when `writeback_eligible !== true`.
 
 ## 16. NON-COMPLIANCE RESPONSE FORMAT
 
@@ -188,11 +200,10 @@ b. After STEP 1.5 (plan only, waiting for user):
 ### Next step
 Review `plan-brief.md`, then answer AskQuestion: **Implement** / **Update plan** / **Cancel**.
 
-c. After full pipeline (STEP 2–4):
+c. After full pipeline (STEP 2–4), before STEP 5 sheet gate:
 
 ### Workflow Summary
 | Stage | Status | Notes |
-|-------|--------|-------|
 | Context | ... | ... |
 | Planner | ... | ... |
 | Plan review | Approved | ... |
@@ -200,6 +211,20 @@ c. After full pipeline (STEP 2–4):
 | Test Cases | ... | ... |
 | Validator | ... | ... |
 | Reviewer | ... | ... |
+| Sheet write-back | **Awaiting user** | Answer AskQuestion (writeback-eligible sheet only) |
 
 ### Plan / Implementation / Test Case / Validation / Risk Summary
-<one concise block each; "Skipped (SIMPLE)" where applicable>
+<one concise block each>
+
+### Next step
+If `sheet_origin.writeback_eligible === true`: answer AskQuestion **Update Google Sheet** / **Skip sheet update**. If Partially Passed cases exist and you chose update, confirm or edit remarks next. If the sheet was context-only (`writeback_eligible !== true`), STEP 5 is skipped — no sheet question.
+
+d. After STEP 5 complete (or skipped — not writeback-eligible):
+
+### Workflow Summary
+| Stage | Status | Notes |
+| ... | ... | ... |
+| Sheet write-back | Completed / Skipped | Applied / user skipped / N/A (no sheet) |
+
+### Plan / Implementation / Test Case / Validation / Risk Summary
+<one concise block each; note sheet write outcome when applicable>

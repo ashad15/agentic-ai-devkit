@@ -460,6 +460,75 @@ function extractPrioritizedIntake(rows, opts = {}) {
   };
 }
 
+/**
+ * Whether this sheet is a test-case matrix we may write results back to.
+ * Context-only sheets (client info, scope notes, P2/P3 without P1 acceptance rows)
+ * must NOT trigger STEP 5 AskQuestion or MCP writes.
+ */
+function classifySheetWritebackEligibility(extracted) {
+  const headers = extracted?.headers || [];
+  const p1 = extracted?.priority_extracted?.p1_test_cases || [];
+  const p2 = extracted?.priority_extracted?.p2_scope_points || [];
+  const p3 = extracted?.priority_extracted?.p3_concepts_reasons || [];
+
+  const cols = detectTestCaseColumns(headers);
+  const statusCols = detectStatusColumns(headers);
+  const hasFeStatusColumn = !!(statusCols.fe || statusCols.generic);
+  const hasTestCaseHeaders = !!(
+    (cols.id || cols.scenario) && (cols.expected || cols.steps || cols.status)
+  );
+
+  const acceptanceTestCaseCount = p1.length;
+  const acceptanceMatrix =
+    acceptanceTestCaseCount > 0 && hasTestCaseHeaders && hasFeStatusColumn;
+
+  let sheet_content_profile = "context_only";
+  if (acceptanceMatrix) {
+    sheet_content_profile =
+      p2.length > 0 || p3.length > 0 ? "mixed" : "acceptance_test_matrix";
+  } else if (acceptanceTestCaseCount > 0) {
+    sheet_content_profile = "incomplete_test_matrix";
+  }
+
+  const writeback_eligible = acceptanceMatrix;
+  let writeback_eligible_reason;
+  if (writeback_eligible) {
+    writeback_eligible_reason = `${acceptanceTestCaseCount} acceptance test case(s); test-case headers and FE status column detected — write-back eligible`;
+  } else if (acceptanceTestCaseCount > 0 && !hasTestCaseHeaders) {
+    writeback_eligible_reason =
+      "P1 rows present but sheet lacks test-case header fingerprint (TC ID / scenario / expected / status) — context only";
+  } else if (acceptanceTestCaseCount > 0 && !hasFeStatusColumn) {
+    writeback_eligible_reason =
+      "P1 rows present but no FE status column — sheet is read-only context for this build";
+  } else {
+    writeback_eligible_reason =
+      "No acceptance test-case matrix (sheet used for scope/context/reference only) — skip write-back AskQuestion";
+  }
+
+  return {
+    sheet_content_profile,
+    writeback_eligible,
+    writeback_eligible_reason,
+    acceptance_test_case_count: acceptanceTestCaseCount,
+    has_fe_status_column: hasFeStatusColumn,
+    has_test_case_headers: hasTestCaseHeaders,
+  };
+}
+
+/** True when intake artifact represents an acceptance test matrix (not context-only). */
+function isSheetWritebackEligible(artifact) {
+  if (!artifact) return false;
+  if (artifact.writeback_eligible === true) return true;
+  if (artifact.writeback_eligible === false) return false;
+  if (artifact.headers && artifact.priority_extracted) {
+    return classifySheetWritebackEligibility({
+      headers: artifact.headers,
+      priority_extracted: artifact.priority_extracted,
+    }).writeback_eligible;
+  }
+  return false;
+}
+
 function buildSheetIntakeArtifact(input) {
   const parsed = parseSpreadsheetUrl(input.intakeSubject || input.url || "");
   const extracted = extractPrioritizedIntake(input.rows || [], {
@@ -512,6 +581,7 @@ function buildSheetIntakeArtifact(input) {
     },
     suggested_graph_queries: input.suggestedGraphQueries || [],
     fetch_notes: input.fetchNotes || [],
+    ...classifySheetWritebackEligibility(extracted),
   };
 }
 
@@ -622,9 +692,18 @@ function detectTestCaseColumns(headers) {
     /\bmodule\b/i,
     /\bcategory\b/i,
   ]);
+  const remark = pick([
+    /\bremark/i,
+    /\bcomment/i,
+    /\bnotes?\b/i,
+    /\bpartial\s*reason/i,
+    /\bwhy\s*partial/i,
+    /\bfailure\s*reason/i,
+    /\bdev\s*comment/i,
+  ]);
   const statusCols = detectStatusColumns(list);
   const status = statusCols.fe || statusCols.generic;
-  return { id, scenario, pre, steps, expected, area, status, statusCols };
+  return { id, scenario, pre, steps, expected, area, remark, status, statusCols };
 }
 
 function normalizeStatus(raw) {
@@ -1133,6 +1212,27 @@ function runSelfTest() {
     throw new Error("self-test: unrelated section cases leaked into matched section");
   }
 
+  const contextOnlyRows = [
+    ["Client", "Acme Corp"],
+    ["Scope", "Dashboard refresh"],
+    ["Notes", "Use staging env"],
+  ];
+  const contextOnlyArtifact = buildSheetIntakeArtifact({
+    intakeSubject: "https://docs.google.com/spreadsheets/d/context-only/edit",
+    rows: contextOnlyRows,
+    intakeMode: "orchestrated",
+    orchestrationContext: "Some task",
+  });
+  if (contextOnlyArtifact.priority_extracted.p1_test_cases.length !== 0) {
+    throw new Error("self-test: context-only rows should not produce P1 cases");
+  }
+  if (contextOnlyArtifact.writeback_eligible !== false) {
+    throw new Error("self-test: context-only sheet must not be writeback eligible");
+  }
+  if (contextOnlyArtifact.sheet_content_profile !== "context_only") {
+    throw new Error("self-test: expected sheet_content_profile context_only");
+  }
+
   return orchestrated;
 }
 
@@ -1208,6 +1308,8 @@ export {
   filterBucketBySection,
   inferArea,
   mapSheetCasesToTestCases,
+  classifySheetWritebackEligibility,
+  isSheetWritebackEligible,
   runSelfTest,
 };
 

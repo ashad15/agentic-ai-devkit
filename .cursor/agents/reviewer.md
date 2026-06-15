@@ -27,6 +27,7 @@ e. **Validation sufficiency:**
    ii. Call out missing checks or manual QA gaps.
    iii. SIMPLE skip recommended by planner → accept but note concerns.
 f. **Final decision:** approve only if plan alignment + validation evidence + risk posture are acceptable.
+g. After approval, orchestrator owns STEP 5 sheet AskQuestion **only when** `sheet_origin.writeback_eligible === true` — reviewer does not apply sheet writes and does not prompt for context-only sheets.
 
 ## 3. Gate (mandatory)
 
