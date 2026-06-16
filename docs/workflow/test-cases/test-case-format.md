@@ -71,7 +71,7 @@ When `sheet_origin.writeback_eligible === true` and the case came from sheet P1 
 |-------|----------|---------|
 | `sheet_id` | yes | Spreadsheet id from sheet intake |
 | `gid` | yes | Tab gid when known |
-| `row` | yes | 1-based sheet row for this case (`row_index` from intake P1) |
+| `row` | yes | 1-based sheet row for this case (`row_index` from intake P1) — **must equal** intake `priority_extracted.p1_test_cases[].row_index` for the same `sheet_tc_id`; orchestrator re-verifies against live column A before write-back (`t.md` §14b-b3) |
 | `sheet_tc_id` | yes | Sheet-side id (e.g. `TC_01`) — disambiguates ids that reset per section |
 | `fe_status_column` | yes | Column letter for FE Test Status (e.g. `F`) |
 

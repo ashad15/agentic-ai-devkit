@@ -48,6 +48,10 @@ When the sheet is a test-case matrix, the intake artifact **must** include:
 
 Generate via Google Sheets MCP read → `buildSheetIntakeArtifact()`, or `node tools/intake/sheetIntake.js --url …`. Partial/manual JSON without `headers` + `row_index` causes write-back plans with **`updates: 0`** and mistaken Engineering tab appends.
 
+**`row_index` is machine-derived only** — from `buildSheetIntakeArtifact()` after a full tab read. Guessing from section headings, Jira prose, or approximate offsets (e.g. “~row 190”) is **NON-COMPLIANT** and causes wrong FE status cells at write-back.
+
+After writing intake, log in chat: first P1 `TC_*` in `selected_sections[0]` → `row_index` + section label.
+
 ## 5. Fetch (read-only)
 
 a. Parse URL → `spreadsheet_id`, optional `gid`.
@@ -150,3 +154,5 @@ b. Store every row — only tier-capped `priority_extracted` from the **matched 
 c. Paste raw MCP/CSV payloads into chat.
 d. Skip `intake/<task_id>-sheet-intake.json` when a sheet URL was in scope.
 e. Pull acceptance cases from multiple unrelated section headings in one build.
+f. Hand-author `<task_id>-sheet-intake.json` or guess P1 `row_index` values without running `buildSheetIntakeArtifact()` on live sheet rows.
+g. Store intake without `headers` when the sheet is writeback-eligible.

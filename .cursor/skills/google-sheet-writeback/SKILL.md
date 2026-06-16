@@ -33,7 +33,8 @@ a. **Plan (no network):** `yarn sheet:writeback:plan --task-id <task_id>` → pl
    ii. **Acceptance (`SC-*`, has `src.row` + FE column):** FE status cell update on source tab — **FE column only**. Routing in `sheetWriteback.js`: `src.row` present → `updates[]`; **missing `src.row` → `appends[]` (Engineering tab)** even for `SC-*` — a common misconfiguration.
    iii. **Partially Passed:** also write `remark_column` when detected in sheet headers; value from case `remark` (required) or `ev` fallback. Plan sets `partial_remark_required` when remarks missing or no remark column on sheet.
    iv. **Engineering (`EC-*`, no `src.row`):** append to Engineering tab; dedupe by scenario.
-   v. **Preflight (orchestrator + validator — before AskQuestion or MCP writes):** when `writeback_eligible === true` and `acceptance_from_sheet === true`, count `SC-*` cases with terminal `st`. Expect `plan.counts.updates` to match that count (minus any explicitly `skipped`). **STOP** when `updates === 0` but acceptance cases exist, or when `appends > 0` for cases that should be sheet-row updates — fix `<task_id>-sheet-intake.json` (`headers`, `sheet_name`, P1 `row_index`) and `<task_id>-test-case.json` (`src.row`, `src.fe_status_column` via `mapSheetCasesToTestCases()`), regenerate plan, then continue. CLI prints `warning: no FE status column detected; only engineering appends are planned` in this failure mode.
+   v. **Preflight counts (orchestrator + validator — before AskQuestion or MCP writes):** when `writeback_eligible === true` and `acceptance_from_sheet === true`, count `SC-*` cases with terminal `st`. Expect `plan.counts.updates` to match that count (minus any explicitly `skipped`). **STOP** when `updates === 0` but acceptance cases exist, or when `appends > 0` for cases that should be sheet-row updates — fix `<task_id>-sheet-intake.json` (`headers`, `sheet_name`, P1 `row_index`) and `<task_id>-test-case.json` (`src.row`, `src.fe_status_column` via `mapSheetCasesToTestCases()`), regenerate plan, then continue. CLI prints `warning: no FE status column detected; only engineering appends are planned` in this failure mode.
+   vi. **Preflight live row verify (mandatory before AskQuestion — after §4a-v passes):** MCP `read_range` on the acceptance tab for column A (TC IDs) covering `selected_sections[0]`. For each `SC-*` in `<task_id>-test-case.json`, assert `src.row` is the live row where column A equals `src.sheet_tc_id`. Assert each `plan.updates[].range` row matches those same rows. **STOP (needs_info)** on any mismatch — regenerate intake via [google-sheet-context-loader](../google-sheet-context-loader/SKILL.md) (never patch `row_index` by hand), remap with `mapSheetCasesToTestCases()`, regenerate plan, re-run §4a-v–§4a-vi.
 b. **Read dropdown values** off live FE column via MCP when applying (fallback `recommended_dropdown_values`).
 c. **Mandatory AskQuestion (orchestrator — P1):** exactly two options:
    - **Update Google Sheet** (Recommended)
@@ -44,11 +45,16 @@ d. **Partially Passed remark gate:** when user chose **Update Google Sheet** and
    ii. AskQuestion: **Confirm remarks** / **Edit remarks** / **Cancel write-back**.
    iii. **Edit remarks** → user edits in chat → update `remark` in test-case JSON → regenerate plan → re-ask §4c–§4d.
    iv. Block apply while `plan.partial_remark_required === true`.
-e. **Apply (only after Update Google Sheet + remarks confirmed + preflight §4a-v passes):**
-   i. Acceptance: `write_range` per plan `updates[].range` (FE status only) and `remark_range` when present. Batch writes (e.g. `Acceptance Test Cases!F188:F199`) are fine when contiguous.
-   ii. Engineering: section divider → append rows → FE dropdown.
-   iii. Set `sheet_origin.engineering_appended_to_sheet: true` after successful engineering appends.
-   iv. Set `sheet_origin.acceptance_fe_status_written: true` after successful acceptance FE updates.
+e. **Apply (only after Update Google Sheet + remarks confirmed + preflight §4a-v–§4a-vi passes):** follow this skill end-to-end — ad-hoc MCP write sequences are **NON-COMPLIANT**.
+   i. **Acceptance:** `write_range` per plan `updates[].range` (FE status only) and `remark_range` when present. Batch writes (e.g. `Acceptance Test Cases!F188:F199`) are allowed **only** when §4a-vi confirmed every row in that range maps to the correct `TC_*` id. **Never** invent ranges from chat memory or estimated offsets.
+   ii. **Engineering tab name:** resolve via MCP `list_sheets` and `sheet_origin.engineering_tab` / `plan.engineering_tab.name` from intake — **never** assume a default tab name (e.g. `Engineering TCs` vs `Engineering TCs (optional)`).
+   iii. **Engineering rows — MCP contract:**
+      - **FORBIDDEN:** `append_rows` (or equivalent) with only a sheet/tab name and no A-column anchor — Sheets may continue from the rightmost used cell (e.g. column E) and corrupt layout.
+      - **REQUIRED:** `read_range` column A on the engineering tab → find `next_empty_row` below existing content.
+      - **REQUIRED:** `write_range` to explicit A1 ranges, e.g. `'<Engineering tab>'!A{row}:G{row}` — divider label in A, scenario in B, expected in C, FE status in E (match live header layout from intake or a header read).
+      - Write divider row first when the section is new, then one `write_range` per engineering case (or a contiguous block when rows are precomputed).
+   iv. Set `sheet_origin.engineering_appended_to_sheet: true` after successful engineering appends.
+   v. Set `sheet_origin.acceptance_fe_status_written: true` after successful acceptance FE updates.
 f. **Skip sheet update** → no MCP writes.
 
 ## 5. Validator / test-case contract (Partially Passed)
@@ -63,3 +69,7 @@ b. Skip AskQuestion because validation passed or a plan exists.
 c. Write BE or UAT status columns.
 d. Apply with missing Partially Passed remarks when `partial_remark_required` is true.
 e. Use `approval_token` alone as the human gate (token remains in plan for audit only).
+f. Call `append_rows` with only a tab/sheet name for engineering cases.
+g. Batch-write acceptance FE status to a contiguous range without §4a-vi live row verification.
+h. Skip §4a-vi live row verify when `acceptance_from_sheet === true`.
+i. Apply writes via improvised MCP calls outside this skill's §4e contract.

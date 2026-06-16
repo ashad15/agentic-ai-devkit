@@ -49,6 +49,8 @@ c. Missing `TEST_CASES_READY: true` → **STOP (NON-COMPLIANT)**.
 d. Sheet intake present but cases pulled from a **non-selected** section → **STOP (NON-COMPLIANT)**.
 e. `sheet_origin` missing or inconsistent with cases → **STOP (NON-COMPLIANT)**.
 f. `writeback_eligible === true` but any `SC-*` case lacks `src.row` or `src.fe_status_column` → **STOP (NON-COMPLIANT)** — regenerate from sheet intake via `mapSheetCasesToTestCases()`.
+g. Sheet intake present but P1 rows lack `row_index`, or intake lacks `headers` → **STOP (NON-COMPLIANT)** — do not emit hand-typed `src.row`; re-run sheet intake via MCP or `sheetIntake.js`.
+h. Any `SC-*` `src.row` does not equal intake P1 `row_index` for the same `sheet_tc_id` → **STOP (NON-COMPLIANT)**.
 
 ## 4. Output contract (required)
 

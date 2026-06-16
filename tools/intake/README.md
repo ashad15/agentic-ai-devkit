@@ -19,6 +19,8 @@ Status vocabulary (FE dropdown): `To Do | In Progress | Passed | Failed | Partia
 
 **Orchestration:** **`/intake`** is defined in [`.cursor/commands/intake.md`](../../.cursor/commands/intake.md) and implemented by the [intake-loader skill](../../.cursor/skills/intake-loader/SKILL.md): one root URL, extract links only from the root, fetch each linked Jira/Notion/Figma/Sheet child once (no recursion inside children). **`/from-sheet`** uses [google-sheet-context-loader](../../.cursor/skills/google-sheet-context-loader/SKILL.md).
 
+**Re-run / demo rule:** delete stale hand-built sheet intake before testCaseWriter; always regenerate `<task_id>-sheet-intake.json` via MCP read → `buildSheetIntakeArtifact()` or `node tools/intake/sheetIntake.js --url … --context "<task>"`. Never patch `row_index` by hand.
+
 **Graph enrichment:** `yarn graphify:enrich` is a **stub** (see `tools/graphify/enrich.js`) until MCP merge is wired; use **`yarn graphify`** for the code-only typed graph.
 
 See [docs/workflow/intake/intake-tooling-appendix.md](../../docs/workflow/intake/intake-tooling-appendix.md).
