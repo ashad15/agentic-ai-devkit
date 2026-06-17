@@ -2,7 +2,7 @@
 
 - **`intakePurify.js`** — `purifyText` / `purifyDeep` for redacting and bounding MCP or pasted intake text before it goes into prompts or docs.
 - **`sheetIntake.js`** — priority-tier Google Sheet extraction (P1 test cases → P4 bug status), **section-first heading selection**, orchestrated context filter, divider detection, FE/BE/UAT status-column split, sheet→test-case mapping, and artifact builder for `docs/workflow/intake/<task_id>-sheet-intake.json`.
-- **`sheetWriteback.js`** — **human-gated** write-back planner. Reads `test-cases/<task_id>-test-case.json` + `intake/<task_id>-sheet-intake.json`, emits `writeback/<task_id>-sheet-writeback.plan.json` (FE status updates + remark column for Partially Passed + Engineering-tab appends). Performs **no** network writes; Sheets MCP applies only after orchestrator STEP 5 AskQuestion **Update Google Sheet**. **Skipped** when intake classifies the sheet as context-only (`writeback_eligible: false` — see `classifySheetWritebackEligibility()` in `sheetIntake.js`).
+- **`sheetWriteback.js`** — **human-gated** write-back planner. Reads `test-cases/<task_id>-test-case.json` + `intake/<task_id>-sheet-intake.json`, emits `writeback/<task_id>-sheet-writeback.plan.json` (FE status updates + remark column for all terminal statuses + Engineering-tab appends). Performs **no** network writes; Sheets MCP applies only after orchestrator STEP 5 AskQuestion **Update Google Sheet**. **Skipped** when intake classifies the sheet as context-only (`writeback_eligible: false` — see `classifySheetWritebackEligibility()` in `sheetIntake.js`).
 - **`workflowPaths.js`** — canonical path helpers for plans, intake, test-cases, writeback, handoffs.
 
 ```bash

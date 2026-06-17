@@ -4,7 +4,8 @@ description: >-
   Human-gated write-back of validated test results to a Google Sheet. Generates a reviewable
   plan from docs/workflow/test-cases/<task_id>-test-case.json, then applies status updates /
   new-case appends via the Google Sheets MCP only after the orchestrator's mandatory AskQuestion
-  (Update Google Sheet / Skip sheet update). Partially Passed rows also write the remark column.
+  (Update Google Sheet / Skip sheet update). All terminal-status rows write the remark column
+  (Passed, Failed, Partially Passed, Unable To Test, NA) when detected in sheet headers.
   Use after the reviewer stage when test cases carry sheet origin, or on /from-sheet write-back requests.
 ---
 
@@ -31,7 +32,7 @@ b. User explicitly asks to push results back to the sheet outside `/t` (still re
 a. **Plan (no network):** `yarn sheet:writeback:plan --task-id <task_id>` → plan file (`approval_token` is audit metadata only — **not** the human gate).
    i. Run **after** validator has set terminal `st` on cases (regenerate if stale).
    ii. **Acceptance (`SC-*`, has `src.row` + FE column):** FE status cell update on source tab — **FE column only**. Routing in `sheetWriteback.js`: `src.row` present → `updates[]`; **missing `src.row` → `appends[]` (Engineering tab)** even for `SC-*` — a common misconfiguration.
-   iii. **Partially Passed:** also write `remark_column` when detected in sheet headers; value from case `remark` (required) or `ev` fallback. Plan sets `partial_remark_required` when remarks missing or no remark column on sheet.
+   iii. **Remark column (all terminal statuses):** when `remark_column` is detected in sheet headers, every terminal `st` row writes it — value from case `remark` (preferred) or `ev`. **Partially Passed** requires non-empty `remark`/`ev`; plan sets `partial_remark_required` when Partially Passed remarks are missing or no remark column on sheet.
    iv. **Engineering (`EC-*`, no `src.row`):** append to Engineering tab; dedupe by scenario.
    v. **Preflight counts (orchestrator + validator — before AskQuestion or MCP writes):** when `writeback_eligible === true` and `acceptance_from_sheet === true`, count `SC-*` cases with terminal `st`. Expect `plan.counts.updates` to match that count (minus any explicitly `skipped`). **STOP** when `updates === 0` but acceptance cases exist, or when `appends > 0` for cases that should be sheet-row updates — fix `<task_id>-sheet-intake.json` (`headers`, `sheet_name`, P1 `row_index`) and `<task_id>-test-case.json` (`src.row`, `src.fe_status_column` via `mapSheetCasesToTestCases()`), regenerate plan, then continue. CLI prints `warning: no FE status column detected; only engineering appends are planned` in this failure mode.
    vi. **Preflight live row verify (mandatory before AskQuestion — after §4a-v passes):** MCP `read_range` on the acceptance tab for column A (TC IDs) covering `selected_sections[0]`. For each `SC-*` in `<task_id>-test-case.json`, assert `src.row` is the live row where column A equals `src.sheet_tc_id`. Assert each `plan.updates[].range` row matches those same rows. **STOP (needs_info)** on any mismatch — regenerate intake via [google-sheet-context-loader](../google-sheet-context-loader/SKILL.md) (never patch `row_index` by hand), remap with `mapSheetCasesToTestCases()`, regenerate plan, re-run §4a-v–§4a-vi.
@@ -46,7 +47,7 @@ d. **Partially Passed remark gate:** when user chose **Update Google Sheet** and
    iii. **Edit remarks** → user edits in chat → update `remark` in test-case JSON → regenerate plan → re-ask §4c–§4d.
    iv. Block apply while `plan.partial_remark_required === true`.
 e. **Apply (only after Update Google Sheet + remarks confirmed + preflight §4a-v–§4a-vi passes):** follow this skill end-to-end — ad-hoc MCP write sequences are **NON-COMPLIANT**.
-   i. **Acceptance:** `write_range` per plan `updates[].range` (FE status only) and `remark_range` when present. Batch writes (e.g. `Acceptance Test Cases!F188:F199`) are allowed **only** when §4a-vi confirmed every row in that range maps to the correct `TC_*` id. **Never** invent ranges from chat memory or estimated offsets.
+   i. **Acceptance:** `write_range` per plan `updates[].range` (FE status) and `remark_range` / `remark_value` when present (all terminal statuses). Batch writes (e.g. `Acceptance Test Cases!F188:F199`) are allowed **only** when §4a-vi confirmed every row in that range maps to the correct `TC_*` id. **Never** invent ranges from chat memory or estimated offsets.
    ii. **Engineering tab name:** resolve via MCP `list_sheets` and `sheet_origin.engineering_tab` / `plan.engineering_tab.name` from intake — **never** assume a default tab name (e.g. `Engineering TCs` vs `Engineering TCs (optional)`).
    iii. **Engineering rows — MCP contract:**
       - **FORBIDDEN:** `append_rows` (or equivalent) with only a sheet/tab name and no A-column anchor — Sheets may continue from the rightmost used cell (e.g. column E) and corrupt layout.
@@ -57,10 +58,11 @@ e. **Apply (only after Update Google Sheet + remarks confirmed + preflight §4a-
    v. Set `sheet_origin.acceptance_fe_status_written: true` after successful acceptance FE updates.
 f. **Skip sheet update** → no MCP writes.
 
-## 5. Validator / test-case contract (Partially Passed)
+## 5. Validator / test-case contract (remarks)
 
-a. When setting `st: "Partially Passed"`, validator **must** set `remark` (1–3 sentences: what passed, what did not, why partial). May initialize from `ev` then copy to `remark`.
-b. `remark` is what the sheet remark column receives at write-back.
+a. **All terminal statuses** (`Passed`, `Failed`, `Partially Passed`, `Unable To Test`, `NA`): validator **must** set `ev` (evidence / explanation). Write-back maps `remark || ev` to the sheet remark column when detected.
+b. **Partially Passed (P1):** also set explicit **`remark`** (1–3 sentences: what passed, what did not, why partial). May copy from `ev`. Empty `remark`/`ev` on Partially Passed blocks apply via `partial_remark_required`.
+c. Optional explicit `remark` on other terminal statuses overrides `ev` in the sheet remark column.
 
 ## 6. MUST NOT
 

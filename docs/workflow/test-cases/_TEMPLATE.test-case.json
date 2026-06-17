@@ -12,7 +12,7 @@
     "section": "sheet section heading",
     "src": "optional sheet origin for SC-*",
     "ev": "validator evidence",
-    "remark": "required when st is Partially Passed — sheet remark column at write-back"
+    "remark": "required when st is Partially Passed; overrides ev in sheet remark column at write-back (all terminal statuses use remark || ev)"
   },
   "task_id": "<task_id>",
   "sheet_origin": {

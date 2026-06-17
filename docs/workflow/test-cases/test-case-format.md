@@ -61,7 +61,7 @@ When a sheet supplied **context only** (P2/P3, no test matrix): set `writeback_e
 
 ## 5. Case object keys
 
-See `k` in template. Each case: `id`, `kind`, `ps`, `sc`, `pre`, `act`, `exp`, `st`, `area`, `section`, optional `src` (sheet row pointer for `SC-*`), optional `ev` (validator evidence), optional **`remark`** (P1 — required when `st` is `Partially Passed`; written to the sheet remark column at STEP 5 write-back).
+See `k` in template. Each case: `id`, `kind`, `ps`, `sc`, `pre`, `act`, `exp`, `st`, `area`, `section`, optional `src` (sheet row pointer for `SC-*`), optional `ev` (validator evidence — **required on every terminal `st`** when write-back is eligible), optional **`remark`** (overrides `ev` in the sheet remark column; **required** when `st` is `Partially Passed`).
 
 ### 5.1 `src` on acceptance cases (`SC-*`) — write-back contract
 
@@ -77,12 +77,12 @@ When `sheet_origin.writeback_eligible === true` and the case came from sheet P1 
 
 `sheetWriteback.js` routes cases **without** `src.row` to Engineering tab **appends**, not acceptance FE updates — even when `kind` is `acceptance`. Engineering cases (`EC-*`) omit `src`.
 
-### Partially Passed + remark (P1)
+### Remarks at write-back (all terminal statuses)
 
-a. Validator sets **`remark`** whenever `st: "Partially Passed"` — what passed, what did not, and why partial (1–3 sentences).
-b. STEP 5 orchestrator shows remarks for human **Confirm remarks** / **Edit remarks** before MCP writes — **only when** `sheet_origin.writeback_eligible === true`.
-c. Write-back plan maps `remark` → detected sheet remark column (`Remark`, `Comments`, `Notes`, etc.) via `tools/intake/sheetIntake.js` header detection.
-d. If `remark` is empty on a Partially Passed case, `partial_remark_required: true` on the plan blocks apply until fixed.
+a. When `sheet_origin.writeback_eligible === true`, validator sets **`ev`** on every terminal `st` (`Passed`, `Failed`, `Partially Passed`, `Unable To Test`, `NA`) — evidence or explanation for the verdict.
+b. Write-back plan maps **`remark || ev`** → detected sheet remark column (`Remark`, `Comments`, `Notes`, etc.) via `tools/intake/sheetIntake.js` header detection — for **every** terminal-status row, not only Partially Passed.
+c. **Partially Passed (P1):** validator also sets explicit **`remark`** (what passed, what did not, why partial — 1–3 sentences; may copy from `ev`). STEP 5 orchestrator shows Partially Passed remarks for human **Confirm remarks** / **Edit remarks** before MCP writes.
+d. If `remark` and `ev` are both empty on a Partially Passed case, `partial_remark_required: true` on the plan blocks apply until fixed.
 
 ## 6. Related intake paths
 

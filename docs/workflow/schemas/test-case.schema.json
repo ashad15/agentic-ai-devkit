@@ -72,7 +72,7 @@
           "ev": { "type": "string" },
           "remark": {
             "type": "string",
-            "description": "Required when st is Partially Passed; written to sheet remark column at write-back"
+            "description": "Required when st is Partially Passed; overrides ev in sheet remark column at write-back for all terminal statuses"
           }
         }
       }

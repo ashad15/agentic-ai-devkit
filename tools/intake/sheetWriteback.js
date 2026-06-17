@@ -174,10 +174,11 @@ function buildWritebackPlan(testCasesDoc, sheetIntake, opts = {}) {
   const partial_remark_cases = [];
   let retryTriggered = false;
 
+  /** Remark column text for every terminal status — `remark` wins, else `ev`. */
   const resolveRemark = (c, status) => {
-    if (status !== "Partially Passed") return null;
+    if (!TERMINAL_STATUSES.includes(status)) return null;
     const text = String(c.remark || c.ev || "").trim();
-    if (!text) {
+    if (status === "Partially Passed" && !text) {
       partial_remark_cases.push({
         case_id: c.id,
         reason: "Partially Passed requires remark (set remark or ev in test-case JSON)",
@@ -211,7 +212,7 @@ function buildWritebackPlan(testCasesDoc, sheetIntake, opts = {}) {
         remark: remarkText,
         area: c.area || null,
       };
-      if (status === "Partially Passed" && detectedRemarkLetter && remarkText) {
+      if (detectedRemarkLetter && remarkText) {
         updateOp.remark_range = a1Range(sheetName, detectedRemarkLetter, row);
         updateOp.remark_column = detectedRemarkLetter;
         updateOp.remark_value = remarkText;
@@ -233,7 +234,7 @@ function buildWritebackPlan(testCasesDoc, sheetIntake, opts = {}) {
         remark: remarkText,
         area: c.area || null,
       };
-      if (status === "Partially Passed" && remarkText) {
+      if (remarkText) {
         op.remark_value = remarkText;
       }
       if (isDup) {
@@ -302,8 +303,8 @@ function buildWritebackPlan(testCasesDoc, sheetIntake, opts = {}) {
     notes: [
       "This plan is NOT applied. No sheet was modified.",
       "Orchestrator STEP 5 AskQuestion (Update Google Sheet / Skip) applies only when writeback_eligible is true.",
-      "Only the FE status column is updated; BE/UAT columns are never written.",
-      "Partially Passed rows also write remark_column when detected and remark/ev is set on the case.",
+      "Only the FE status and remark columns are updated; BE/UAT columns are never written.",
+      "All terminal-status rows write remark_column when detected; value from case remark or ev.",
       "partial_remark_required=true blocks apply until remarks are filled or user edits test-case JSON.",
       "retry_required=true means at least one FE case is Failed -> re-implement loop.",
       "Engineering appends: ensure a section divider row, set the FE-status dropdown, dedupe against existing rows.",
@@ -352,6 +353,7 @@ function runSelfTest() {
       "BE Test Status",
       "FE Test Status",
       "UAT Status",
+      "Remark",
     ],
     priority_extracted: { p1_test_cases: [{ row_index: 5 }, { row_index: 6 }] },
   };
@@ -420,6 +422,11 @@ function runSelfTest() {
   const u = plan.updates.find((x) => x.case_id === "SC-01");
   if (!u || u.range !== "Acceptance Test Cases!E5") {
     throw new Error("self-test: FE update should target E5 on source sheet");
+  }
+  if (!u.remark_range || u.remark_value !== "Verified statically") {
+    throw new Error(
+      "self-test: Passed FE case must write remark column from ev/remark"
+    );
   }
   if (!plan.retry_required) {
     throw new Error("self-test: a Failed FE case must set retry_required");
