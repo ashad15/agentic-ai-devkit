@@ -42,7 +42,7 @@ b. When a URL appears, run the matching loader skill (it writes a purified artif
 | Notion | [notion-contract-loader](.cursor/skills/notion-contract-loader/SKILL.md) | purified summary |
 | Single entry link (depth-1) | [intake-loader](.cursor/skills/intake-loader/SKILL.md) | merged intake brief |
 
-c. Slash-command wrappers under `.cursor/commands/`: `intake.md`, `from-jira.md`, `from-figma.md`, `from-notion.md`, `from-sheet.md`, `refine-ticket.md`.
+c. Slash-command wrappers under `.cursor/commands/`: `intake.md`, `from-jira.md`, `from-figma.md`, `from-notion.md`, `from-sheet.md`, `from-context.md`, `refine-ticket.md`.
 d. Intake order during `/t`: [`t.md`](.cursor/commands/t.md) STEP 0a. Precedence + scope contracts: [agent-instructions.md](docs/workflow/instructions/agent-instructions.md).
 e. MCP setup (this file is the home):
    i. **Figma** — `FIGMA_API_KEY` in `~/.cursor/mcp.json` for **Framelink-Figma** (`figma-developer-mcp@0.11.0`, `--stdio`). Browser fallback: same URL → Dev Mode (`Shift+D` / `m=dev`).
@@ -52,6 +52,7 @@ e. MCP setup (this file is the home):
 
 a. Orchestrated via `/t` ([`t.md`](.cursor/commands/t.md)): CONTEXT → PLAN (`docs/workflow/plans/<task_id>.plan.md`, shape: `docs/workflow/plan-format.md`) → HUMAN REVIEW → PARALLEL(IMPLEMENT + TEST-CASES) → VALIDATE → REVIEW.
 b. Stage profiles: `.cursor/agents/planner.md`, `implementer.md`, `testCaseWriter.md`, `validator.md`, `reviewer.md`.
+c. **Context bundles:** one folder per `/t` build under `docs/context/` — intake JSON at fetch time, code file paths after plan ([`docs/context/README.md`](docs/context/README.md)). Resume: `/from-context <id>`.
 
 ## 6. GOAL
 

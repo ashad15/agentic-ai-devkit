@@ -19,6 +19,20 @@ b. Preflight — confirm before any planning or coding:
 a. Product context (STEP 0a) before structural context (STEP 0b).
 b. All intake is read-only per [intake-readonly-contract.md](../../docs/workflow/intake/intake-readonly-contract.md) + [mcp-allowlist.md](../../docs/workflow/intake/mcp-allowlist.md).
 
+## 3b. CONTEXT BUNDLE LIFECYCLE (mandatory — same `context_id` for whole build)
+
+One folder under `docs/context/<id>-<slug>/` for the entire `/t` run. Two things get stored:
+
+| When | What gets saved | Command (after step completes) |
+|------|-----------------|--------------------------------|
+| **STEP 0a** — Jira/Figma/Notion fetched | `jira-intake.json`, `figma-intake.json`, `notion-intake.json` in the folder | `yarn context:create --slug <task_id> --task-id <task_id> --jira-intake … --figma-intake …` |
+| **Planner** — files to touch are known | Repo code paths in `importantFiles.json` → `code[]` (RS, dashboard, etc.) | `yarn context:sync-handoff --task-id <task_id> --stage planner` |
+| **Implementer** — scope refined | Additional code paths merged into `code[]` | `yarn context:sync-handoff --task-id <task_id> --stage implementer` |
+
+c. **STEP 0a — create bundle (mandatory):** after intake MCP completes, write each intake JSON into the bundle folder; run `yarn context:create …`; chat **must** report: **Context id `<n>` — resume with `/from-context <n>`**; put `context_id: <n>` in every subsequent handoff `assumptions`.
+d. **`importantFiles.json`** is the index: `intake[]` (product context files in the folder) + `code[]` (repo files where work happens). Regenerated on every create/sync.
+e. **Never** store plans or handoffs in the context folder — only intake JSON + `importantFiles.json`.
+
 ## 4. STEP 0a — AUTO-INTAKE FROM TASK URLS
 
 a. Scan the TASK body for `http(s)` URLs. In-scope hosts: Jira/Atlassian, Notion, Figma, Google Sheets (per `intake-loader` allowlist); dedupe; ignore other hosts here.
@@ -155,6 +169,9 @@ b. Load the stage profile before each stage; never skip/reorder without planner 
 c. After each stage:
    i. Write `docs/workflow/handoffs/<task_id>-<stage_id>.json` matching `docs/workflow/schemas/stage-handoff.schema.json`.
    ii. Run `yarn agent:guardrails:validate-handoff <that file>`; proceed only on Exit 0.
+   iii. **Context sync (mandatory when bundle exists):**
+      - After **planner** or **implementer** handoff validates → `yarn context:sync-handoff --task-id <task_id> --stage <stage_id>` (writes code paths from `files_to_modify` / `files_read` into `importantFiles.json`).
+      - Handoff `assumptions` must include `context_id: <n>` from STEP 0a.
 d. Hard stops (any → return only the non-compliance report):
    i. Coding before STEP 1.5 approval, or STEP 2 in the same turn as plan creation.
    ii. Stage without its profile loaded, or proceeding past a failing handoff validation.

@@ -27,3 +27,9 @@ b. Under `/t`, the orchestrator runs STEP 0a itself and reuses a prior `/intake`
 
 a. MCP unavailable → `needs_info` + ask for a sanitized paste per child system.
 b. Host not in allowlist → list under `unfollowed_links` / `skipped_links`; never fetch.
+
+## 7. Save context bundle (mandatory)
+
+a. Write purified intake to `jira-intake.json`, `figma-intake.json`, and/or `notion-intake.json` (per sources fetched).
+b. Run `yarn context:create --slug <slug> --task-id <slug> [--jira-intake|--figma-intake|--notion-intake <path>]`.
+c. Report: **Context id `<n>` — resume with `/from-context <n>`**.

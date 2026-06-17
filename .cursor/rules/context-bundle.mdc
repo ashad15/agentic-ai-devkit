@@ -1,0 +1,44 @@
+---
+description: Context folder lifecycle during /t — intake on fetch, code paths after plan/implement.
+alwaysApply: false
+---
+# 1. Context folder (one per `/t` build)
+
+Path: `docs/context/<id>-<slug>/`
+
+Stores two things only:
+
+| Content | When saved | Files |
+|---------|------------|-------|
+| **Product intake** | `/t` STEP 0a — Jira/Figma/Notion MCP | `jira-intake.json`, `figma-intake.json`, `notion-intake.json` |
+| **Code locations** | After planner + implementer handoffs | listed in `importantFiles.json` → `code[]` |
+
+Index: **`importantFiles.json`** — read first on `/from-context`.
+
+## 2. `/t` — mandatory steps
+
+**After STEP 0a (intake):**
+```
+yarn context:create --slug <task_id> --task-id <task_id> [--jira-intake|--figma-intake|--notion-intake <path>]
+```
+Report **Context id `<n>`** in chat. Add `context_id: <n>` to all handoff `assumptions`.
+
+**After planner handoff validates:**
+```
+yarn context:sync-handoff --task-id <task_id> --stage planner
+```
+
+**After implementer handoff validates:**
+```
+yarn context:sync-handoff --task-id <task_id> --stage implementer
+```
+
+## 3. `/from-context <id>`
+
+Read `importantFiles.json` → read all `intake` + `code` paths. No intake MCP. No codebase re-discovery.
+
+## 4. Evidence
+
+```json
+{ "kind": "context_bundle", "ref": "docs/context/<id>-<slug>/importantFiles.json" }
+```

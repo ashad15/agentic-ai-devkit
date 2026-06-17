@@ -9,6 +9,7 @@ Every cross-cutting rule has **one** home; everywhere else only points there. Ne
 
 | Topic | Source of truth |
 |-------|-----------------|
+| Context bundles, create/sync/resume | [context-bundle.mdc](../../../.cursor/rules/context-bundle.mdc) + [`docs/context/README.md`](../../context/README.md) + [`/from-context`](../../../.cursor/commands/from-context.md) |
 | Stage order, gates, STOP conditions, retries, intake order (STEP 0a) | [`.cursor/commands/t.md`](../../../.cursor/commands/t.md) |
 | Precedence, scope contract, guardrails, fresh-conversation | **This file** (§3–§6) |
 | Plan file shape + review artifacts | [`plan-format.md`](../plan-format.md) |
@@ -56,12 +57,11 @@ a. Start a new chat when:
    iii. A pipeline failed/aborted — carry only the latest handoff JSON + plan summary.
    iv. More than two full `/t` retry loops without resolution — summarize into schema-valid handoff JSON and restart.
 b. Soft threshold: ~100k thread tokens = yellow flag — summarize state or open a new chat with a carry-in block (task id, plan link, last handoff path).
-c. Paste into the new chat:
-   i. `task_id` + current `stage_id`.
-   ii. Last schema-valid handoff JSON (path or inline).
-   iii. One paragraph: where we are + blockers.
+c. **Preferred carry-in for a new chat:** run **`/from-context <id>`** then describe the task (e.g. fix validation on save). List ids with `yarn context:list`. Legacy carry-in still works:
+   i. `task_id` + current `stage_id` + last handoff path.
+   ii. One paragraph: where we are + blockers.
 d. Never paste `nodes.jsonl` / `edges.jsonl` or graph dumps — query and cite `query_id` instead.
-e. Guides humans and agents; not auto-enforced in CI.
+e. Guides humans and agents; resume via `/from-context` is defined in [from-context.md](../../../.cursor/commands/from-context.md).
 
 ## 6. Executable guardrails
 

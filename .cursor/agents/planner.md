@@ -98,3 +98,4 @@ d. RS gate pending → list RS paths; ask `rs_allow` / `rs_deny`; artifacts next
 
 a. Write + validate `docs/workflow/handoffs/<task_id>-planner.json` per [agent-instructions.md](../../docs/workflow/instructions/agent-instructions.md) §6.
 b. Planner-specific: define `scope_contract` (`allowed_write_roots`, `forbidden_prefixes`); reference the plan path with `.plan.md` extension in handoff notes.
+c. **Context (mandatory):** `assumptions` must include `context_id: <n>` from STEP 0a. After handoff validates → orchestrator runs `yarn context:sync-handoff --task-id <task_id> --stage planner` so `importantFiles.json` lists every `files_to_modify` / `files_read` path (where code will be written).

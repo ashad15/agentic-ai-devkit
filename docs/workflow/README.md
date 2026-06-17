@@ -14,6 +14,10 @@ Per-task artifacts mirror the `plans/` pattern: one `task_id` slug, one file set
 | [`writeback/`](writeback/) | Human-gated sheet write-back plans (generated) | `<task_id>-sheet-writeback.plan.json` |
 | [`schemas/`](schemas/) | JSON schemas |
 
+## Context bundles
+
+Cross-session context under [`../context/`](../context/) — intake JSON + **`importantFiles.json`** (intake paths + repo code files). Resume via `/from-context <id>`.
+
 ## Contracts (root `.md` files)
 
 | File | Owns |
@@ -28,6 +32,11 @@ Per-task artifacts mirror the `plans/` pattern: one `task_id` slug, one file set
 - `sheetIntakePath(taskId)` → `docs/workflow/intake/<task_id>-sheet-intake.json`
 - `figmaIntakePath(taskId)` → `docs/workflow/intake/<task_id>-figma-intake.json`
 - `writebackPlanPath(taskId)` → `docs/workflow/writeback/<task_id>-sheet-writeback.plan.json`
+- `contextBundleDir(cid, slug)` → `docs/context/<id>-<slug>/`
+- `contextIndexPath(bundleDir)` → `docs/context/<id>-<slug>/context.index.json`
+- `importantFilesPath(bundleDir)` → `docs/context/<id>-<slug>/importantFiles.json`
+
+Context bundle helpers: `tools/context/contextBundle.js` (`createContextBundle`, `syncContextBundle`, `resolveContextBundle`). Handoffs stay in `docs/workflow/handoffs/` only.
 
 ## Do not use (legacy)
 

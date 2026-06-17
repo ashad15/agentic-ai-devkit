@@ -20,3 +20,9 @@ c. Suggest `yarn graphify:query find <Name>` for likely components.
 ## 5. Stop conditions
 
 a. Missing MCP / API key → `figma_status: needs_info`; never substitute Jira or screenshots.
+
+## 6. Save context bundle (mandatory)
+
+a. Write Figma intake to `figma-intake.json` (from `docs/workflow/intake/<task_id>-figma-intake.json` or purified copy).
+b. Run `yarn context:create --slug <frame-slug> --task-id <task_id> --figma-intake <path> --source-figma <url>`.
+c. Report: **Context id `<n>` — resume with `/from-context <n>`**.

@@ -25,3 +25,7 @@ c. Emit the skill's YAML summary including `selected_sections` and `sections_dis
 a. MCP + CSV both fail → `sheet_status: needs_info`; ask for sanitized paste or credentials.
 b. Private sheet without MCP → never guess; list human setup steps from AGENTS.md.
 c. `section_selection_ambiguous: true` → list top two headings; ask human which section applies before testCaseWriter runs.
+
+## 6. Context
+
+a. Google Sheets are **not** stored in context bundles (Jira/Figma/Notion only). Sheet intake stays in `docs/workflow/intake/<task_id>-sheet-intake.json`.

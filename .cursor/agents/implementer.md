@@ -55,7 +55,7 @@ b. **Visual / design parity** *(required when plan has Definition of done or Fig
 c. **Plan-Step Mapping** — step → files changed → what was done.
 d. **Changed Files** — paths.
 e. **Assumptions / Trade-offs** + **Open Questions** — explicit, or `None`.
-f. **Handoff** — write + validate `docs/workflow/handoffs/<task_id>-implementer.json` per [agent-instructions.md](../../docs/workflow/instructions/agent-instructions.md) §6; `files_to_modify` must adhere to the planner's `scope_contract`.
+f. **Handoff** — write + validate `docs/workflow/handoffs/<task_id>-implementer.json` per [agent-instructions.md](../../docs/workflow/instructions/agent-instructions.md) §6; `files_to_modify` must adhere to the planner's `scope_contract`. After validation → orchestrator runs `yarn context:sync-handoff --task-id <task_id> --stage implementer` to update `importantFiles.json` with any additional code paths touched.
 
 ## 6. Prohibited
 

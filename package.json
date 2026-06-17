@@ -24,6 +24,14 @@
     "graphify:query": "node ./tools/graphify/query.js",
     "graphify:validate": "node ./tools/graphify/validate.js",
     "graphify:enrich": "node ./tools/graphify/enrich.js",
+    "context:resolve": "node ./tools/context/index.js resolve",
+    "context:create": "node ./tools/context/index.js create",
+    "context:save": "node ./tools/context/index.js save",
+    "context:sync": "node ./tools/context/index.js sync",
+    "context:sync-handoff": "node ./tools/context/index.js sync-handoff",
+    "context:next-id": "node ./tools/context/index.js next-id",
+    "context:list": "node ./tools/context/index.js list",
+    "context:selftest": "node ./tools/context/index.js selftest",
     "ai-devkit:update-learnings": "node ./ai-devkit/scripts/update-learnings.mjs"
   },
   "files": [

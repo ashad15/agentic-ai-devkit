@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://local/repo/context-index.schema.json",
+  "title": "ContextIndex",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "id", "slug", "task_id", "created_at", "updated_at", "intakes"],
+  "properties": {
+    "schema_version": { "type": "string", "const": "1.0.0" },
+    "id": { "type": "string", "pattern": "^[0-9]+$", "minLength": 1 },
+    "slug": { "type": "string", "minLength": 1 },
+    "task_id": { "type": "string", "minLength": 1 },
+    "created_at": { "type": "string", "format": "date-time" },
+    "updated_at": { "type": "string", "format": "date-time" },
+    "sources": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "jira": { "type": "string" },
+        "figma": { "type": "string" },
+        "notion": { "type": "string" }
+      }
+    },
+    "intakes": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "jira_intake": { "type": "string" },
+        "figma_intake": { "type": "string" },
+        "notion_intake": { "type": "string" }
+      }
+    },
+    "important_files": {
+      "type": "string",
+      "description": "Repo-relative path to importantFiles.json — master manifest for /from-context."
+    }
+  }
+}

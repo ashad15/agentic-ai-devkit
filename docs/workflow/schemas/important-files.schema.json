@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://local/repo/important-files.schema.json",
+  "title": "ImportantFiles",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "context_id", "task_id", "slug", "updated_at", "intake", "code"],
+  "properties": {
+    "schema_version": { "type": "string", "const": "1.0.0" },
+    "context_id": { "type": "string", "pattern": "^[0-9]+$" },
+    "task_id": { "type": "string", "minLength": 1 },
+    "slug": { "type": "string", "minLength": 1 },
+    "updated_at": { "type": "string", "format": "date-time" },
+    "intake": {
+      "type": "array",
+      "description": "Jira / Figma / Notion intake JSON in this bundle.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["role", "path"],
+        "properties": {
+          "role": { "type": "string", "enum": ["jira", "figma", "notion"] },
+          "path": { "type": "string", "minLength": 1 },
+          "exists": { "type": "boolean" }
+        }
+      }
+    },
+    "code": {
+      "type": "array",
+      "description": "Important repo source files for this context (where implementation lives).",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["path", "group"],
+        "properties": {
+          "path": { "type": "string", "minLength": 1 },
+          "group": {
+            "type": "string",
+            "description": "Feature area: rs, dashboard, feature, helper, etc."
+          },
+          "intent": { "type": "string", "description": "Why this file matters for the build." },
+          "exists": { "type": "boolean" }
+        }
+      }
+    }
+  }
+}

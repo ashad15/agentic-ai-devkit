@@ -14,3 +14,9 @@ a. Follow [`notion-contract-loader`](../skills/notion-contract-loader/SKILL.md) 
 
 a. Run the skill (fetch → classify `doc_kind` → purify → extract bullets by kind).
 b. Emit the skill's output template with `intake_command: from-notion`.
+
+## 5. Save context bundle (mandatory)
+
+a. Write purified Notion intake to `notion-intake.json`.
+b. Run `yarn context:create --slug <page-slug> --notion-intake <path> --source-notion <url>`.
+c. Report: **Context id `<n>` — resume with `/from-context <n>`**.

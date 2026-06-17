@@ -21,3 +21,9 @@ d. Emit the planner-brief YAML block from the skill.
 ## 5. Stop conditions
 
 a. Missing MCP access → `needs_info` + exact human steps (paste sanitized ticket export).
+
+## 6. Save context bundle (mandatory)
+
+a. Write purified Jira intake to `jira-intake.json`.
+b. Run `yarn context:create --slug <issue-key-slug> --task-id <issue-key-slug> --jira-intake <path> --source-jira <key>`.
+c. Report: **Context id `<n>` — resume with `/from-context <n>`**.

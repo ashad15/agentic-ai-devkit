@@ -7,6 +7,7 @@ import { fileURLToPath } from "url";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 export const WORKFLOW_ROOT = path.resolve(__dirname, "..", "..", "docs", "workflow");
+export const CONTEXT_ROOT = path.resolve(__dirname, "..", "..", "docs", "context");
 
 export function normalizeTaskId(taskId) {
   return String(taskId || "")
@@ -18,6 +19,35 @@ export function normalizeTaskId(taskId) {
 
 export function planPath(taskId) {
   return path.join(WORKFLOW_ROOT, "plans", `${normalizeTaskId(taskId)}.plan.md`);
+}
+
+export function planBriefPath(taskId) {
+  return path.join(WORKFLOW_ROOT, "plans", `${normalizeTaskId(taskId)}.plan-brief.md`);
+}
+
+export function contextIndexPath(bundleDir) {
+  return path.join(bundleDir, "context.index.json");
+}
+
+export function contextFilesPath(bundleDir) {
+  return path.join(bundleDir, "importantFiles.json");
+}
+
+/** @deprecated alias — use importantFiles.json */
+export function importantFilesPath(bundleDir) {
+  return contextFilesPath(bundleDir);
+}
+
+export function contextBundleDirName(cid, slug) {
+  const n = String(cid || "")
+    .trim()
+    .replace(/\D/g, "");
+  const s = normalizeTaskId(slug || "context");
+  return `${n}-${s}`;
+}
+
+export function contextBundleDir(cid, slug) {
+  return path.join(CONTEXT_ROOT, contextBundleDirName(cid, slug));
 }
 
 export function figmaIntakePath(taskId) {
