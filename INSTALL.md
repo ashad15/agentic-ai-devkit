@@ -3,7 +3,7 @@
 ## Install globally (once per machine)
 
 ```bash
-npm install -g git+ssh://git@bitbucket.org:inFeedo/ai-devkit.git#master
+npm install -g git+ssh://git@github.com:YOUR_USERNAME/ai-devkit.git#main
 ```
 
 From a local clone:
@@ -31,5 +31,5 @@ Re-run `ai-devkit install` after upgrading the global package.
 ## Update global install
 
 ```bash
-npm install -g git+ssh://git@bitbucket.org:inFeedo/ai-devkit.git#master
+npm install -g git+ssh://git@github.com:YOUR_USERNAME/ai-devkit.git#main
 ```

@@ -26,7 +26,7 @@
   },
   "stackSummary": [
     "React 18, Redux 4, react-router-dom v5 (`Switch` / `Route`, not v6 `Routes`).",
-    "UI library: `design-system` (Bitbucket).",
+    "UI library: `design-system` (or consumer UI library).",
     "HTTP: `axios` + `axios-cache-interceptor` via `paths.axiosHelper`; app code uses `_axios` from that helper (see `.cursor/rules/general-conventions.mdc`).",
     "Errors: `handleException` from reusable-snippets helper (see conventions rule)."
   ],

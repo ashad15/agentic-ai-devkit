@@ -1162,7 +1162,7 @@ function runSelfTest() {
     [
       "TC_01",
       "Verify default sender email",
-      "Default value is amber@amber.infeedo.com",
+      "Default value is test@example.com",
       "Yes",
       "Passed",
       "Passed",
